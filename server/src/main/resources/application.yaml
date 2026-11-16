@@ -1,0 +1,6 @@
+ktor:
+  deployment:
+    port: 7490
+  application:
+    modules:
+      - dev.jovanni0.sanctum.server.ApplicationKt.module

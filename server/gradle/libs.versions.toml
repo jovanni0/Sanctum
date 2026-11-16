@@ -1,0 +1,56 @@
+[versions]
+kotlin         = "2.4.21"
+ktor           = "3.6.1"
+exposed        = "1.6.1"
+flyway         = "13.12.1"
+testcontainers = "2.0.5"
+imageio        = "3.15.3"
+
+
+[plugins]
+kotlin-jvm           = { id = "org.jetbrains.kotlin.jvm",                  version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ktor                 = { id = "io.ktor.plugin",                            version.ref = "ktor" }
+
+
+[libraries]
+### source libraries
+ktor-server-core                = { module = "io.ktor:ktor-server-core",                version.ref = "ktor" }
+ktor-server-netty               = { module = "io.ktor:ktor-server-netty",               version.ref = "ktor" }
+ktor-server-content-negotiation = { module = "io.ktor:ktor-server-content-negotiation", version.ref = "ktor" }
+ktor-serialization-json         = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+ktor-server-auth                = { module = "io.ktor:ktor-server-auth",                version.ref = "ktor" }
+ktor-server-auth-jwt            = { module = "io.ktor:ktor-server-auth-jwt",            version.ref = "ktor" }
+ktor-server-status-pages        = { module = "io.ktor:ktor-server-status-pages",        version.ref = "ktor" }
+ktor-server-call-logging        = { module = "io.ktor:ktor-server-call-logging",        version.ref = "ktor" }
+ktor-server-partial-content     = { module = "io.ktor:ktor-server-partial-content",     version.ref = "ktor" }
+ktor-server-config-yaml         = { module = "io.ktor:ktor-server-config-yaml",         version.ref = "ktor" }
+ktor-server-cors                = { module = "io.ktor:ktor-server-cors",                version.ref = "ktor" }
+ktor-client-cio                 = { module = "io.ktor:ktor-client-cio",                 version.ref = "ktor" }
+
+exposed-core       = { module = "org.jetbrains.exposed:exposed-core",      version.ref = "exposed" }
+exposed-jdbc       = { module = "org.jetbrains.exposed:exposed-jdbc",      version.ref = "exposed" }
+exposed-java-time  = { module = "org.jetbrains.exposed:exposed-java-time", version.ref = "exposed" }
+
+flyway-core        = { module = "org.flywaydb:flyway-core",                version.ref = "flyway" }
+flyway-postgresql  = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
+
+imageio-jpeg = { module = "com.twelvemonkeys.imageio:imageio-jpeg", version.ref = "imageio" }
+imageio-webp = { module = "com.twelvemonkeys.imageio:imageio-webp", version.ref = "imageio" }
+
+logback       = { module = "ch.qos.logback:logback-classic", version = "1.6.6" }
+postgresql    = { module = "org.postgresql:postgresql",      version = "42.7.14" }
+hikari        = { module = "com.zaxxer:HikariCP",            version = "7.1.0" }
+bcrypt        = { module = "at.favre.lib:bcrypt",            version = "0.10.2" }
+thumbnailator = { module = "net.coobird:thumbnailator",      version = "0.4.21" }
+
+### test libraries
+ktor-server-test-host           = { module = "io.ktor:ktor-server-test-host",           version.ref = "ktor" }
+ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+
+kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version.ref = "kotlin" }
+
+testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql",    version.ref = "testcontainers" }
+testcontainers-junit      = { module = "org.testcontainers:testcontainers-junit-jupiter", version.ref = "testcontainers" }
+
+mockk = { module = "io.mockk:mockk", version = "1.14.12" }
