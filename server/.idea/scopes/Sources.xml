@@ -1,3 +1,3 @@
 <component name="DependencyValidationManager">
-  <scope name="Sources" pattern="file[server.main]:*/" />
+  <scope name="Sources" pattern="file[server.main]:*/||file[server.test]:kotlin//*" />
 </component>
