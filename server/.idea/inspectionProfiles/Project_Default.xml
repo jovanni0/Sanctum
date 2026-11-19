@@ -1,32 +1,27 @@
 <component name="InspectionProjectProfileManager">
-    <profile version="1.0">
-        <option name="myName" value="Project Default" />
-
-        <!-- variables and properties: snake_case, `_` allowed for unused -->
-        <inspection_tool class="LocalVariableName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
-            <option name="namePattern" value="_|[a-z][a-z0-9]*(_[a-z0-9]+)*" />
-        </inspection_tool>
-        <inspection_tool class="PropertyName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
-            <option name="namePattern" value="[a-z][a-z0-9]*(_[a-z0-9]+)*" />
-        </inspection_tool>
-        <inspection_tool class="PrivatePropertyName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
-            <option name="namePattern" value="[a-z][a-z0-9]*(_[a-z0-9]+)*" />
-        </inspection_tool>
-        <inspection_tool class="ObjectPropertyName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
-            <option name="namePattern" value="[a-z][a-z0-9]*(_[a-z0-9]+)*" />
-        </inspection_tool>
-
-        <!-- compile-time constants: SCREAMING_SNAKE_CASE -->
-        <inspection_tool class="ConstPropertyName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
-            <option name="namePattern" value="[A-Z][A-Z0-9]*(_[A-Z0-9]+)*" />
-        </inspection_tool>
-
-        <!-- functions: camelCase. classes: PascalCase -->
-        <inspection_tool class="FunctionName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
-            <option name="namePattern" value="[a-z][A-Za-z0-9]*" />
-        </inspection_tool>
-        <inspection_tool class="ClassName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
-            <option name="namePattern" value="[A-Z][A-Za-z0-9]*" />
-        </inspection_tool>
-    </profile>
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="ClassName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
+      <option name="namePattern" value="[A-Z][A-Za-z0-9]*" />
+    </inspection_tool>
+    <inspection_tool class="ConstPropertyName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
+      <option name="namePattern" value="[A-Z][A-Z0-9]*(_[A-Z0-9]+)*" />
+    </inspection_tool>
+    <inspection_tool class="FunctionName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
+      <option name="namePattern" value="[a-z][A-Za-z0-9]*" />
+    </inspection_tool>
+    <inspection_tool class="LocalVariableName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
+      <option name="namePattern" value="_|[a-z][a-z0-9]*(_[a-z0-9]+)*" />
+    </inspection_tool>
+    <inspection_tool class="ObjectPropertyName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
+      <option name="namePattern" value="[a-z][a-z0-9]*(_[a-z0-9]+)*" />
+    </inspection_tool>
+    <inspection_tool class="PrivatePropertyName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
+      <option name="namePattern" value="[a-z][a-z0-9]*(_[a-z0-9]+)*" />
+    </inspection_tool>
+    <inspection_tool class="PropertyName" enabled="true" level="WEAK WARNING" enabled_by_default="true">
+      <option name="namePattern" value="[a-z][a-z0-9]*(_[a-z0-9]+)*" />
+    </inspection_tool>
+    <inspection_tool class="UsePropertyAccessSyntax" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
+  </profile>
 </component>

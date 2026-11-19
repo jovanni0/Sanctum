@@ -42,7 +42,7 @@ dependencies {
     implementation(libs.logback)
     implementation(libs.postgresql)
     implementation(libs.hikari)
-    implementation(libs.bcrypt)
+    implementation(libs.password4j)
     implementation(libs.thumbnailator)
 
     testImplementation(libs.ktor.server.test.host)
