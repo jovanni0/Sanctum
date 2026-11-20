@@ -15,6 +15,12 @@ kotlin {
     jvmToolchain(25)
 }
 
+ktor {
+    fatJar {
+        archiveFileName.set("sanctum-server.jar")
+    }
+}
+
 dependencies {
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)

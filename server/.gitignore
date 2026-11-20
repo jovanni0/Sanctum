@@ -48,6 +48,7 @@ bin/
 .env
 .env.*
 !.env.example
+docker-compose.override.yaml
 
 ### Logs ###
 *.log

@@ -1,4 +1,4 @@
-package dev.jovanni0.sanctum.server.accounts
+package dev.jovanni0.sanctum.server.account
 
 import dev.jovanni0.sanctum.server.database.sharedTransaction
 import org.jetbrains.exposed.v1.core.eq

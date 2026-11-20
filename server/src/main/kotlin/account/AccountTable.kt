@@ -1,4 +1,4 @@
-package dev.jovanni0.sanctum.server.accounts
+package dev.jovanni0.sanctum.server.account
 
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.javatime.timestampWithTimeZone

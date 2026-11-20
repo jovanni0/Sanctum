@@ -1,6 +1,5 @@
 package dev.jovanni0.sanctum.server.database
 
-import dev.jovanni0.sanctum.server.utils.asSanctumSchemaName
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.jdbc.Database

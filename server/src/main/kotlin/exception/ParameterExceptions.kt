@@ -1,4 +1,4 @@
-package dev.jovanni0.sanctum.server.exceptions
+package dev.jovanni0.sanctum.server.exception
 
 
 

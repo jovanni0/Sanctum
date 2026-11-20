@@ -1,0 +1,32 @@
+services:
+    app:
+        build: .
+        env_file: .env
+        depends_on:
+            db:
+                condition: service_healthy
+        volumes:
+            - files:/app/files
+        ports:
+            - "${PORT}:${PORT}"
+            - "${DISCOVERY_PORT}:${DISCOVERY_PORT}/udp"
+        restart: unless-stopped
+
+    db:
+        image: postgres:16-alpine
+        environment:
+            POSTGRES_DB: ${DB_NAME}
+            POSTGRES_USER: ${DB_USER}
+            POSTGRES_PASSWORD: ${DB_PASSWORD}
+        healthcheck:
+            test: [ "CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}" ]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        volumes:
+            - database:/var/lib/postgresql/data
+        restart: unless-stopped
+
+volumes:
+    database:
+    files:

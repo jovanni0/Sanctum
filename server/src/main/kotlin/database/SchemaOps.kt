@@ -1,7 +1,6 @@
 package dev.jovanni0.sanctum.server.database
 
-import dev.jovanni0.sanctum.server.accounts.AccountTable
-import dev.jovanni0.sanctum.server.utils.asSanctumSchemaName
+import dev.jovanni0.sanctum.server.account.AccountTable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.flywaydb.core.Flyway
@@ -14,13 +13,13 @@ import kotlin.uuid.Uuid
 
 class SchemaOps(
     private val data_source:        DataSource,
-    private val migration_location: String     = "classpath:db/migration/tenant"
+    private val migration_location: String,
 )
 {
     /**
      *  Migrates the specified tenant's schema to the latest version.
      */
-    fun migrateTenantSchema(schema_name: String)
+    fun migrateSchema(schema_name: String)
     {
         Flyway
             .configure()
@@ -35,7 +34,7 @@ class SchemaOps(
     /**
      *  Migrates all tenant schemas to the laters version.
      */
-    suspend fun migrateAllTenantSchemas()
+    suspend fun migrateAllSchemas()
     {
         val schema_names = sharedTransaction()
         {
@@ -46,7 +45,7 @@ class SchemaOps(
 
         for (schema in schema_names)
         {
-            migrateTenantSchema(schema)
+            migrateSchema(schema)
         }
     }
 
@@ -62,7 +61,7 @@ class SchemaOps(
         {
             transaction { exec(""" CREATE SCHEMA "$schema_name" """) }
 
-            migrateTenantSchema(schema_name)
+            migrateSchema(schema_name)
         }
     }
 }

@@ -1,5 +1,6 @@
-package dev.jovanni0.sanctum.server.utils
+package dev.jovanni0.sanctum.server.database
 
+import dev.jovanni0.sanctum.server.serialization.FieldUpdate
 import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.statements.UpdateStatement
 

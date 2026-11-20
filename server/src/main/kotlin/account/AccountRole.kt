@@ -1,4 +1,4 @@
-package dev.jovanni0.sanctum.server.accounts
+package dev.jovanni0.sanctum.server.account
 
 
 

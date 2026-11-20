@@ -1,6 +1,5 @@
 package dev.jovanni0.sanctum.server.database
 
-import dev.jovanni0.sanctum.server.utils.asSanctumSchemaName
 import kotlinx.coroutines.runBlocking
 import org.flywaydb.core.Flyway
 import org.jetbrains.exposed.v1.core.TextColumnType
@@ -106,7 +105,7 @@ class SchemaOpsMigrationTests
         assertFalse(tableExists(MIGRATED_TENANT_A.asSanctumSchemaName(), MARKER_TABLE))
         assertFalse(tableExists(MIGRATED_TENANT_B.asSanctumSchemaName(), MARKER_TABLE))
 
-        runBlocking { schema_ops.migrateAllTenantSchemas() }
+        runBlocking { schema_ops.migrateAllSchemas() }
 
         assertTrue(tableExists(MIGRATED_TENANT_A.asSanctumSchemaName(), MARKER_TABLE))
         assertTrue(tableExists(MIGRATED_TENANT_B.asSanctumSchemaName(), MARKER_TABLE))
@@ -117,9 +116,9 @@ class SchemaOpsMigrationTests
     fun `migrating an up-to-date schema again changes nothing`()
     {
         createAccountWithEmptySchema(REPEATED_TENANT)
-        runBlocking { schema_ops.migrateAllTenantSchemas() }
+        runBlocking { schema_ops.migrateAllSchemas() }
 
-        assertDoesNotThrow { runBlocking { schema_ops.migrateAllTenantSchemas() } }
+        assertDoesNotThrow { runBlocking { schema_ops.migrateAllSchemas() } }
 
         assertTrue(tableExists(REPEATED_TENANT.asSanctumSchemaName(), MARKER_TABLE))
     }

@@ -1,8 +1,8 @@
-package dev.jovanni0.sanctum.server.utils
+package dev.jovanni0.sanctum.server.http
 
-import dev.jovanni0.sanctum.server.exceptions.ParameterMalformedException
-import dev.jovanni0.sanctum.server.exceptions.ParameterMissingException
-import dev.jovanni0.sanctum.server.exceptions.ParameterType
+import dev.jovanni0.sanctum.server.exception.ParameterMalformedException
+import dev.jovanni0.sanctum.server.exception.ParameterMissingException
+import dev.jovanni0.sanctum.server.exception.ParameterType
 import io.ktor.http.Parameters
 import kotlin.uuid.Uuid
 

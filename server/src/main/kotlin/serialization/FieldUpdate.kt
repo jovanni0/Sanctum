@@ -1,4 +1,4 @@
-package dev.jovanni0.sanctum.server.utils
+package dev.jovanni0.sanctum.server.serialization
 
 import kotlinx.serialization.Serializable
 

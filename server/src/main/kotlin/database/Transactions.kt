@@ -1,6 +1,5 @@
 package dev.jovanni0.sanctum.server.database
 
-import dev.jovanni0.sanctum.server.utils.asSanctumSchemaName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.Transaction

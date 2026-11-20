@@ -1,4 +1,4 @@
-package dev.jovanni0.sanctum.server.utils
+package dev.jovanni0.sanctum.server.http
 
 import java.util.UUID
 import kotlin.test.Test
