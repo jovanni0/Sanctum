@@ -1,6 +1,6 @@
 package dev.jovanni0.sanctum.server.database
 
-import dev.jovanni0.sanctum.server.tables.AccountTable
+import dev.jovanni0.sanctum.server.accounts.AccountTable
 import dev.jovanni0.sanctum.server.utils.asSanctumSchemaName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

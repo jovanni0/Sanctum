@@ -12,7 +12,7 @@ const val JWT_NAME = "auth_jwt"
 
 
 
-fun Application.configureAuth(realm: String, jwt_tokens: JwtTokens, findTokenVersion: suspend (Uuid) -> Int?)
+fun Application.configureAuth(realm: String, jwt_services: JwtServices, findTokenVersion: suspend (Uuid) -> Int?)
 {
     install(Authentication)
     {
@@ -20,14 +20,14 @@ fun Application.configureAuth(realm: String, jwt_tokens: JwtTokens, findTokenVer
         {
             this.realm = realm
 
-            verifier(jwt_tokens.jwt_verifier)
+            verifier(jwt_services.jwt_verifier)
 
             validate { credential ->
                 val subject       = credential.payload.subject           ?: return@validate null
                 val user_id       = Uuid.parseOrNull(subject) ?: return@validate null
 
                 val token_version = credential.payload
-                    .getClaim(JwtTokens.TOKEN_VERSION_CLAIM)
+                    .getClaim(JwtServices.TOKEN_VERSION_CLAIM)
                     .asInt() ?: return@validate null
 
                 val current_version = findTokenVersion(user_id) ?: return@validate null

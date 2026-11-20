@@ -1,7 +1,5 @@
-package utils
+package dev.jovanni0.sanctum.server.utils
 
-import dev.jovanni0.sanctum.server.utils.FieldUpdate
-import dev.jovanni0.sanctum.server.utils.JsonSanctum
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.buildJsonObject
@@ -10,7 +8,6 @@ import org.junit.jupiter.api.Nested
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.uuid.Uuid
 
 
 

@@ -1,7 +1,5 @@
-package database
+package dev.jovanni0.sanctum.server.database
 
-import dev.jovanni0.sanctum.server.database.sharedTransaction
-import dev.jovanni0.sanctum.server.database.tenantTransaction
 import dev.jovanni0.sanctum.server.utils.asSanctumSchemaName
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.exposed.v1.core.Table

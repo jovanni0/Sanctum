@@ -1,7 +1,5 @@
-package utils
+package dev.jovanni0.sanctum.server.utils
 
-import dev.jovanni0.sanctum.server.utils.FieldUpdate
-import dev.jovanni0.sanctum.server.utils.updateIfPresent
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.statements.UpdateStatement

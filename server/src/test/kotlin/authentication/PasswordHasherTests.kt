@@ -1,10 +1,8 @@
-package authentication
+package dev.jovanni0.sanctum.server.authentication
 
 import com.password4j.Argon2Function
 import com.password4j.Password
 import com.password4j.types.Argon2
-import dev.jovanni0.sanctum.server.authentication.PasswordHasher
-import dev.jovanni0.sanctum.server.authentication.PasswordState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

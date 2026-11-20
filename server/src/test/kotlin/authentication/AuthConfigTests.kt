@@ -1,6 +1,5 @@
-package authentication
+package dev.jovanni0.sanctum.server.authentication
 
-import dev.jovanni0.sanctum.server.authentication.AuthConfig
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse

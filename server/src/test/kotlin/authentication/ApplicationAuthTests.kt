@@ -1,13 +1,10 @@
-package authentication
+package dev.jovanni0.sanctum.server.authentication
 
-import authentication._AuthTestFixtures.REALM
-import authentication._AuthTestFixtures.TOKEN_VERSION
-import authentication._AuthTestFixtures.USER_ID
-import authentication._AuthTestFixtures.createToken
-import authentication._AuthTestFixtures.tokens
-import dev.jovanni0.sanctum.server.authentication.JWT_NAME
-import dev.jovanni0.sanctum.server.authentication.UserPrincipal
-import dev.jovanni0.sanctum.server.authentication.configureAuth
+import dev.jovanni0.sanctum.server.authentication._AuthTestFixtures.REALM
+import dev.jovanni0.sanctum.server.authentication._AuthTestFixtures.TOKEN_VERSION
+import dev.jovanni0.sanctum.server.authentication._AuthTestFixtures.USER_ID
+import dev.jovanni0.sanctum.server.authentication._AuthTestFixtures.createToken
+import dev.jovanni0.sanctum.server.authentication._AuthTestFixtures.jwt_services
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.HttpResponse
@@ -50,7 +47,7 @@ class ApplicationAuthTests
         check: suspend (HttpResponse) -> Unit,
     ) = testApplication()
     {
-        application { configureAuth(REALM, tokens, findTokenVersion) }
+        application { configureAuth(REALM, jwt_services, findTokenVersion) }
         routing     { testRoute() }
 
         val response = client.get("/test")
@@ -107,7 +104,7 @@ class ApplicationAuthTests
 
 
     @Test
-    fun `a valid token gets 200 OK with its user id`() = getProtected(tokens.createToken(USER_ID, TOKEN_VERSION))
+    fun `a valid token gets 200 OK with its user id`() = getProtected(jwt_services.createToken(USER_ID, TOKEN_VERSION))
     { response ->
 
         assertEquals(HttpStatusCode.OK, response.status)

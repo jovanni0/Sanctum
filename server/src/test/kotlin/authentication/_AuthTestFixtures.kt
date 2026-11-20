@@ -1,9 +1,7 @@
-package authentication
+package dev.jovanni0.sanctum.server.authentication
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
-import dev.jovanni0.sanctum.server.authentication.AuthConfig
-import dev.jovanni0.sanctum.server.authentication.JwtTokens
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -24,8 +22,8 @@ object _AuthTestFixtures
     val CREATION_TIME = Instant.parse("2026-01-01T00:00:00Z")
     val CLOCK: Clock  = Clock.fixed(CREATION_TIME, ZoneOffset.UTC)
 
-    val config = AuthConfig(SECRET, ISSUER, AUDIENCE, REALM)
-    val tokens = JwtTokens(config, CLOCK)
+    val config       = AuthConfig(SECRET, ISSUER, AUDIENCE, REALM)
+    val jwt_services = JwtServices(config, CLOCK)
 
 
 
@@ -35,7 +33,7 @@ object _AuthTestFixtures
         audience:      String   = AUDIENCE,
         secret:        String   = SECRET,
         issued_at:     Instant? = CREATION_TIME,
-        expires_at:    Instant? = CREATION_TIME.plus(Duration.ofDays(JwtTokens.TOKEN_LIFETIME_DAYS)),
+        expires_at:    Instant? = CREATION_TIME.plus(Duration.ofDays(JwtServices.TOKEN_LIFETIME_DAYS)),
         token_version: Int?     = TOKEN_VERSION,
     ): String
     {
@@ -61,7 +59,7 @@ object _AuthTestFixtures
 
         if (token_version != null)
         {
-            builder.withClaim(JwtTokens.TOKEN_VERSION_CLAIM, token_version)
+            builder.withClaim(JwtServices.TOKEN_VERSION_CLAIM, token_version)
         }
 
         return builder.sign(Algorithm.HMAC256(secret))

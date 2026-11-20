@@ -1,6 +1,5 @@
-package utils
+package dev.jovanni0.sanctum.server.utils
 
-import dev.jovanni0.sanctum.server.utils.UuidState
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertIs

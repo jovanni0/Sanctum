@@ -1,10 +1,8 @@
-package utils
+package dev.jovanni0.sanctum.server.utils
 
 import dev.jovanni0.sanctum.server.exceptions.ParameterMalformedException
 import dev.jovanni0.sanctum.server.exceptions.ParameterMissingException
 import dev.jovanni0.sanctum.server.exceptions.ParameterType
-import dev.jovanni0.sanctum.server.utils.getOptionalUuid
-import dev.jovanni0.sanctum.server.utils.getUuidOrThrow
 import io.ktor.http.Parameters
 import io.ktor.http.parametersOf
 import org.junit.jupiter.api.Nested

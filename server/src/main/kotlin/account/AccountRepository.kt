@@ -1,7 +1,6 @@
-package dev.jovanni0.sanctum.server.repositories
+package dev.jovanni0.sanctum.server.accounts
 
 import dev.jovanni0.sanctum.server.database.sharedTransaction
-import dev.jovanni0.sanctum.server.tables.AccountTable
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.select
 import kotlin.uuid.Uuid

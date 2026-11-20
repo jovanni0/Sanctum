@@ -10,7 +10,7 @@ import kotlin.uuid.Uuid
 
 
 
-class JwtTokens(
+class JwtServices(
     private val config: AuthConfig,
     private val clock: Clock = Clock.system(ZoneOffset.UTC)
 )
