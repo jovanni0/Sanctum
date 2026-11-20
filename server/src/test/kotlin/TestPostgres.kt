@@ -1,3 +1,5 @@
+package dev.jovanni0.sanctum.server
+
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import org.testcontainers.postgresql.PostgreSQLContainer

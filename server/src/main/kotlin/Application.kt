@@ -7,7 +7,9 @@ import dev.jovanni0.sanctum.server.database.configureDatabase
 import dev.jovanni0.sanctum.server.http.configureCors
 import dev.jovanni0.sanctum.server.http.configureStatusPages
 import dev.jovanni0.sanctum.server.serialization.configureSerializer
+import dev.jovanni0.sanctum.server.status.statusRoutes
 import io.ktor.server.application.Application
+import io.ktor.server.routing.routing
 
 
 
@@ -24,5 +26,7 @@ fun Application.module(config: ServerConfig)
 
     configureAuth(config.auth.realm, jwt_services, account_repo::findTokenVersion)
 
-    // build routing
+    routing {
+        statusRoutes(config.server_name)
+    }
 }
