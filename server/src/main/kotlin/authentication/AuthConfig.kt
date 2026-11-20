@@ -1,4 +1,4 @@
-package dev.jovanni0.sanctum.server.security
+package dev.jovanni0.sanctum.server.authentication
 
 
 
@@ -30,6 +30,6 @@ class AuthConfig(
 
     override fun toString(): String
     {
-        return "Auth.Config(issuer=$issuer audience=$audience reald=$realm secret=...)"
+        return "Auth.Config(issuer=$issuer audience=$audience realm=$realm secret=...)"
     }
 }

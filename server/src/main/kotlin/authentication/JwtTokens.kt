@@ -3,10 +3,10 @@ package dev.jovanni0.sanctum.server.authentication
 import com.auth0.jwt.JWT
 import com.auth0.jwt.JWTVerifier
 import com.auth0.jwt.algorithms.Algorithm
-import dev.jovanni0.sanctum.server.security.AuthConfig
 import java.time.Clock
 import java.time.Duration
 import java.time.ZoneOffset
+import kotlin.uuid.Uuid
 
 
 
@@ -18,17 +18,23 @@ class JwtTokens(
     companion object
     {
         const val TOKEN_LIFETIME_DAYS = 90L
+        const val TOKEN_VERSION_CLAIM = "tkv"
     }
 
     private val algorithm = Algorithm.HMAC256(config.secret)
 
 
+    /**
+     *  A JWT verifier that matches the configuration of the `createToken()` output.
+     */
     val jwt_verifier: JWTVerifier = (JWT
             .require(algorithm)
             .withIssuer(config.issuer)
             .withAudience(config.audience)
             .withClaimPresence("exp")
             .withClaimPresence("sub")
+            .withClaimPresence("iat")
+            .withClaimPresence(TOKEN_VERSION_CLAIM)
             as JWTVerifier.BaseVerification
         ).build(clock)
 
@@ -36,7 +42,7 @@ class JwtTokens(
     /**
      *  Creates a token for the specified user ID.
      */
-    fun createToken(user_id: String): String
+    fun createToken(user_id: Uuid, token_version: Int): String
     {
         val now        = clock.instant()
         val expires_at = now.plus(Duration.ofDays(TOKEN_LIFETIME_DAYS))
@@ -45,8 +51,10 @@ class JwtTokens(
             .create()
             .withIssuer(config.issuer)
             .withAudience(config.audience)
-            .withSubject(user_id)
+            .withSubject(user_id.toString())
             .withExpiresAt(expires_at)
+            .withIssuedAt(now)
+            .withClaim(TOKEN_VERSION_CLAIM, token_version)
             .sign(algorithm)
     }
 }

@@ -1,7 +1,5 @@
 package utils
 
-import com.zaxxer.hikari.HikariConfig
-import com.zaxxer.hikari.HikariDataSource
 import dev.jovanni0.sanctum.server.utils.FieldUpdate
 import dev.jovanni0.sanctum.server.utils.updateIfPresent
 import org.jetbrains.exposed.v1.core.Table
@@ -17,9 +15,7 @@ import org.jetbrains.exposed.v1.jdbc.update
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
-import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
-import org.testcontainers.postgresql.PostgreSQLContainer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -31,35 +27,36 @@ class FieldUpdateApplyTests
 {
     companion object
     {
-        @Container
-        @JvmStatic
-        val postgres = PostgreSQLContainer("postgres:16")
-
-        lateinit var data_source: HikariDataSource
-
         const val TABLE_NAME           = "test_table"
         const val RECORD_ID            = 1
         const val RECORD_INITIAL_NAME  = "field1"
         const val RECORD_INITIAL_COUNT = 10
+
+        private val data_source = TestPostgres.createDataSource("FieldUpdateApply", 1)
+
+
+
+        object TestTable : Table(TABLE_NAME)
+        {
+            val id    = integer("id")
+            val name  = text("name").nullable()
+            val count = integer("count").nullable()
+
+            override val primaryKey = PrimaryKey(id)
+        }
+
+
+        private data class TestTableRow(val name: String?, val count: Int?)
+
 
 
         @BeforeAll
         @JvmStatic
         fun setUpAll()
         {
-            val hikari_config = HikariConfig().apply {
-                jdbcUrl  = postgres.jdbcUrl
-                username = postgres.username
-                password = postgres.password
-                schema   = "public"
-            }
-
-            data_source = HikariDataSource(hikari_config)
             Database.connect(data_source)
 
-            transaction {
-                SchemaUtils.create(TestTable)
-            }
+            transaction { SchemaUtils.create(TestTable) }
         }
 
 
@@ -67,46 +64,25 @@ class FieldUpdateApplyTests
         @JvmStatic
         fun afterAll()
         {
-            if (::data_source.isInitialized)
-            {
-                data_source.close()
+            data_source.close()
+        }
+
+
+        private fun updateRow(body: TestTable.(UpdateStatement) -> Unit)
+        {
+            transaction { TestTable.update(where = { TestTable.id eq RECORD_ID }, body = body) }
+        }
+
+
+        private fun readRow(): TestTableRow
+        {
+            return transaction {
+                TestTable
+                    .selectAll()
+                    .where { TestTable.id eq RECORD_ID }
+                    .single()
+                    .let { TestTableRow(it[TestTable.name], it[TestTable.count]) }
             }
-        }
-    }
-
-
-
-    object TestTable : Table(TABLE_NAME)
-    {
-        val id    = integer("id")
-        val name  = text("name").nullable()
-        val count = integer("count").nullable()
-
-        override val primaryKey = PrimaryKey(id)
-    }
-
-
-
-    private data class TestTableRow(val name: String?, val count: Int?)
-
-
-
-    private fun updateRow(body: TestTable.(UpdateStatement) -> Unit)
-    {
-        transaction {
-            TestTable.update(where = { TestTable.id eq RECORD_ID }, body = body)
-        }
-    }
-
-
-    private fun readRow(): TestTableRow
-    {
-        return transaction {
-            TestTable
-                .selectAll()
-                .where { TestTable.id eq RECORD_ID }
-                .single()
-                .let { TestTableRow(it[TestTable.name], it[TestTable.count]) }
         }
     }
 

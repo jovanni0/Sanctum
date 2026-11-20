@@ -1,6 +1,10 @@
 package authentication
 
+import authentication._AuthTestFixtures.REALM
+import authentication._AuthTestFixtures.TOKEN_VERSION
+import authentication._AuthTestFixtures.USER_ID
 import authentication._AuthTestFixtures.createToken
+import authentication._AuthTestFixtures.tokens
 import dev.jovanni0.sanctum.server.authentication.JWT_NAME
 import dev.jovanni0.sanctum.server.authentication.UserPrincipal
 import dev.jovanni0.sanctum.server.authentication.configureAuth
@@ -16,8 +20,11 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.testing.testApplication
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.uuid.Uuid
 
 
 
@@ -37,9 +44,13 @@ class ApplicationAuthTests
     }
 
 
-    private fun getProtected(token: String?, check: suspend (HttpResponse) -> Unit) = testApplication()
+    private fun getProtected(
+        token: String?,
+        findTokenVersion: suspend (Uuid) -> Int? = { TOKEN_VERSION },
+        check: suspend (HttpResponse) -> Unit,
+    ) = testApplication()
     {
-        application { configureAuth(_AuthTestFixtures.REALM, _AuthTestFixtures.tokens) }
+        application { configureAuth(REALM, tokens, findTokenVersion) }
         routing     { testRoute() }
 
         val response = client.get("/test")
@@ -78,11 +89,28 @@ class ApplicationAuthTests
     }
 
 
+    @ParameterizedTest
+    @ValueSource(ints = [TOKEN_VERSION - 1, TOKEN_VERSION + 1])
+    fun `a token with a mismatched version gets 401 Unauthorized`(version: Int) = getProtected(createToken(token_version = version))
+    { response ->
+
+        assertEquals(HttpStatusCode.Unauthorized, response.status)
+    }
+
+
     @Test
-    fun `a valid token gets 200 OK with its user id`() = getProtected(createToken())
+    fun `a deleted user gets 401 Unauthorized`() = getProtected(createToken(), { null })
+    { response ->
+
+        assertEquals(HttpStatusCode.Unauthorized, response.status)
+    }
+
+
+    @Test
+    fun `a valid token gets 200 OK with its user id`() = getProtected(tokens.createToken(USER_ID, TOKEN_VERSION))
     { response ->
 
         assertEquals(HttpStatusCode.OK, response.status)
-        assertEquals(_AuthTestFixtures.USER_ID, response.bodyAsText())
+        assertEquals(USER_ID.toString(), response.bodyAsText())
     }
 }

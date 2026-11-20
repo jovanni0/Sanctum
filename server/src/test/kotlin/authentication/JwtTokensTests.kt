@@ -1,7 +1,9 @@
 package authentication
 
 import authentication._AuthTestFixtures.CLOCK
+import authentication._AuthTestFixtures.CREATION_TIME
 import authentication._AuthTestFixtures.USER_ID
+import authentication._AuthTestFixtures.TOKEN_VERSION
 import authentication._AuthTestFixtures.config
 import authentication._AuthTestFixtures.createToken
 import authentication._AuthTestFixtures.tokens
@@ -23,7 +25,7 @@ class JwtTokensTests
     @Test
     fun `a created token is accepted`()
     {
-        val token = tokens.createToken(USER_ID)
+        val token = tokens.createToken(USER_ID, TOKEN_VERSION)
 
         assertDoesNotThrow { tokens.jwt_verifier.verify(token) }
     }
@@ -32,11 +34,11 @@ class JwtTokensTests
     @Test
     fun `a created token carries the user id`()
     {
-        val token = tokens.createToken(USER_ID)
+        val token = tokens.createToken(USER_ID, TOKEN_VERSION)
 
         val result = tokens.jwt_verifier.verify(token)
 
-        assertEquals(USER_ID, result.subject)
+        assertEquals(USER_ID.toString(), result.subject)
     }
 
 
@@ -53,6 +55,24 @@ class JwtTokensTests
     fun `a token without an expiry is rejected`()
     {
         val token = createToken(expires_at = null)
+
+        assertFailsWith<JWTVerificationException> { tokens.jwt_verifier.verify(token) }
+    }
+
+
+    @Test
+    fun `a token without an issue time is rejected`()
+    {
+        val token = createToken(issued_at = null)
+
+        assertFailsWith<JWTVerificationException> { tokens.jwt_verifier.verify(token) }
+    }
+
+
+    @Test
+    fun `a token without a version is rejected`()
+    {
+        val token = createToken(token_version = null)
 
         assertFailsWith<JWTVerificationException> { tokens.jwt_verifier.verify(token) }
     }
@@ -92,7 +112,7 @@ class JwtTokensTests
         val initial_jwt_tokens = JwtTokens(config, CLOCK)
         val later_jwt_tokens   = JwtTokens(config, later_clock)
 
-        val token = initial_jwt_tokens.createToken(USER_ID)
+        val token = initial_jwt_tokens.createToken(USER_ID, TOKEN_VERSION)
 
         assertFailsWith<TokenExpiredException> { later_jwt_tokens.jwt_verifier.verify(token) }
     }
@@ -105,8 +125,39 @@ class JwtTokensTests
         val initial_jwt_tokens = JwtTokens(config, CLOCK)
         val later_jwt_tokens   = JwtTokens(config, later_clock)
 
-        val token = initial_jwt_tokens.createToken(USER_ID)
+        val token = initial_jwt_tokens.createToken(USER_ID, TOKEN_VERSION)
 
         assertDoesNotThrow { later_jwt_tokens.jwt_verifier.verify(token) }
+    }
+
+
+    @Test
+    fun `a created token carries the token version`()
+    {
+        val token = tokens.createToken(USER_ID, 7)
+
+        val result = tokens.jwt_verifier.verify(token)
+
+        assertEquals(7, result.getClaim(JwtTokens.TOKEN_VERSION_CLAIM).asInt())
+    }
+
+
+    @Test
+    fun `a created token carries the creation time`()
+    {
+        val token = tokens.createToken(USER_ID, 1)
+
+        val result = tokens.jwt_verifier.verify(token)
+
+        assertEquals(CREATION_TIME, result.issuedAtAsInstant)
+    }
+
+
+    @Test
+    fun `helper method creates a valid token`()
+    {
+        val token = createToken()
+
+        assertDoesNotThrow { tokens.jwt_verifier.verify(token) }
     }
 }
