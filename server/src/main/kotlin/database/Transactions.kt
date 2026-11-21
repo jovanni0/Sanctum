@@ -30,12 +30,12 @@ suspend fun <type_T> sharedTransaction(block: Transaction.() -> type_T): type_T
  *  Transaction that operates on a user's schema. Sets DB's `search_path` to the provided `schema_name`
  *  for the current transaction.
  */
-suspend fun <type_T> tenantTransaction(user_id: Uuid, block: Transaction.() -> type_T): type_T
+suspend fun <type_T> tenantTransaction(account_id: Uuid, block: Transaction.() -> type_T): type_T
 {
     return withContext(Dispatchers.IO)
     {
         transaction {
-            exec(""" SET LOCAL search_path TO "${user_id.asSanctumSchemaName()}" """)
+            exec(""" SET LOCAL search_path TO "${account_id.asSanctumSchemaName()}" """)
 
             block()
         }

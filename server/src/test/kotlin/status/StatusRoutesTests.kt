@@ -3,7 +3,7 @@ package dev.jovanni0.sanctum.server.status
 import dev.jovanni0.sanctum.server.module
 import dev.jovanni0.sanctum.server.ServerConfig
 import dev.jovanni0.sanctum.server.TestPostgres
-import dev.jovanni0.sanctum.server.authentication.AuthConfig
+import dev.jovanni0.sanctum.server.authentication.JwtConfig
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
@@ -36,7 +36,7 @@ class StatusRoutesTests
             data_source.password,
             Path.of("/test"),
             "password",
-            AuthConfig("s".repeat(AuthConfig.SECRET_MIN_LENGTH), "issuer", "audience", "realm")
+            JwtConfig("s".repeat(JwtConfig.SECRET_MIN_LENGTH), "issuer", "audience", "realm")
         )
 
 

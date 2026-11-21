@@ -10,7 +10,7 @@ import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 /**
  *  Install JSON request/response serialization.
  */
-fun Application.configureSerializer()
+fun Application.configureSerialization()
 {
     install(ContentNegotiation)
     {

@@ -1,8 +1,8 @@
 package dev.jovanni0.sanctum.server.http
 
-import dev.jovanni0.sanctum.server.exception.ParameterMalformedException
-import dev.jovanni0.sanctum.server.exception.ParameterMissingException
-import dev.jovanni0.sanctum.server.exception.ParameterType
+import dev.jovanni0.sanctum.server.error.ParameterMalformedException
+import dev.jovanni0.sanctum.server.error.ParameterMissingException
+import dev.jovanni0.sanctum.server.error.ParameterType
 import io.ktor.http.Parameters
 import io.ktor.http.parametersOf
 import org.junit.jupiter.api.Nested

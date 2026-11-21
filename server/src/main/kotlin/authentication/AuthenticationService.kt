@@ -1,0 +1,129 @@
+package dev.jovanni0.sanctum.server.authentication
+
+import dev.jovanni0.sanctum.server.account.AccountRepository
+import dev.jovanni0.sanctum.server.account.AccountRole
+import dev.jovanni0.sanctum.server.account.AccountService
+import dev.jovanni0.sanctum.server.account.Username
+import dev.jovanni0.sanctum.server.database.SchemaOps
+import dev.jovanni0.sanctum.server.database.sharedTransaction
+import dev.jovanni0.sanctum.server.error.CredentialsInvalidException
+import dev.jovanni0.sanctum.server.error.InviteInvalidException
+import dev.jovanni0.sanctum.server.error.PasswordInvalidException
+import dev.jovanni0.sanctum.server.error.UsernameInvalidException
+import dev.jovanni0.sanctum.server.error.UsernameTakenException
+import dev.jovanni0.sanctum.server.invite.InviteCode
+import dev.jovanni0.sanctum.server.invite.InviteRepository
+import dev.jovanni0.sanctum.server.serialization.FieldUpdate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.jetbrains.exposed.v1.exceptions.ExposedSQLException
+import org.postgresql.util.PSQLException
+import java.time.Clock
+import java.time.Instant
+import kotlin.uuid.Uuid
+
+
+
+class AuthenticationService(
+    private val account_repo:    AccountRepository,
+    private val invite_repo:     InviteRepository,
+    private val jwt_service:     JwtService,
+    private val account_service: AccountService,
+    private val clock:           Clock,
+)
+{
+    companion object
+    {
+        const val MIN_PASSWORD_LENGTH = 8
+        const val MAX_PASSWORD_LENGTH = 128
+
+        private const val UNIQUE_VIOLATION           = "23505"
+        private const val USERNAME_UNIQUE_CONSTRAINT = "account_username_unique"
+    }
+
+
+
+    /**
+     *  Create a token for the user.
+     */
+    suspend fun login(username: String, password: String): String
+    {
+        if (password.length > MAX_PASSWORD_LENGTH)
+        {
+            throw CredentialsInvalidException()
+        }
+
+        val account = sharedTransaction { account_repo.findByUsername(username) }
+
+        if (account == null)
+        {
+            withContext(Dispatchers.Default) { PasswordHasher.checkDummy(password) }
+            throw CredentialsInvalidException()
+        }
+
+        val password_state = withContext(Dispatchers.Default)
+        {
+            PasswordHasher.checkHash(password, account.password_hash)
+        }
+
+        when (password_state)
+        {
+            is PasswordState.Accepted           -> Unit
+            is PasswordState.AcceptedAndUpdated -> sharedTransaction { account_repo.update(account.id, password_hash = FieldUpdate.Replace(password_state.new_hash)) }
+            is PasswordState.Rejected           -> throw CredentialsInvalidException()
+        }
+
+        return jwt_service.createToken(account.id, account.token_version)
+    }
+
+
+    /**
+     *  Create the user and return a token.
+     */
+    suspend fun signup(invite: String, username: String, password: String): String
+    {
+        val invite_code      = InviteCode.parseOrNull(invite) ?: throw InviteInvalidException()
+        val checked_username = Username.parseOrNull(username) ?: throw UsernameInvalidException()
+        val now              = Instant.now(clock)
+
+        if (password.length !in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH)
+        {
+            throw PasswordInvalidException()
+        }
+
+        if (!sharedTransaction { invite_repo.isClaimable(invite_code, now) })
+        {
+            throw InviteInvalidException()
+        }
+
+        if (sharedTransaction { account_repo.hasAccountWithUsername(checked_username.value) })
+        {
+            throw UsernameTakenException(checked_username.value)
+        }
+
+        val account = try
+        {
+            account_service.createAccount(checked_username.value, password, AccountRole.USER)
+            { account_id ->
+
+                if (!invite_repo.claim(invite_code, account_id, now))
+                {
+                    throw InviteInvalidException()
+                }
+            }
+        }
+        catch (exception: ExposedSQLException)
+        {
+            val constraint = (exception.cause as? PSQLException)?.serverErrorMessage?.constraint
+
+            if (exception.sqlState == UNIQUE_VIOLATION && constraint == USERNAME_UNIQUE_CONSTRAINT)
+            {
+                throw UsernameTakenException(checked_username.value)
+            }
+
+            throw exception
+        }
+
+        return jwt_service.createToken(account.id, account.token_version)
+    }
+}

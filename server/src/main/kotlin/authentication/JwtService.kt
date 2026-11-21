@@ -10,8 +10,8 @@ import kotlin.uuid.Uuid
 
 
 
-class JwtServices(
-    private val config: AuthConfig,
+class JwtService(
+    private val config: JwtConfig,
     private val clock: Clock = Clock.system(ZoneOffset.UTC)
 )
 {
@@ -42,7 +42,7 @@ class JwtServices(
     /**
      *  Creates a token for the specified user ID.
      */
-    fun createToken(user_id: Uuid, token_version: Int): String
+    fun createToken(account_id: Uuid, token_version: Int): String
     {
         val now        = clock.instant()
         val expires_at = now.plus(Duration.ofDays(TOKEN_LIFETIME_DAYS))
@@ -51,7 +51,7 @@ class JwtServices(
             .create()
             .withIssuer(config.issuer)
             .withAudience(config.audience)
-            .withSubject(user_id.toString())
+            .withSubject(account_id.toString())
             .withExpiresAt(expires_at)
             .withIssuedAt(now)
             .withClaim(TOKEN_VERSION_CLAIM, token_version)

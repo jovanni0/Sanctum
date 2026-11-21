@@ -1,0 +1,47 @@
+package dev.jovanni0.sanctum.server.account
+
+import org.jetbrains.exposed.v1.core.ResultRow
+import java.time.Instant
+import kotlin.uuid.Uuid
+
+
+
+data class AccountRow(
+    val id:            Uuid,
+    val username:      String,
+    val password_hash: String,
+    val role:          AccountRole,
+    val token_version: Int,
+    val created_at:    Instant,
+)
+
+
+
+data class AccountTokenInfo(
+    val version: Int,
+    val role:    AccountRole
+)
+
+
+
+fun ResultRow.toAccountRow(): AccountRow
+{
+    return AccountRow(
+        id            = this[AccountTable.id],
+        username      = this[AccountTable.username],
+        password_hash = this[AccountTable.password_hash],
+        role          = this[AccountTable.role],
+        token_version = this[AccountTable.token_version],
+        created_at    = this[AccountTable.created_at].toInstant(),
+    )
+}
+
+
+
+fun ResultRow.toAccountTokenInfo(): AccountTokenInfo
+{
+    return AccountTokenInfo(
+        version = this[AccountTable.token_version],
+        role    = this[AccountTable.role]
+    )
+}

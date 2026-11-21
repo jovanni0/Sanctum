@@ -1,10 +1,13 @@
 package dev.jovanni0.sanctum.server.authentication
 
-import dev.jovanni0.sanctum.server.authentication._AuthTestFixtures.REALM
-import dev.jovanni0.sanctum.server.authentication._AuthTestFixtures.TOKEN_VERSION
-import dev.jovanni0.sanctum.server.authentication._AuthTestFixtures.USER_ID
-import dev.jovanni0.sanctum.server.authentication._AuthTestFixtures.createToken
-import dev.jovanni0.sanctum.server.authentication._AuthTestFixtures.jwt_services
+import dev.jovanni0.sanctum.server.account.AccountRole
+import dev.jovanni0.sanctum.server.account.AccountTokenInfo
+import dev.jovanni0.sanctum.server.authentication.AuthenticationTestFixtures.REALM
+import dev.jovanni0.sanctum.server.authentication.AuthenticationTestFixtures.TOKEN_VERSION
+import dev.jovanni0.sanctum.server.authentication.AuthenticationTestFixtures.ACCOUNT_ID
+import dev.jovanni0.sanctum.server.authentication.AuthenticationTestFixtures.createToken
+import dev.jovanni0.sanctum.server.authentication.AuthenticationTestFixtures.jwt_service
+import dev.jovanni0.sanctum.server.serialization.configureSerialization
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.HttpResponse
@@ -25,7 +28,7 @@ import kotlin.uuid.Uuid
 
 
 
-class ApplicationAuthTests
+class AuthenticationSetupTests
 {
     fun Route.testRoute()
     {
@@ -33,9 +36,9 @@ class ApplicationAuthTests
         {
             get("/test")
             {
-                val principal = call.principal<UserPrincipal>()
+                val principal = call.principal<AccountPrincipal>()
 
-                call.respond(HttpStatusCode.OK, principal?.user_id.toString())
+                call.respond(HttpStatusCode.OK, principal?.account_id.toString())
             }
         }
     }
@@ -43,11 +46,14 @@ class ApplicationAuthTests
 
     private fun getProtected(
         token: String?,
-        findTokenVersion: suspend (Uuid) -> Int? = { TOKEN_VERSION },
+        findTokenVersion: suspend (Uuid) -> AccountTokenInfo? = { AccountTokenInfo(TOKEN_VERSION, AccountRole.USER) },
         check: suspend (HttpResponse) -> Unit,
     ) = testApplication()
     {
-        application { configureAuth(REALM, jwt_services, findTokenVersion) }
+        application {
+            configureAuthentication(REALM, jwt_service, findTokenVersion)
+            configureSerialization()
+        }
         routing     { testRoute() }
 
         val response = client.get("/test")
@@ -104,10 +110,10 @@ class ApplicationAuthTests
 
 
     @Test
-    fun `a valid token gets 200 OK with its user id`() = getProtected(jwt_services.createToken(USER_ID, TOKEN_VERSION))
+    fun `a valid token gets 200 OK with its user id`() = getProtected(jwt_service.createToken(ACCOUNT_ID, TOKEN_VERSION))
     { response ->
 
         assertEquals(HttpStatusCode.OK, response.status)
-        assertEquals(USER_ID.toString(), response.bodyAsText())
+        assertEquals(ACCOUNT_ID.toString(), response.bodyAsText())
     }
 }

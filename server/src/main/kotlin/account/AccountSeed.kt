@@ -1,0 +1,35 @@
+package dev.jovanni0.sanctum.server.account
+
+import dev.jovanni0.sanctum.server.database.sharedTransaction
+import io.ktor.server.application.Application
+import io.ktor.server.application.log
+import kotlinx.coroutines.runBlocking
+
+
+
+fun Application.seedAdminAccount(
+    password:        String,
+    account_repo:    AccountRepository,
+    account_service: AccountService,
+)
+{
+    val admin_username = "admin"
+
+    runBlocking()
+    {
+        val has_admin = sharedTransaction { account_repo.hasAdmin() }
+
+        if (has_admin)
+        {
+            return@runBlocking
+        }
+
+        val is_name_taken = sharedTransaction { account_repo.hasAccountWithUsername(admin_username) }
+
+        check(!is_name_taken) { "cannot seed admin: username '$admin_username' is taken by a non-admin account" }
+
+        account_service.createAccount(admin_username, password, AccountRole.ADMIN)
+
+        log.warn("no admin account found, created 'admin' from SEED_ADMIN_PASSWORD")
+    }
+}

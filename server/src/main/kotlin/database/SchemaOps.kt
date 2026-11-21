@@ -53,9 +53,9 @@ class SchemaOps(
     /**
      *  Creates a new tenant schema.
      */
-    suspend fun createTenantSchema(user_id: Uuid)
+    suspend fun createTenantSchema(account_id: Uuid)
     {
-        val schema_name = user_id.asSanctumSchemaName()
+        val schema_name = account_id.asSanctumSchemaName()
 
         withContext(Dispatchers.IO)
         {
@@ -64,4 +64,29 @@ class SchemaOps(
             migrateSchema(schema_name)
         }
     }
+
+
+    /**
+     *  Deletes the tenant schema if exists.
+     */
+    suspend fun dropTenantSchema(account_id: Uuid)
+    {
+        val schema_name = account_id.asSanctumSchemaName()
+
+        withContext(Dispatchers.IO)
+        {
+            transaction { exec(""" DROP SCHEMA IF EXISTS "$schema_name" CASCADE """) }
+        }
+    }
+}
+
+
+
+/**
+ *  Converts the UUID to a Sanctum schema name, like `tenant_123...`.
+ *  It drops the hyphens of the UUID.
+ */
+fun Uuid.asSanctumSchemaName(): String
+{
+    return "tenant_${this.toHexString()}"
 }

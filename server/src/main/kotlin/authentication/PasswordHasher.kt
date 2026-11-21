@@ -3,6 +3,7 @@ package dev.jovanni0.sanctum.server.authentication
 import com.password4j.Argon2Function
 import com.password4j.Password
 import com.password4j.types.Argon2
+import kotlin.uuid.Uuid
 
 
 
@@ -21,6 +22,7 @@ object PasswordHasher
     private const val VERSION       = 19
 
     private val current_hash_function = Argon2Function.getInstance(MEMORY_KIB, ITERATIONS, PARALLELISM, OUTPUT_LENGTH, Argon2.ID, VERSION)
+    private val dummy_hash            = hash(Uuid.random().toString())
 
 
 
@@ -60,5 +62,14 @@ object PasswordHasher
         }
 
         return PasswordState.Rejected
+    }
+
+
+    /**
+     *  Spends the same time as a real check, for accounts that don't exist.
+     */
+    fun checkDummy(plaintext_password: String)
+    {
+        checkHash(plaintext_password, dummy_hash)
     }
 }

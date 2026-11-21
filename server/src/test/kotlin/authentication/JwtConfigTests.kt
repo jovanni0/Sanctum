@@ -7,9 +7,9 @@ import kotlin.test.assertIs
 
 
 
-class AuthConfigTests
+class JwtConfigTests
 {
-    private val valid_secret = "s".repeat(AuthConfig.SECRET_MIN_LENGTH)
+    private val valid_secret = "s".repeat(JwtConfig.SECRET_MIN_LENGTH)
 
 
     private fun configWith(
@@ -17,16 +17,16 @@ class AuthConfigTests
         issuer: String = "sanctum-server",
         audience: String = "sanctum-client",
         realm: String = "sanctum"
-    ): AuthConfig
+    ): JwtConfig
     {
-        return AuthConfig(secret, issuer, audience, realm)
+        return JwtConfig(secret, issuer, audience, realm)
     }
 
 
     @Test
     fun `a blank secret is rejected`()
     {
-        assertFailsWith<IllegalArgumentException> { configWith(secret = " ".repeat(AuthConfig.SECRET_MIN_LENGTH)) }
+        assertFailsWith<IllegalArgumentException> { configWith(secret = " ".repeat(JwtConfig.SECRET_MIN_LENGTH)) }
     }
 
 
@@ -63,7 +63,7 @@ class AuthConfigTests
     @Test
     fun `a secret exactly at the minimum is accepted`()
     {
-        assertIs<AuthConfig>(configWith())
+        assertIs<JwtConfig>(configWith())
     }
 
 

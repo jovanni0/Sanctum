@@ -13,7 +13,7 @@ import org.jetbrains.exposed.v1.jdbc.Database
 /**
  *  Connects to the database and migrates all schemas to the latest version.
  */
-fun Application.configureDatabase(config: ServerConfig)
+fun Application.configureDatabase(config: ServerConfig): HikariDataSource
 {
     val hikari_config = HikariConfig().apply {
         jdbcUrl         = config.database_url
@@ -32,4 +32,6 @@ fun Application.configureDatabase(config: ServerConfig)
     runBlocking { tenant_schema_ops.migrateAllSchemas() }
 
     monitor.subscribe(ApplicationStopped) { data_source.close() }
+
+    return data_source
 }

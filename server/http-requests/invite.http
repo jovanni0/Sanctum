@@ -1,0 +1,7 @@
+###
+POST {{base_url}}/invites
+Authorization: Bearer {{auth_token}}
+
+> {%
+    client.global.set("invite_code", response.body.code);
+%}

@@ -5,7 +5,7 @@ package dev.jovanni0.sanctum.server.authentication
 /**
  *  Holds the configuration of the JWT token used by the authentication system.
  */
-class AuthConfig(
+class JwtConfig(
     val secret:   String,
     val issuer:   String,
     val audience: String,

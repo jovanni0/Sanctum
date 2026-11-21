@@ -1,0 +1,47 @@
+package dev.jovanni0.sanctum.server.error
+
+import io.ktor.http.HttpStatusCode
+
+
+
+sealed class RequestException(
+    val status: HttpStatusCode,
+    val code:   ErrorCode,
+    detail:     String,
+) : Exception(detail)
+
+
+
+class ParameterMalformedException(val parameter_name: String, val expected_type: ParameterType)
+    : RequestException(HttpStatusCode.BadRequest, ErrorCode.PARAMETER_MALFORMED, "…")
+
+class CredentialsInvalidException
+    : RequestException(HttpStatusCode.Unauthorized, ErrorCode.CREDENTIALS_INVALID, "credentials invalid")
+
+class UnauthorizedException
+    : RequestException(HttpStatusCode.Unauthorized, ErrorCode.UNAUTHORIZED, "account no longer exists")
+
+class InviteInvalidException
+    : RequestException(HttpStatusCode.BadRequest, ErrorCode.INVITE_INVALID, "invite code is invalid, expired or used")
+
+class UsernameInvalidException
+    : RequestException(HttpStatusCode.BadRequest, ErrorCode.USERNAME_INVALID, "username not between 3-32 characters, contains leading/trailing whitespaces and contains other characters then `[a-z][A-Z][0-9]-_'+.`")
+
+class PasswordInvalidException
+    : RequestException(HttpStatusCode.BadRequest, ErrorCode.PASSWORD_INVALID, "password is not between 8-128 characters")
+
+class UsernameTakenException(username: String)
+    : RequestException(HttpStatusCode.Conflict, ErrorCode.USERNAME_TAKEN, "username '$username' is taken")
+
+
+
+enum class ParameterType(val type: String)
+{
+    UUID("UUID"),
+    INVITE_CODE("InviteCode")
+}
+
+
+
+class ParameterMissingException(val parameter_name: String)
+    : Exception("$parameter_name is required but no value was provided")

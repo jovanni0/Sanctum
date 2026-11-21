@@ -1,4 +1,4 @@
-package dev.jovanni0.sanctum.server.upd_discovery
+package dev.jovanni0.sanctum.server.discovery
 
 import dev.jovanni0.sanctum.server.serialization.JsonSanctum
 import java.net.DatagramPacket
@@ -12,7 +12,7 @@ import kotlin.concurrent.thread
  *  Opens a UDP socket on a separate thread and listens for discovery messaged.
  *  When a message is received responds with `response`.
  */
-class Discovery(port: Int, response: DiscoveryResponse) : AutoCloseable
+class DiscoveryListener(port: Int, response: DiscoveryResponse) : AutoCloseable
 {
     companion object
     {

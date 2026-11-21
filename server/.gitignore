@@ -52,3 +52,4 @@ docker-compose.override.yaml
 
 ### Logs ###
 *.log
+http-client.private.env.json

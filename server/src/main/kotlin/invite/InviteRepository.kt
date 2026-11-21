@@ -1,0 +1,78 @@
+package dev.jovanni0.sanctum.server.invite
+
+import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.greater
+import org.jetbrains.exposed.v1.jdbc.insertReturning
+import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.update
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
+import kotlin.uuid.Uuid
+
+
+
+class InviteRepository
+{
+    /**
+     *  Insert a new code into the database.
+     */
+    fun insert(code: InviteCode, creator_id: Uuid, expires_at: Instant): InviteRow
+    {
+        return InviteTable
+            .insertReturning {
+                it[InviteTable.code]       = code.value
+                it[InviteTable.created_by] = creator_id
+                it[InviteTable.expires_at] = OffsetDateTime.ofInstant(expires_at, ZoneOffset.UTC)
+            }
+            .map { row -> row.toInviteRow() }
+            .single()
+    }
+
+
+    /**
+     *  Claims the invite code for the specified user.
+     *  If the code does not exist, has been already claimed or has expired returns `false`, else `true`.
+     */
+    fun claim(code: InviteCode, account_id: Uuid, now: Instant): Boolean
+    {
+        val now_as_offset = OffsetDateTime.ofInstant(now, ZoneOffset.UTC)
+
+        val updated_count = InviteTable.update(
+            where = {
+                (InviteTable.code eq code.value) and
+                (InviteTable.expires_at greater now_as_offset) and
+                (InviteTable.used_by eq null) and
+                (InviteTable.used_at eq null)
+            }
+        )
+        {
+            it[InviteTable.used_by] = account_id
+            it[InviteTable.used_at] = now_as_offset
+        }
+
+        return updated_count == 1
+    }
+
+
+    /**
+     *  Checks if the invite code is claimable.
+     *  If the code does not exist, is expired of claimed returns `false`, else `true`.
+     */
+    fun isClaimable(code: InviteCode, now: Instant): Boolean
+    {
+        val now_as_offset = OffsetDateTime.ofInstant(now, ZoneOffset.UTC)
+
+        return InviteTable
+            .selectAll()
+            .where {
+                (InviteTable.code eq code.value) and
+                (InviteTable.expires_at greater now_as_offset) and
+                (InviteTable.used_by eq null) and
+                (InviteTable.used_at eq null)
+            }
+            .empty()
+            .not()
+    }
+}

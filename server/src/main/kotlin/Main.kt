@@ -1,7 +1,7 @@
 package dev.jovanni0.sanctum.server
 
-import dev.jovanni0.sanctum.server.upd_discovery.DiscoveryResponse
-import dev.jovanni0.sanctum.server.upd_discovery.Discovery
+import dev.jovanni0.sanctum.server.discovery.DiscoveryResponse
+import dev.jovanni0.sanctum.server.discovery.DiscoveryListener
 import io.ktor.server.application.ApplicationStarted
 import io.ktor.server.application.ApplicationStopping
 import io.ktor.server.engine.embeddedServer
@@ -18,7 +18,7 @@ fun main()
         config.api_port,
         config.use_https
     )
-    val discovery = Discovery(config.discovery_port, discovery_response)
+    val discovery = DiscoveryListener(config.discovery_port, discovery_response)
 
     embeddedServer(Netty, port = config.api_port, host = "0.0.0.0")
     {

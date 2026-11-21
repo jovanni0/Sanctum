@@ -1,0 +1,34 @@
+
+### login
+POST {{base_url}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "admin",
+    "password": "password"
+}
+
+> {%
+    client.global.set("auth_token", response.body.token);
+%}
+
+
+###
+POST {{base_url}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "wrong",
+    "password": "password"
+}
+
+
+###
+POST {{base_url}}/auth/signup
+Content-Type: application/json
+
+{
+    "invite_code": "{{invite_code}}",
+    "username": "john",
+    "password": "password"
+}

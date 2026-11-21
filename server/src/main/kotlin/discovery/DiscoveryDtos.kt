@@ -1,4 +1,4 @@
-package dev.jovanni0.sanctum.server.upd_discovery
+package dev.jovanni0.sanctum.server.discovery
 
 import kotlinx.serialization.Serializable
 

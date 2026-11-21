@@ -1,10 +1,51 @@
 package dev.jovanni0.sanctum.server.http
 
-import dev.jovanni0.sanctum.server.exception.ParameterMalformedException
-import dev.jovanni0.sanctum.server.exception.ParameterMissingException
-import dev.jovanni0.sanctum.server.exception.ParameterType
+import dev.jovanni0.sanctum.server.error.ParameterMalformedException
+import dev.jovanni0.sanctum.server.error.ParameterMissingException
+import dev.jovanni0.sanctum.server.error.ParameterType
 import io.ktor.http.Parameters
 import kotlin.uuid.Uuid
+
+
+
+sealed class UuidState
+{
+    /**
+     *  The UUID was valid and its value has been parsed.
+     */
+    data class Valid(val value: Uuid) : UuidState()
+
+
+    /**
+     *  The UUID was malformed and could not be parsed.
+     */
+    data object Malformed : UuidState()
+
+
+    /**
+     *  The UUID was missing.
+     */
+    data object Missing : UuidState()
+
+
+
+    companion object
+    {
+        fun parse(value: String?): UuidState
+        {
+            if (value == null)
+            {
+                return UuidState.Missing
+            }
+
+            return when(val parse_result = Uuid.parseOrNull(value))
+            {
+                null -> UuidState.Malformed
+                else -> UuidState.Valid(parse_result)
+            }
+        }
+    }
+}
 
 
 

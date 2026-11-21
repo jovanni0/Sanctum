@@ -63,11 +63,11 @@ class SchemaOpsMigrationTests
         /**
          *  Creates an account and an empty schema for it, without migrating the schema.
          */
-        private fun createAccountWithEmptySchema(user_id: Uuid)
+        private fun createAccountWithEmptySchema(account_id: Uuid)
         {
             transaction {
-                exec(""" INSERT INTO account (id, username, password_hash) VALUES ('$user_id', '$user_id', 'hash') """)
-                exec(""" CREATE SCHEMA "${user_id.asSanctumSchemaName()}" """)
+                exec(""" INSERT INTO account (id, username, password_hash) VALUES ('$account_id', '$account_id', 'hash') """)
+                exec(""" CREATE SCHEMA "${account_id.asSanctumSchemaName()}" """)
             }
         }
 

@@ -1,6 +1,6 @@
 package dev.jovanni0.sanctum.server
 
-import dev.jovanni0.sanctum.server.authentication.AuthConfig
+import dev.jovanni0.sanctum.server.authentication.JwtConfig
 import java.nio.file.Path
 
 
@@ -19,7 +19,7 @@ data class ServerConfig(
     val database_password:   String,
     val storage_directory:   Path,
     val seed_admin_password: String,
-    val auth:                AuthConfig,
+    val auth:                JwtConfig,
 )
 {
     init
@@ -62,7 +62,7 @@ data class ServerConfig(
                 database_password   = environment.require("DB_PASSWORD"),
                 storage_directory   = Path.of(environment.require("STORAGE_DIR")),
                 seed_admin_password = environment.require("SEED_ADMIN_PASSWORD"),
-                auth = AuthConfig(
+                auth = JwtConfig(
                     secret   = environment.require("JWT_SECRET"),
                     issuer   = environment.require("JWT_ISSUER"),
                     audience = environment.require("JWT_AUDIENCE"),

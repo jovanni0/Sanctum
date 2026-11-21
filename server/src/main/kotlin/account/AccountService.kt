@@ -1,0 +1,66 @@
+package dev.jovanni0.sanctum.server.account
+
+import dev.jovanni0.sanctum.server.authentication.PasswordHasher
+import dev.jovanni0.sanctum.server.database.SchemaOps
+import dev.jovanni0.sanctum.server.database.sharedTransaction
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import org.jetbrains.exposed.v1.core.Transaction
+import kotlin.uuid.Uuid
+
+
+
+class AccountService(
+    private val account_repo: AccountRepository,
+    private val schema_ops:   SchemaOps,
+)
+{
+    /**
+     *  Create user account and it's associated schema.
+     */
+    suspend fun createAccount(
+        username:           String,
+        password:           String,
+        role:               AccountRole,
+        inside_transaction: Transaction.(account_id: Uuid) -> Unit = {},
+    ): AccountRow
+    {
+        val id      = Uuid.random()
+        val pw_hash = withContext(Dispatchers.Default) { PasswordHasher.hash(password) }
+
+        schema_ops.createTenantSchema(id)
+
+        try
+        {
+            return sharedTransaction()
+            {
+                val account = account_repo.insert(id, username, pw_hash, role)
+                inside_transaction(id)
+
+                account
+            }
+        }
+        catch (exception: Exception)
+        {
+            withContext(NonCancellable)
+            {
+                schema_ops.dropTenantSchema(id)
+
+                throw exception
+            }
+        }
+    }
+
+
+    /**
+     *  Find information about an account.
+     */
+    suspend fun findById(account_id: Uuid): AccountRow?
+    {
+        return sharedTransaction()
+        {
+            account_repo.findById(account_id)
+        }
+    }
+}
