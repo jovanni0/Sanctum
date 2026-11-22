@@ -21,4 +21,18 @@ sealed class FieldUpdate<out type_T>
      *  Means a new value is provided, be it `null` or otherwise, so set it.
      */
     data class Replace<out type_T>(val value: type_T) : FieldUpdate<type_T>()
+
+
+
+    /**
+     *  Transforms the value of a `Replace`; a `Keep` stays `Keep`.
+     */
+    inline fun <type_R> map(transform: (type_T) -> type_R): FieldUpdate<type_R>
+    {
+        return when (this)
+        {
+            is Keep    -> Keep
+            is Replace -> Replace(transform(value))
+        }
+    }
 }

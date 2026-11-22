@@ -4,7 +4,6 @@ import dev.jovanni0.sanctum.server.account.AccountRepository
 import dev.jovanni0.sanctum.server.account.AccountRole
 import dev.jovanni0.sanctum.server.account.AccountService
 import dev.jovanni0.sanctum.server.account.Username
-import dev.jovanni0.sanctum.server.database.SchemaOps
 import dev.jovanni0.sanctum.server.database.sharedTransaction
 import dev.jovanni0.sanctum.server.error.CredentialsInvalidException
 import dev.jovanni0.sanctum.server.error.InviteInvalidException
@@ -20,7 +19,6 @@ import org.jetbrains.exposed.v1.exceptions.ExposedSQLException
 import org.postgresql.util.PSQLException
 import java.time.Clock
 import java.time.Instant
-import kotlin.uuid.Uuid
 
 
 
@@ -53,7 +51,11 @@ class AuthenticationService(
             throw CredentialsInvalidException()
         }
 
-        val account = sharedTransaction { account_repo.findByUsername(username) }
+        val username_p = Username.parseOrNull(username)
+        // Don't reveal information about possible valid usernames by returning early.
+        val account = username_p?.let {
+            sharedTransaction { account_repo.findByUsername(username_p) }
+        }
 
         if (account == null)
         {
@@ -82,9 +84,9 @@ class AuthenticationService(
      */
     suspend fun signup(invite: String, username: String, password: String): String
     {
-        val invite_code      = InviteCode.parseOrNull(invite) ?: throw InviteInvalidException()
-        val checked_username = Username.parseOrNull(username) ?: throw UsernameInvalidException()
-        val now              = Instant.now(clock)
+        val invite_code = InviteCode.parseOrNull(invite) ?: throw InviteInvalidException()
+        val username_p  = Username.parseOrNull(username) ?: throw UsernameInvalidException()
+        val now         = Instant.now(clock)
 
         if (password.length !in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH)
         {
@@ -96,14 +98,14 @@ class AuthenticationService(
             throw InviteInvalidException()
         }
 
-        if (sharedTransaction { account_repo.hasAccountWithUsername(checked_username.value) })
+        if (sharedTransaction { account_repo.hasAccountWithUsername(username_p) })
         {
-            throw UsernameTakenException(checked_username.value)
+            throw UsernameTakenException(username_p.value)
         }
 
         val account = try
         {
-            account_service.createAccount(checked_username.value, password, AccountRole.USER)
+            account_service.createAccount(username_p, password, AccountRole.USER)
             { account_id ->
 
                 if (!invite_repo.claim(invite_code, account_id, now))
@@ -118,7 +120,7 @@ class AuthenticationService(
 
             if (exception.sqlState == UNIQUE_VIOLATION && constraint == USERNAME_UNIQUE_CONSTRAINT)
             {
-                throw UsernameTakenException(checked_username.value)
+                throw UsernameTakenException(username_p.value)
             }
 
             throw exception

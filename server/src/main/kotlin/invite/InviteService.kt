@@ -19,7 +19,6 @@ class InviteService(
 
     /**
      *  Create a new invite code.
-     *  If the user is not ADMIN throws `ForbiddenException`.
      */
     suspend fun createInvite(account_id: Uuid): InviteRow
     {

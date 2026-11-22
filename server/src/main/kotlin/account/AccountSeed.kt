@@ -13,7 +13,7 @@ fun Application.seedAdminAccount(
     account_service: AccountService,
 )
 {
-    val admin_username = "admin"
+    val admin_username = Username.parseOrNull("admin") ?: error("seed username is invalid")
 
     runBlocking()
     {
@@ -26,7 +26,7 @@ fun Application.seedAdminAccount(
 
         val is_name_taken = sharedTransaction { account_repo.hasAccountWithUsername(admin_username) }
 
-        check(!is_name_taken) { "cannot seed admin: username '$admin_username' is taken by a non-admin account" }
+        check(!is_name_taken) { "cannot seed admin: username '${admin_username.value}' is taken by a non-admin account" }
 
         account_service.createAccount(admin_username, password, AccountRole.ADMIN)
 
