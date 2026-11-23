@@ -1,0 +1,24 @@
+import adapter from "@sveltejs/adapter-static"
+import { sveltekit } from "@sveltejs/kit/vite"
+import { defineConfig } from "vitest/config"
+
+
+
+export default defineConfig({
+    plugins: [
+        sveltekit({
+            compilerOptions: {
+                // force runes mode, except for libraries in node_modules; can be removed in Svelte 6
+                runes: ({ filename }) =>
+                    filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
+            },
+
+            // single-page app: Capacitor serves index.html for every route
+            adapter: adapter({ fallback: "index.html" }),
+        }),
+    ],
+
+    test: {
+        include: ["src/**/*.test.ts"],
+    },
+})
