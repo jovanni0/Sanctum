@@ -1,0 +1,13 @@
+# pnpm-workspace.yaml
+packages:
+  - client
+  - packages/*
+
+catalog:
+  svelte: ^5.59.1
+  svelte-check: ^4.7.8
+  typescript: ^6.0.3
+
+engineStrict: true
+allowBuilds:
+  esbuild: true

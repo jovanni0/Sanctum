@@ -1,0 +1,26 @@
+{
+    "compilerOptions": {
+        "strict": true,
+        "target":               "esnext",
+        "module":               "esnext",
+        "moduleResolution":     "bundler",
+        "verbatimModuleSyntax": true,
+        "isolatedModules":      true,
+        "skipLibCheck":         true,
+
+        // arr[i] and record[key] become T | undefined: forces a check before use
+        "noUncheckedIndexedAccess": true,
+        // an optional property may be missing, but not explicitly undefined
+        "exactOptionalPropertyTypes": true,
+        // every code path of a function with a return type must return
+        "noImplicitReturns": true,
+        // no silent fall-through from one switch case into the next
+        "noFallthroughCasesInSwitch": true,
+        // overriding a parent's method requires the `override` keyword
+        "noImplicitOverride": true,
+        // index-signature properties must use obj["key"], making it obvious they may be missing
+        "noPropertyAccessFromIndexSignature": true,
+        "allowUnreachableCode": false,
+        "allowUnusedLabels": false
+    }
+}

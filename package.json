@@ -1,0 +1,24 @@
+{
+    "name": "sanctum",
+    "private": true,
+    "type": "module",
+    "packageManager": "pnpm@11.22.0",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "client": "pnpm --filter client dev",
+        "check": "pnpm -r check",
+        "lint": "eslint .",
+        "lint:fix": "eslint . --fix",
+        "test": "pnpm -r test"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@stylistic/eslint-plugin": "^6.0.1",
+        "eslint": "^10.15.0",
+        "eslint-plugin-svelte": "^3.24.1",
+        "globals": "^17.14.0",
+        "typescript-eslint": "^8.73.0"
+    }
+}
