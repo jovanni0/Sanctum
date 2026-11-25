@@ -1,0 +1,314 @@
+{
+  "text": {
+    "accent": {
+      "subtle": {
+        "$value": "{color.brown.400}",
+        "$type": "color",
+        "$description": "Decorative brown text only (low contrast)."
+      },
+      "default": {
+        "$value": "{color.brown.700}",
+        "$type": "color",
+        "$description": "Brown text."
+      }
+    },
+    "brand": {
+      "default": {
+        "$value": "{color.green.800}",
+        "$type": "color",
+        "$description": "Links, logo, brand-coloured text."
+      },
+      "disabled": {
+        "$value": "{color.green.400}",
+        "$type": "color",
+        "$description": ""
+      }
+    },
+    "danger": {
+      "default": {
+        "$value": "{color.red.800}",
+        "$type": "color",
+        "$description": "Error messages."
+      },
+      "subtle": {
+        "$value": "{color.red.500}",
+        "$type": "color",
+        "$description": "Secondary error text."
+      }
+    },
+    "success": {
+      "default": {
+        "$value": "{color.green.800}",
+        "$type": "color",
+        "$description": "Success messages"
+      }
+    },
+    "neutral": {
+      "faint": {
+        "$value": "{color.neutral.400}",
+        "$type": "color",
+        "$description": "Placeholders and disabled text. Not for content (about 3:1)."
+      },
+      "subtle": {
+        "$value": "{color.neutral.600}",
+        "$type": "color",
+        "$description": "Secondary text, captions, metadata."
+      },
+      "default": {
+        "$value": "{color.neutral.950}",
+        "$type": "color",
+        "$description": "Body text and headings."
+      }
+    },
+    "on-strong": {
+      "faint": {
+        "$value": "{color.neutral.350}",
+        "$type": "color",
+        "$description": ""
+      },
+      "subtle": {
+        "$value": "{color.neutral.150}",
+        "$type": "color",
+        "$description": "Secondary text on strong fills and on bg.surface.accent."
+      },
+      "default": {
+        "$value": "{color.neutral.50}",
+        "$type": "color",
+        "$description": "Text on any *.strong fill and on bg.surface.accent."
+      },
+      "brand": {
+        "$value": "{color.green.300}",
+        "$type": "color",
+        "$description": ""
+      }
+    },
+    "warning": {
+      "default": {
+        "$value": "{color.yellow.700}",
+        "$type": "color",
+        "$description": ""
+      }
+    },
+    "info": {
+      "default": {
+        "$value": "{color.blue.700}",
+        "$type": "color",
+        "$description": ""
+      }
+    }
+  },
+  "bg": {
+    "success": {
+      "subtle": {
+        "$value": "{color.green.100}",
+        "$type": "color",
+        "$description": "Success message background"
+      },
+      "default": {
+        "$value": "{color.green.150}",
+        "$type": "color",
+        "$description": ""
+      }
+    },
+    "neutral": {
+      "strong-pressed": {
+        "$value": "{color.neutral.700}",
+        "$type": "color",
+        "$description": "Pressed state of bg.neutral.strong"
+      },
+      "subtle": {
+        "$value": "{color.neutral.100}",
+        "$type": "color",
+        "$description": "Quiet neutral tint: input borders, dividers, neutral chips."
+      },
+      "strong": {
+        "$value": "{color.neutral.600}",
+        "$type": "color",
+        "$description": "Solid neutral fill (badges, chips). Text on it: text.on-strong.*"
+      }
+    },
+    "warning": {
+      "default": {
+        "$value": "{color.yellow.200}",
+        "$type": "color",
+        "$description": ""
+      },
+      "subtle": {
+        "$value": "{color.yellow.75}",
+        "$type": "color",
+        "$description": ""
+      }
+    },
+    "brand": {
+      "subtle": {
+        "$value": "{color.green.100}",
+        "$type": "color",
+        "$description": "Brand tint: active nav pill, selected states."
+      },
+      "strong": {
+        "$value": "{color.green.700}",
+        "$type": "color",
+        "$description": "Primary buttons and other interactive elements that need to pop. Text on it: text.on-strong.*"
+      },
+      "default": {
+        "$value": "{color.green.150}",
+        "$type": "color",
+        "$description": ""
+      },
+      "strong-pressed": {
+        "$value": "{color.green.800}",
+        "$type": "color",
+        "$description": "Pressed state of bg.brand.strong"
+      },
+      "disabled": {
+        "$value": "{color.alpha.brand.40}",
+        "$type": "color",
+        "$description": "Disabled primary button."
+      },
+      "subtle-pressed": {
+        "$value": "{color.green.150}",
+        "$type": "color",
+        "$description": ""
+      }
+    },
+    "info": {
+      "subtle": {
+        "$value": "{color.blue.100}",
+        "$type": "color",
+        "$description": ""
+      },
+      "default": {
+        "$value": "{color.blue.200}",
+        "$type": "color",
+        "$description": ""
+      }
+    },
+    "surface": {
+      "footer": {
+        "$value": "{color.neutral.950}",
+        "$type": "color",
+        "$description": ""
+      },
+      "raised": {
+        "$value": "{color.neutral.25}",
+        "$type": "color",
+        "$description": "Cards, header, dialogs: one layer above the page."
+      },
+      "page": {
+        "$value": "{color.neutral.50}",
+        "$type": "color",
+        "$description": "Page background."
+      },
+      "accent": {
+        "$value": "{color.brown.850}",
+        "$type": "color",
+        "$description": "Brown section bands and the contact panel. Text on it: text.on-strong.*"
+      },
+      "contrast": {
+        "$value": "{color.neutral.900}",
+        "$type": "color",
+        "$description": ""
+      }
+    },
+    "danger": {
+      "subtle": {
+        "$value": "{color.red.100}",
+        "$type": "color",
+        "$description": "Error message background."
+      },
+      "strong": {
+        "$value": "{color.red.700}",
+        "$type": "color",
+        "$description": "Destructive buttons. Text on it: text.on-strong.*"
+      },
+      "default": {
+        "$value": "{color.red.200}",
+        "$type": "color",
+        "$description": ""
+      },
+      "strong-pressed": {
+        "$value": "{color.red.800}",
+        "$type": "color",
+        "$description": "Pressed state of bg.danger.strong"
+      }
+    },
+    "accent": {
+      "strong-pressed": {
+        "$value": "{color.brown.700}",
+        "$type": "color",
+        "$description": "Pressed state of bg.accent.strong"
+      },
+      "strong": {
+        "$value": "{color.brown.600}",
+        "$type": "color",
+        "$description": "Secondary brown fill. Text on it: text.on-strong.*"
+      },
+      "subtle": {
+        "$value": "{color.brown.150}",
+        "$type": "color",
+        "$description": "Brown tint."
+      }
+    },
+    "overlay": {
+      "subtle": {
+        "$value": "{color.alpha.ink.08}",
+        "$type": "color",
+        "$description": ""
+      },
+      "pressed": {
+        "$value": "{color.alpha.ink.12}",
+        "$type": "color",
+        "$description": "Pressed / ripple layer on any surface"
+      },
+      "scrim": {
+        "$value": "{color.alpha.ink.40}",
+        "$type": "color",
+        "$description": "Dims the page behind sheets and dialogs"
+      }
+    }
+  },
+  "border": {
+    "neutral": {
+      "subtle": {
+        "$value": "{color.neutral.200}",
+        "$type": "color",
+        "$description": ""
+      },
+      "default": {
+        "$value": "{color.neutral.400}",
+        "$type": "color",
+        "$description": ""
+      }
+    },
+    "brand": {
+      "default": {
+        "$value": "{color.green.600}",
+        "$type": "color",
+        "$description": "Selected inputs, selected cards"
+      }
+    },
+    "danger": {
+      "default": {
+        "$value": "{color.red.700}",
+        "$type": "color",
+        "$description": "Inputs with an error"
+      }
+    },
+    "focus": {
+      "$value": "{color.green.700}",
+      "$type": "color",
+      "$description": "Focus rings (keyboard and accessibility focus)"
+    }
+  },
+  "color": {
+    "alpha": {
+      "brand": {
+        "40": {
+          "$value": "#42633f66",
+          "$type": "color",
+          "$description": ""
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,272 @@
+{
+  "typography": {
+    "label": {
+      "sm": {
+        "$value": {
+          "fontFamilies": [
+            "{font.family.sans}"
+          ],
+          "fontSizes": "{font.size.14}",
+          "fontWeights": "{font.weight.medium}",
+          "lineHeights": "{font.line-height.tight}"
+        },
+        "$type": "typography",
+        "$description": "Pills, small buttons"
+      },
+      "md": {
+        "$value": {
+          "fontFamilies": [
+            "{font.family.sans}"
+          ],
+          "fontSizes": "{font.size.16}",
+          "fontWeights": "{font.weight.medium}",
+          "lineHeights": "{font.line-height.tight}"
+        },
+        "$type": "typography",
+        "$description": "Buttons, tabs, list item titles"
+      }
+    },
+    "display": {
+      "lg": {
+        "$value": {
+          "fontFamilies": [
+            "{font.family.sans}"
+          ],
+          "fontSizes": "{font.size.48}",
+          "fontWeights": "{font.weight.semibold}",
+          "lineHeights": "{font.line-height.tight}"
+        },
+        "$type": "typography",
+        "$description": ""
+      },
+      "sm": {
+        "$value": {
+          "fontFamilies": [
+            "{font.family.sans}"
+          ],
+          "fontSizes": "{font.size.36}",
+          "fontWeights": "{font.weight.semibold}",
+          "lineHeights": "{font.line-height.tight}"
+        },
+        "$type": "typography",
+        "$description": ""
+      }
+    },
+    "caption": {
+      "$value": {
+        "fontFamilies": [
+          "{font.family.sans}"
+        ],
+        "fontSizes": "{font.size.12}",
+        "fontWeights": "{font.weight.regular}",
+        "lineHeights": "{font.line-height.normal}"
+      },
+      "$type": "typography",
+      "$description": ""
+    },
+    "body": {
+      "md": {
+        "$value": {
+          "fontFamilies": [
+            "{font.family.sans}"
+          ],
+          "fontSizes": "{font.size.16}",
+          "fontWeights": "{font.weight.regular}",
+          "lineHeights": "{font.line-height.normal}"
+        },
+        "$type": "typography",
+        "$description": ""
+      },
+      "sm": {
+        "$value": {
+          "fontFamilies": [
+            "{font.family.sans}"
+          ],
+          "fontSizes": "{font.size.14}",
+          "fontWeights": "{font.weight.regular}",
+          "lineHeights": "{font.line-height.normal}"
+        },
+        "$type": "typography",
+        "$description": ""
+      },
+      "lg": {
+        "$value": {
+          "fontFamilies": [
+            "{font.family.sans}"
+          ],
+          "fontSizes": "{font.size.18}",
+          "fontWeights": "{font.weight.regular}",
+          "lineHeights": "{font.line-height.normal}"
+        },
+        "$type": "typography",
+        "$description": ""
+      }
+    },
+    "heading": {
+      "sm": {
+        "$value": {
+          "fontFamilies": [
+            "{font.family.sans}"
+          ],
+          "fontSizes": "{font.size.20}",
+          "fontWeights": "{font.weight.semibold}",
+          "lineHeights": "{font.line-height.snug}"
+        },
+        "$type": "typography",
+        "$description": ""
+      },
+      "lg": {
+        "$value": {
+          "fontFamilies": [
+            "{font.family.sans}"
+          ],
+          "fontSizes": "{font.size.30}",
+          "fontWeights": "{font.weight.semibold}",
+          "lineHeights": "{font.line-height.tight}"
+        },
+        "$type": "typography",
+        "$description": ""
+      },
+      "md": {
+        "$value": {
+          "fontFamilies": [
+            "{font.family.sans}"
+          ],
+          "fontSizes": "{font.size.24}",
+          "fontWeights": "{font.weight.semibold}",
+          "lineHeights": "{font.line-height.snug}"
+        },
+        "$type": "typography",
+        "$description": ""
+      }
+    }
+  },
+  "font-size": {
+    "heading": {
+      "md": {
+        "$value": "{font.size.24}",
+        "$type": "fontSizes",
+        "$description": ""
+      },
+      "lg": {
+        "$value": "{font.size.30}",
+        "$type": "fontSizes",
+        "$description": ""
+      },
+      "sm": {
+        "$value": "{font.size.20}",
+        "$type": "fontSizes",
+        "$description": ""
+      }
+    },
+    "body": {
+      "sm": {
+        "$value": "{font.size.14}",
+        "$type": "fontSizes",
+        "$description": ""
+      },
+      "md": {
+        "$value": "{font.size.16}",
+        "$type": "fontSizes",
+        "$description": ""
+      },
+      "lg": {
+        "$value": "{font.size.18}",
+        "$type": "fontSizes",
+        "$description": ""
+      }
+    },
+    "display": {
+      "sm": {
+        "$value": "{font.size.36}",
+        "$type": "fontSizes",
+        "$description": ""
+      },
+      "lg": {
+        "$value": "{font.size.48}",
+        "$type": "fontSizes",
+        "$description": ""
+      }
+    },
+    "caption": {
+      "$value": "{font.size.12}",
+      "$type": "fontSizes",
+      "$description": ""
+    }
+  },
+  "size": {
+    "icon": {
+      "lg": {
+        "$value": "{size.06}",
+        "$type": "sizing",
+        "$description": ""
+      },
+      "sm": {
+        "$value": "{size.04}",
+        "$type": "sizing",
+        "$description": ""
+      },
+      "md": {
+        "$value": "{size.05}",
+        "$type": "sizing",
+        "$description": ""
+      }
+    },
+    "control": {
+      "md": {
+        "$value": "{size.12}",
+        "$type": "sizing",
+        "$description": "Default buttons and inputs"
+      },
+      "sm": {
+        "$value": "{size.09}",
+        "$type": "sizing",
+        "$description": "Compact buttons and inputs"
+      }
+    },
+    "touch-target": {
+      "$value": "{size.12}",
+      "$type": "sizing",
+      "$description": "Minimum tappable area (48 x 48)"
+    }
+  },
+  "border-width": {
+    "focus": {
+      "$value": "{border-width.2}",
+      "$type": "borderWidth",
+      "$description": "Focus rings"
+    },
+    "default": {
+      "$value": "{border-width.1}",
+      "$type": "borderWidth",
+      "$description": ""
+    }
+  },
+  "radius": {
+    "sheet": {
+      "$value": "{radius.8}",
+      "$type": "borderRadius",
+      "$description": "Top corners of bottom sheets"
+    },
+    "control": {
+      "$value": "{radius.2}",
+      "$type": "borderRadius",
+      "$description": "Buttons, inputs, list items"
+    },
+    "surface": {
+      "$value": "{radius.4}",
+      "$type": "borderRadius",
+      "$description": "Cards and raised panels"
+    },
+    "badge": {
+      "$value": "{radius.1}",
+      "$type": "borderRadius",
+      "$description": "Small badges and tags"
+    },
+    "pill": {
+      "$value": "{radius.full}",
+      "$type": "borderRadius",
+      "$description": "Pills, chips, round buttons"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "a14025ad-986f-48f4-9723-2a21339f0995",
+    "name": "light",
+    "group": "",
+    "description": "",
+    "isSource": false,
+    "selectedTokenSets": {
+      "light": "enabled",
+      "primitives": "enabled",
+      "base": "enabled"
+    }
+  },
+  {
+    "id": "5787c9a9-1a7b-4c8a-b23a-ba6f595a39b4",
+    "name": "dark",
+    "group": "",
+    "description": "",
+    "isSource": false,
+    "selectedTokenSets": {
+      "primitives": "enabled",
+      "base": "enabled",
+      "dark": "enabled"
+    }
+  }
+]

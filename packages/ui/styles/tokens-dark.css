@@ -1,0 +1,58 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+
+:root[data-theme="dark"] {
+  --colorAlphaBrand40: rgba(66, 99, 63, 0.4);
+  --textAccentSubtle: #92785d; /** Decorative brown text only (low contrast). */
+  --textAccentDefault: #cda274; /** Brown text. */
+  --textBrandDefault: #9ac596; /** Links, logo, brand-coloured text. */
+  --textBrandDisabled: #42633f;
+  --textDangerDefault: #e88f82; /** Error messages. */
+  --textDangerSubtle: #99726c; /** Secondary error text. */
+  --textSuccessDefault: #9ac596; /** Success messages */
+  --textNeutralFaint: #726e68; /** Placeholders and disabled text. Not for content (about 3:1). */
+  --textNeutralSubtle: #afaaa3; /** Secondary text, captions, metadata. */
+  --textNeutralDefault: #e7e2db; /** Body text and headings. */
+  --textOnStrongFaint: #afaaa3;
+  --textOnStrongSubtle: #ddd8d1; /** Secondary text on strong fills and on bg.surface.accent. */
+  --textOnStrongDefault: #f6f3ee; /** Text on any *.strong fill and on bg.surface.accent. */
+  --textOnStrongBrand: #9ac596;
+  --textWarningDefault: #fbd480;
+  --textInfoDefault: #97bae8;
+  --bgSuccessSubtle: #232f22; /** Success message background */
+  --bgSuccessDefault: #2e442d;
+  --bgNeutralStrongPressed: #5c5955; /** Pressed state of bg.neutral.strong */
+  --bgNeutralSubtle: #2f2b24; /** Quiet neutral tint: input borders, dividers, neutral chips. */
+  --bgNeutralStrong: #68645e; /** Solid neutral fill (badges, chips). Text on it: text.on-strong.* */
+  --bgWarningDefault: #4e3a08;
+  --bgWarningSubtle: #382904;
+  --bgBrandSubtle: #232f22; /** Brand tint: active nav pill, selected states. */
+  --bgBrandStrong: #4b7048; /** Primary buttons and other interactive elements that need to pop. Text on it: text.on-strong.* */
+  --bgBrandDefault: #2e442d;
+  --bgBrandStrongPressed: #42633f; /** Pressed state of bg.brand.strong */
+  --bgBrandDisabled: rgba(66, 99, 63, 0.4); /** Disabled primary button. */
+  --bgBrandSubtlePressed: #2e442d;
+  --bgInfoSubtle: #202c3b;
+  --bgInfoDefault: #293e59;
+  --bgSurfaceFooter: #211e18;
+  --bgSurfaceRaised: #211e18; /** Cards, header, dialogs: one layer above the page. */
+  --bgSurfacePage: #16130f; /** Page background. */
+  --bgSurfaceAccent: #382815; /** Brown section bands and the contact panel. Text on it: text.on-strong.* */
+  --bgSurfaceContrast: #403d38;
+  --bgDangerSubtle: #3b2521; /** Error message background. */
+  --bgDangerStrong: #8f5148; /** Destructive buttons. Text on it: text.on-strong.* */
+  --bgDangerDefault: #602b24;
+  --bgDangerStrongPressed: #8a4036; /** Pressed state of bg.danger.strong */
+  --bgAccentStrongPressed: #835c2f; /** Pressed state of bg.accent.strong */
+  --bgAccentStrong: #8d6639; /** Secondary brown fill. Text on it: text.on-strong.* */
+  --bgAccentSubtle: #382815; /** Brown tint. */
+  --bgOverlaySubtle: rgba(246, 243, 238, 0.08);
+  --bgOverlayPressed: rgba(246, 243, 238, 0.12); /** Pressed / ripple layer on any surface */
+  --bgOverlayScrim: rgba(47, 43, 36, 0.4); /** Dims the page behind sheets and dialogs */
+  --borderNeutralSubtle: #504e4c;
+  --borderNeutralDefault: #807d77;
+  --borderBrandDefault: #77a075; /** Selected inputs, selected cards */
+  --borderDangerDefault: #c08177; /** Inputs with an error */
+  --borderFocus: #9ac596; /** Focus rings (keyboard and accessibility focus) */
+}

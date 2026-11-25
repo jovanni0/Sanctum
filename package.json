@@ -11,7 +11,8 @@
         "check": "pnpm -r check",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
-        "test": "pnpm -r test"
+        "test": "pnpm -r test",
+        "tokens": "pnpm --filter @sanctum/ui tokens"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",

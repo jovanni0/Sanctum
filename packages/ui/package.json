@@ -18,9 +18,12 @@
         "svelte": "catalog:"
     },
     "scripts": {
-        "check": "svelte-check --tsconfig ./tsconfig.json"
+        "check":  "svelte-check --tsconfig ./tsconfig.json",
+        "tokens": "node scripts/build-tokens.js"
     },
     "devDependencies": {
+        "@tokens-studio/sd-transforms": "^2.0.3",
+        "style-dictionary": "^5.8.0",
         "svelte": "catalog:",
         "svelte-check": "catalog:",
         "typescript": "catalog:"
