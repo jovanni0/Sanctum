@@ -3,89 +3,89 @@
  */
 
 :root {
-  --colorAlphaBrand40: rgba(66, 99, 63, 0.4);
-  --radiusSheet: 32px; /** Top corners of bottom sheets */
-  --radiusControl: 8px; /** Buttons, inputs, list items */
-  --radiusSurface: 16px; /** Cards and raised panels */
-  --radiusBadge: 4px; /** Small badges and tags */
-  --radiusPill: 9999px; /** Pills, chips, round buttons */
-  --sizeIconLg: 24px;
-  --sizeIconSm: 16px;
-  --sizeIconMd: 20px;
-  --sizeControlMd: 48px; /** Default buttons and inputs */
-  --sizeControlSm: 36px; /** Compact buttons and inputs */
-  --sizeTouchTarget: 48px; /** Minimum tappable area (48 x 48) */
-  --borderWidthFocus: 2px; /** Focus rings */
-  --borderWidthDefault: 1px;
-  --typographyLabelSm: 16px sans-serif; /** Pills, small buttons */
-  --typographyLabelMd: 16px sans-serif; /** Buttons, tabs, list item titles */
-  --typographyDisplayLg: 16px sans-serif;
-  --typographyDisplaySm: 16px sans-serif;
-  --typographyCaption: 16px sans-serif;
-  --typographyBodyMd: 16px sans-serif;
-  --typographyBodySm: 16px sans-serif;
-  --typographyBodyLg: 16px sans-serif;
-  --typographyHeadingSm: 16px sans-serif;
-  --typographyHeadingLg: 16px sans-serif;
-  --typographyHeadingMd: 16px sans-serif;
-  --fontSizeHeadingMd: 24px;
-  --fontSizeHeadingLg: 30px;
-  --fontSizeHeadingSm: 20px;
-  --fontSizeBodySm: 14px;
-  --fontSizeBodyMd: 16px;
-  --fontSizeBodyLg: 18px;
-  --fontSizeDisplaySm: 36px;
-  --fontSizeDisplayLg: 48px;
-  --fontSizeCaption: 12px;
-  --textAccentSubtle: #ad8d6c; /** Decorative brown text only (low contrast). */
-  --textAccentDefault: #775023; /** Brown text. */
-  --textBrandDefault: #385837; /** Links, logo, brand-coloured text. */
-  --textBrandDisabled: #77a075;
-  --textDangerDefault: #842e25; /** Error messages. */
-  --textDangerSubtle: #99726c; /** Secondary error text. */
-  --textSuccessDefault: #385837; /** Success messages */
-  --textNeutralFaint: #98938c; /** Placeholders and disabled text. Not for content (about 3:1). */
-  --textNeutralSubtle: #68645e; /** Secondary text, captions, metadata. */
-  --textNeutralDefault: #2f2b24; /** Body text and headings. */
-  --textOnStrongFaint: #afaaa3;
-  --textOnStrongSubtle: #ddd8d1; /** Secondary text on strong fills and on bg.surface.accent. */
-  --textOnStrongDefault: #f6f3ee; /** Text on any *.strong fill and on bg.surface.accent. */
-  --textOnStrongBrand: #9ac596;
-  --textWarningDefault: #705510;
-  --textInfoDefault: #365b89;
-  --bgSuccessSubtle: #d9e8d7; /** Success message background */
-  --bgSuccessDefault: #cbe0c9;
-  --bgNeutralStrongPressed: #5c5955; /** Pressed state of bg.neutral.strong */
-  --bgNeutralSubtle: #e7e2db; /** Quiet neutral tint: input borders, dividers, neutral chips. */
-  --bgNeutralStrong: #68645e; /** Solid neutral fill (badges, chips). Text on it: text.on-strong.* */
-  --bgWarningDefault: #f2cc79;
-  --bgWarningSubtle: #f6ead0;
-  --bgBrandSubtle: #d9e8d7; /** Brand tint: active nav pill, selected states. */
-  --bgBrandStrong: #42633f; /** Primary buttons and other interactive elements that need to pop. Text on it: text.on-strong.* */
-  --bgBrandDefault: #cbe0c9;
-  --bgBrandStrongPressed: #385837; /** Pressed state of bg.brand.strong */
-  --bgBrandDisabled: rgba(66, 99, 63, 0.4); /** Disabled primary button. */
-  --bgBrandSubtlePressed: #cbe0c9;
-  --bgInfoSubtle: #d5e4f8;
-  --bgInfoDefault: #bcd3f2;
-  --bgSurfaceFooter: #2f2b24;
-  --bgSurfaceRaised: #fdfbf7; /** Cards, header, dialogs: one layer above the page. */
-  --bgSurfacePage: #f6f3ee; /** Page background. */
-  --bgSurfaceAccent: #5b4226; /** Brown section bands and the contact panel. Text on it: text.on-strong.* */
-  --bgSurfaceContrast: #403d38;
-  --bgDangerSubtle: #f3ddd9; /** Error message background. */
-  --bgDangerStrong: #8a4036; /** Destructive buttons. Text on it: text.on-strong.* */
-  --bgDangerDefault: #f1c5be;
-  --bgDangerStrongPressed: #842e25; /** Pressed state of bg.danger.strong */
-  --bgAccentStrongPressed: #775023; /** Pressed state of bg.accent.strong */
-  --bgAccentStrong: #835c2f; /** Secondary brown fill. Text on it: text.on-strong.* */
-  --bgAccentSubtle: #e9d5c1; /** Brown tint. */
-  --bgOverlaySubtle: rgba(47, 43, 36, 0.08);
-  --bgOverlayPressed: rgba(47, 43, 36, 0.12); /** Pressed / ripple layer on any surface */
-  --bgOverlayScrim: rgba(47, 43, 36, 0.4); /** Dims the page behind sheets and dialogs */
-  --borderNeutralSubtle: #d5d0c8;
-  --borderNeutralDefault: #98938c;
-  --borderBrandDefault: #4b7048; /** Selected inputs, selected cards */
-  --borderDangerDefault: #8a4036; /** Inputs with an error */
-  --borderFocus: #42633f; /** Focus rings (keyboard and accessibility focus) */
+  --color-alpha-brand-40: rgba(66, 99, 63, 0.4);
+  --radius-sheet: 32px; /** Top corners of bottom sheets */
+  --radius-control: 8px; /** Buttons, inputs, list items */
+  --radius-surface: 16px; /** Cards and raised panels */
+  --radius-badge: 4px; /** Small badges and tags */
+  --radius-pill: 9999px; /** Pills, chips, round buttons */
+  --size-icon-lg: 24px;
+  --size-icon-sm: 16px;
+  --size-icon-md: 20px;
+  --size-control-md: 48px; /** Default buttons and inputs */
+  --size-control-sm: 36px; /** Compact buttons and inputs */
+  --size-touch-target: 48px; /** Minimum tappable area (48 x 48) */
+  --border-width-focus: 2px; /** Focus rings */
+  --border-width-default: 1px;
+  --typography-label-sm: 500 14px/1.2 Manrope; /** Pills, small buttons */
+  --typography-label-md: 500 16px/1.2 Manrope; /** Buttons, tabs, list item titles */
+  --typography-display-lg: 600 48px/1.2 Manrope;
+  --typography-display-sm: 600 36px/1.2 Manrope;
+  --typography-caption: 400 12px/1.5 Manrope;
+  --typography-body-md: 400 16px/1.5 Manrope;
+  --typography-body-sm: 400 14px/1.5 Manrope;
+  --typography-body-lg: 400 18px/1.5 Manrope;
+  --typography-heading-sm: 600 20px/1.35 Manrope;
+  --typography-heading-lg: 600 30px/1.2 Manrope;
+  --typography-heading-md: 600 24px/1.35 Manrope;
+  --font-size-heading-md: 24px;
+  --font-size-heading-lg: 30px;
+  --font-size-heading-sm: 20px;
+  --font-size-body-sm: 14px;
+  --font-size-body-md: 16px;
+  --font-size-body-lg: 18px;
+  --font-size-display-sm: 36px;
+  --font-size-display-lg: 48px;
+  --font-size-caption: 12px;
+  --text-accent-subtle: #ad8d6c; /** Decorative brown text only (low contrast). */
+  --text-accent-default: #775023; /** Brown text. */
+  --text-brand-default: #385837; /** Links, logo, brand-coloured text. */
+  --text-brand-disabled: #77a075;
+  --text-danger-default: #842e25; /** Error messages. */
+  --text-danger-subtle: #99726c; /** Secondary error text. */
+  --text-success-default: #385837; /** Success messages */
+  --text-neutral-faint: #98938c; /** Placeholders and disabled text. Not for content (about 3:1). */
+  --text-neutral-subtle: #68645e; /** Secondary text, captions, metadata. */
+  --text-neutral-default: #2f2b24; /** Body text and headings. */
+  --text-on-strong-faint: #afaaa3;
+  --text-on-strong-subtle: #ddd8d1; /** Secondary text on strong fills and on bg.surface.accent. */
+  --text-on-strong-default: #f6f3ee; /** Text on any *.strong fill and on bg.surface.accent. */
+  --text-on-strong-brand: #9ac596;
+  --text-warning-default: #705510;
+  --text-info-default: #365b89;
+  --bg-success-subtle: #d9e8d7; /** Success message background */
+  --bg-success-default: #cbe0c9;
+  --bg-neutral-strong-pressed: #5c5955; /** Pressed state of bg.neutral.strong */
+  --bg-neutral-subtle: #e7e2db; /** Quiet neutral tint: input borders, dividers, neutral chips. */
+  --bg-neutral-strong: #68645e; /** Solid neutral fill (badges, chips). Text on it: text.on-strong.* */
+  --bg-warning-default: #f2cc79;
+  --bg-warning-subtle: #f6ead0;
+  --bg-brand-subtle: #d9e8d7; /** Brand tint: active nav pill, selected states. */
+  --bg-brand-strong: #42633f; /** Primary buttons and other interactive elements that need to pop. Text on it: text.on-strong.* */
+  --bg-brand-default: #cbe0c9;
+  --bg-brand-strong-pressed: #385837; /** Pressed state of bg.brand.strong */
+  --bg-brand-disabled: rgba(66, 99, 63, 0.4); /** Disabled primary button. */
+  --bg-brand-subtle-pressed: #cbe0c9;
+  --bg-info-subtle: #d5e4f8;
+  --bg-info-default: #bcd3f2;
+  --bg-surface-footer: #2f2b24;
+  --bg-surface-raised: #fdfbf7; /** Cards, header, dialogs: one layer above the page. */
+  --bg-surface-page: #f6f3ee; /** Page background. */
+  --bg-surface-accent: #5b4226; /** Brown section bands and the contact panel. Text on it: text.on-strong.* */
+  --bg-surface-contrast: #403d38;
+  --bg-danger-subtle: #f3ddd9; /** Error message background. */
+  --bg-danger-strong: #8a4036; /** Destructive buttons. Text on it: text.on-strong.* */
+  --bg-danger-default: #f1c5be;
+  --bg-danger-strong-pressed: #842e25; /** Pressed state of bg.danger.strong */
+  --bg-accent-strong-pressed: #775023; /** Pressed state of bg.accent.strong */
+  --bg-accent-strong: #835c2f; /** Secondary brown fill. Text on it: text.on-strong.* */
+  --bg-accent-subtle: #e9d5c1; /** Brown tint. */
+  --bg-overlay-subtle: rgba(47, 43, 36, 0.08);
+  --bg-overlay-pressed: rgba(47, 43, 36, 0.12); /** Pressed / ripple layer on any surface */
+  --bg-overlay-scrim: rgba(47, 43, 36, 0.4); /** Dims the page behind sheets and dialogs */
+  --border-neutral-subtle: #d5d0c8;
+  --border-neutral-default: #98938c;
+  --border-brand-default: #4b7048; /** Selected inputs, selected cards */
+  --border-danger-default: #8a4036; /** Inputs with an error */
+  --border-focus: #42633f; /** Focus rings (keyboard and accessibility focus) */
 }
