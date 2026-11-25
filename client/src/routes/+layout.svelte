@@ -1,6 +1,7 @@
 <script lang="ts">
-	import favicon from "#lib/assets/favicon.svg"
 	import type { LayoutProps } from "./$types"
+	import favicon from "#lib/assets/favicon.svg"
+    import "@sanctum/ui/styles/index.css"
 
 	let { children }: LayoutProps = $props()
 </script>
