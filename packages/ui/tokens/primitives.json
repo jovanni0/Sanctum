@@ -34,6 +34,13 @@
           "$type": "color",
           "$description": "neutral.50 at 8%"
         }
+      },
+      "brand": {
+        "40": {
+          "$value": "#42633f66",
+          "$type": "color",
+          "$description": ""
+        }
       }
     },
     "red": {

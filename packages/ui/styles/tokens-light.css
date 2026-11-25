@@ -3,7 +3,6 @@
  */
 
 :root {
-  --color-alpha-brand-40: rgba(66, 99, 63, 0.4);
   --radius-sheet: 32px; /** Top corners of bottom sheets */
   --radius-control: 8px; /** Buttons, inputs, list items */
   --radius-surface: 16px; /** Cards and raised panels */

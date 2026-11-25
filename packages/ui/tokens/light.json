@@ -299,16 +299,5 @@
       "$type": "color",
       "$description": "Focus rings (keyboard and accessibility focus)"
     }
-  },
-  "color": {
-    "alpha": {
-      "brand": {
-        "40": {
-          "$value": "#42633f66",
-          "$type": "color",
-          "$description": ""
-        }
-      }
-    }
   }
 }
