@@ -8,6 +8,21 @@
   --radius-surface: 16px; /** Cards and raised panels */
   --radius-badge: 4px; /** Small badges and tags */
   --radius-pill: 9999px; /** Pills, chips, round buttons */
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --space-03: 12px;
+  --space-00-05: 2px;
+  --space-06: 24px;
+  --space-01-05: 6px;
+  --space-00: 0;
+  --space-05: 20px;
+  --space-02: 8px;
+  --space-04: 16px;
+  --space-01: 4px;
+  --space-08: 32px;
   --size-icon-lg: 24px;
   --size-icon-sm: 16px;
   --size-icon-md: 20px;

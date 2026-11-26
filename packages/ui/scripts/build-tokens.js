@@ -13,8 +13,20 @@ const PENPOT_TYPOGRAPHY_KEYS = {
     letterSpacings: "letterSpacing",
 }
 const OUTPUTS = [
-    { theme: "light", selector: ":root",                    include: ["primitives"],         source: ["base", "light"] },
-    { theme: "dark",  selector: ':root[data-theme="dark"]', include: ["primitives", "base"], source: ["dark"] },
+    {
+        theme:      "light",
+        selector:   ":root",
+        include:    [ "primitives" ],
+        source:     [ "base", "light" ],
+        primitives: [ "space" ]
+    },
+    {
+        theme:      "dark",
+        selector:   ':root[data-theme="dark"]',
+        include:    [ "primitives", "base"],
+        source:     [ "dark" ],
+        primitives: []
+    },
 ]
 
 
@@ -85,7 +97,7 @@ for (const output of OUTPUTS)
                 files: [{
                     destination: `tokens-${output.theme}.css`,
                     format:      "css/variables",
-                    filter:      token => token.isSource,
+                    filter:      token => token.isSource || output.primitives.includes(token.path[0]),
                     options:     { selector: output.selector }
                 }]
             }

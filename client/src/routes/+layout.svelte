@@ -1,10 +1,13 @@
 <script lang="ts">
 	import type { LayoutProps } from "./$types"
-	import favicon from "#lib/assets/favicon.svg"
-    import "@sanctum/ui/styles/index.css"
+	import      favicon         from "#lib/assets/favicon.svg"
+    import      "@sanctum/ui/styles/index.css"
+
 
 	let { children }: LayoutProps = $props()
 </script>
+
+
 
 <svelte:head>
 	<link rel="icon" href={favicon} />

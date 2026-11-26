@@ -12,6 +12,10 @@
             "svelte": "./icons/*.svelte",
             "default": "./icons/*.svelte"
         },
+        "./brand/*.svelte": {
+            "svelte":  "./brand/*.svelte",
+            "default": "./brand/*.svelte"
+        },
         "./styles/*.css": "./styles/*.css"
     },
     "peerDependencies": {

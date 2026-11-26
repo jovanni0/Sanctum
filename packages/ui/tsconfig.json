@@ -3,5 +3,5 @@
     "compilerOptions": {
         "types": ["svelte"]
     },
-    "include": ["components", "icons"]
+    "include": ["components", "icons", "brand"]
 }

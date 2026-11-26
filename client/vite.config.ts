@@ -17,6 +17,11 @@ export default defineConfig({
             adapter: adapter({ fallback: "index.html" }),
         }),
     ],
+    server: {
+        fs: {
+            allow: ["../packages"],
+        },
+    },
 
     test: {
         include: ["src/**/*.test.ts"],
