@@ -9,7 +9,7 @@
         state,
         href,
         class: class_name,
-        onClick,
+        onclick,
         children,
     }: {
         emphasis:  "filled" | "brand"
@@ -17,26 +17,33 @@
         state:     "default" | "loading" | "disabled"
         href?:     string
         class?:    string
-        onClick?:  () => void
+        onclick?:  () => void
         children?: Snippet
     } = $props()
 
 
-    const type = $derived(href ? "a" : "button")
+    const element  = $derived(href ? "a" : "button")
+    const type     = $derived(element === "button" ? "button" : undefined)
+    const disabled = $derived(element === "button" && state !== "default")
+    const link     = $derived(element === "a" && state === "default" ? href : undefined)
+    const onClick  = $derived(element === "button" ? onclick : undefined)
 </script>
 
 
 
 <svelte:element
-    this      = { type }
-    role      = { type === "a" ? "link" : "button" }
-    disabled  = { state === "disabled" }
-    aria-busy = { state === "loading" }
-    class     = {[ emphasis, size, class_name ]}
-    href      = { type === "a" ? href : undefined }
-    onclick   = { type === "button" ? onClick : undefined }
+    this          = { element }
+    type          = { type }
+    aria-busy     = { state === "loading" }
+    aria-disabled = { disabled }
+    disabled      = { disabled }
+    class         = {[ emphasis, size, class_name ]}
+    href          = { link }
+    onclick       = { onClick }
 >
-    {@render children?.()}
+    <content-wrapper class:loading = { state === "loading" }>
+        {@render children?.()}
+    </content-wrapper>
 
     {#if state == "loading"}
         <LoadingCircle class = "loading-circle"/>
@@ -49,6 +56,7 @@
     button,
     a
     {
+        position:        relative;
         display:         flex;
         align-items:     center;
         justify-content: center;
@@ -56,7 +64,19 @@
         user-select:     none;
         cursor:          pointer;
         border-radius:   var(--radius-pill);
-        font:            var(--typography-body-md);
+        font:            var(--typography-label-md);
+
+        content-wrapper.loading
+        {
+            display:    block;
+            visibility: hidden;
+        }
+
+        :global(svg.loading-circle)
+        {
+            position: absolute;
+            animation: spin 1.2s linear infinite;
+        }
 
         /* EMPHASIS */
         &.filled
@@ -64,13 +84,15 @@
             background-color: var(--bg-brand-strong);
             color:            var(--text-on-strong-default);
 
-            &:active
+            &:active:not(:disabled, [aria-disabled="true"])
             {
                 background-color: var(--bg-brand-strong-pressed);
             }
 
-            &:disabled
+            &:disabled,
+            &[aria-disabled="true"]
             {
+                cursor:           default;
                 background-color: var(--bg-brand-disabled);
             }
         }
@@ -80,28 +102,38 @@
             background-color: transparent;
             color:            var(--text-brand-default);
 
-            &:active
+            &:active:not(:disabled, [aria-disabled="true"])
             {
                 background-color: var(--bg-neutral-subtle);
             }
 
-            &:disabled
+            &:disabled,
+            &[aria-disabled="true"]
             {
-                color: var(--text-brand-disabled);
+                cursor: default;
+                color:  var(--text-brand-disabled);
             }
         }
 
         /* SIZE */
         &.md
         {
-            min-height: 48px;
+            min-height: var(--size-control-md);
             padding:    0 var(--space-08);
         }
 
         &.sm
         {
-            min-height: 36px;
+            min-height: var(--size-control-sm);
             padding:    0 var(--space-04);
+        }
+    }
+
+    @keyframes spin
+    {
+        to
+        {
+            transform: rotate(360deg);
         }
     }
 </style>

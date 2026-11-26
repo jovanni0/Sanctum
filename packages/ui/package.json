@@ -23,7 +23,9 @@
     },
     "scripts": {
         "check":  "svelte-check --tsconfig ./tsconfig.json",
-        "tokens": "node scripts/build-tokens.js"
+        "tokens": "node scripts/build-tokens.js",
+        "lint":     "eslint .",
+        "lint:fix": "eslint . --fix"
     },
     "devDependencies": {
         "@tokens-studio/sd-transforms": "^2.0.3",
