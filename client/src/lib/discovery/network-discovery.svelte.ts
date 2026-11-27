@@ -4,6 +4,7 @@ import type { DiscoveredServer,
 import type { AnnouncedServer,
               ServerDiscoveryPlugin } from "#lib/discovery/native-discovery-plugin.ts"
 import type { PluginListenerHandle }  from "@capacitor/core"
+import {Optional} from "#lib/optional.ts";
 
 
 
@@ -96,9 +97,8 @@ export class NetworkDiscovery implements ServerDiscovery
         {
             if (setup_run === this.run)
             {
-                this.status = this.parseError(error) === "NO_WIFI" ? "no-wifi" : "error"
+                this.status = this.parseError(error).valueEquals("NO_WIFI") ? "no-wifi" : "error"
             }
-
 
             return
         }
@@ -199,10 +199,10 @@ export class NetworkDiscovery implements ServerDiscovery
     /**
      *  Parses the error the plugin throws if issues are found.
      */
-    private parseError(error: unknown): string | undefined
+    private parseError(error: unknown): Optional<string>
     {
         return typeof error === "object" && error !== null && "code" in error
-            ? String(error.code)
-            : undefined
+            ? Optional.from(String(error.code))
+            : Optional.none()
     }
 }

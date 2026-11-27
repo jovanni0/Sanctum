@@ -1,4 +1,5 @@
 import type { ServerDiscovery }       from "#lib/discovery/server-discovery.ts";
+import      { Optional }              from "#lib/optional.ts";
 import      { FakeDiscovery,
               SCENARIOS }             from "#lib/discovery/fake-discovery.svelte.ts";
 import      { dev }                   from "$app/env";
@@ -15,7 +16,7 @@ const DISCOVERY_CONFIG = {
 
 
 
-export function createDiscovery(url: URL): ServerDiscovery | null
+export function createDiscovery(url: URL): Optional<ServerDiscovery>
 {
     const slug = url.searchParams.get("scenario")
 
@@ -31,13 +32,13 @@ export function createDiscovery(url: URL): ServerDiscovery | null
         const discovery = new FakeDiscovery()
         discovery.play(scenario)
 
-        return discovery
+        return Optional.from(discovery)
     }
 
     if (Capacitor.isPluginAvailable("ServerDiscovery"))
     {
-        return new NetworkDiscovery(ServerDiscoveryNative, DISCOVERY_CONFIG)
+        return Optional.from(new NetworkDiscovery(ServerDiscoveryNative, DISCOVERY_CONFIG))
     }
 
-    return null
+    return Optional.none()
 }

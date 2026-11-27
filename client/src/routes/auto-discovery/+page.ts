@@ -8,10 +8,10 @@ export const load: PageLoad = ({ url }) =>
 {
     const discovery = createDiscovery(url)
 
-    if (discovery === null)
+    if (discovery.isNone())
     {
         redirect(307, "/server-address")
     }
 
-    return { discovery }
+    return { discovery: discovery.value }
 }

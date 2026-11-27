@@ -20,7 +20,6 @@ export interface ServerDiscoveryPlugin
     close():     Promise<void>
 
     addListener(event: "serverFound", handler: (server: AnnouncedServer) => void): Promise<PluginListenerHandle>
-
 }
 
 
