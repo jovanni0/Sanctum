@@ -4,19 +4,19 @@
 
 
     let {
-        emphasis,
-        size,
-        state,
+        emphasis = "filled",
+        size     = "md",
+        state    = "default",
         href,
         class: class_name,
         onclick,
         children,
     }: {
-        emphasis:  "filled" | "brand"
-        size:      "md" | "sm"
-        state:     "default" | "loading" | "disabled"
+        emphasis?: "filled" | "brand"
+        size?:     "md" | "sm"
+        state?:    "default" | "loading" | "disabled"
         href?:     string
-        class?:    string
+        class?:    string | undefined
         onclick?:  () => void
         children?: Snippet
     } = $props()

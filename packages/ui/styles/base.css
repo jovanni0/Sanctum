@@ -16,3 +16,35 @@ html, body
     color:            var(--text-neutral-default);
     background-color: var(--bg-surface-page);
 }
+
+
+/* Reserve space both for the scrollbar itself and the space between the scrollbar and container contents. */
+::-webkit-scrollbar
+{
+    --scrollbar-thickness: 8px;         /* 4px bar + 2px gap */
+    width:  var(--scrollbar-thickness);
+    height: var(--scrollbar-thickness);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-thumb
+{
+    border:          2px solid transparent;
+    border-radius:   var(--radius-pill);
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track
+{
+    background-color: var(--bg-neutral-subtle);
+}
+
+::-webkit-scrollbar-thumb
+{
+    background-color: var(--bg-neutral-strong);
+}
+
+::-webkit-scrollbar-corner
+{
+    background: transparent;
+}
