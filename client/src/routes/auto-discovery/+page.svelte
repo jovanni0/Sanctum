@@ -1,14 +1,15 @@
 <script lang="ts">
-    import AppPage             from "#lib/components/app-page.svelte"
-    import Button              from "@sanctum/ui/components/button.svelte"
-    import DiscoveryRadar      from "#lib/elements/discovery-radar.svelte"
-    import ListItem            from "@sanctum/ui/components/list-item.svelte"
-    import { createDiscovery } from "#lib/discovery/create-discovery.ts";
-    import { onMount }         from "svelte";
+    import type { PageProps }  from "./$types";
+    import      AppPage        from "#lib/components/app-page.svelte"
+    import      Button         from "@sanctum/ui/components/button.svelte"
+    import      DiscoveryRadar from "#lib/elements/discovery-radar.svelte"
+    import      ListItem       from "@sanctum/ui/components/list-item.svelte"
+    import      { onMount }    from "svelte";
 
 
-    const discovery = createDiscovery()
+    let { data }: PageProps = $props()
 
+    const discovery          = $derived(data.discovery)
     const servers            = $derived(discovery.servers)
     const server_ids         = $derived(servers.map(server => server.id))
     const is_searching       = $derived(discovery.status === "scanning")
@@ -65,7 +66,7 @@
         <content-wrapper>
             {#if !is_searching && !are_servers_found}
                 <h1 class = "title"  >No servers found</h1>
-                <p  class = "caption">Make sure they have port 7490 open on LAN or enter the address manually.</p>
+                <p  class = "caption">Make sure they have port 7491/UDP open on LAN or enter the address manually.</p>
             {:else}
                 <h1 class = "title" >Looking for your library</h1>
                 <p  class = "caption">Searching on your local network for a Sanctum server.</p>

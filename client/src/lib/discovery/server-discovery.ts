@@ -18,6 +18,7 @@ export type DiscoveryStatus =
     | "finished"
     | "no-wifi"
     | "permission-denied"
+    | "error"
 
 
 export interface ServerDiscovery
