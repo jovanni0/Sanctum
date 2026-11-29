@@ -1,0 +1,182 @@
+<script lang="ts">
+    import type { PageProps }          from "./$types";
+    import      AppPage                from "#lib/components/app-page.svelte"
+    import      Button                 from "@sanctum/ui/components/button.svelte"
+    import      Logo                   from "@sanctum/ui/brand/logo.svelte"
+    import      TextInput              from "@sanctum/ui/components/text-input.svelte"
+    import      Snackbar               from "@sanctum/ui/components/snackbar.svelte";
+    import {onMount} from "svelte";
+    import {dev} from "$app/env";
+    import {session_manager} from "#lib/composition-root.ts";
+    import {goto} from "$app/navigation";
+    import {LoginUtils} from "#lib/login/login-utils.ts";
+
+
+
+    let { data }: PageProps = $props()
+
+    let username:       string = $state("")
+    let password:       string = $state("")
+
+    const checker               = $derived(data.checker)
+    let password_error          = $derived(LoginUtils.statusToFieldError(checker.status))
+    const is_loading            = $derived(checker.status.kind === "checking")
+    const is_offline            = $derived(checker.status.kind === "no-internet")
+    const is_server_unreachable = $derived(checker.status.kind === "unreachable")
+    const can_continue          = $derived(username.trim() && password.trim())
+
+
+    async function checkCredentials()
+    {
+        await checker.check(username, password)
+
+        if (checker.status.kind === "success")
+        {
+            await session_manager.signIn(checker.status.token, checker.status.account)
+            await goto("/")
+        }
+    }
+
+
+    onMount(() =>
+    {
+        if (dev)
+        {
+            const params          = new URLSearchParams(location.search)
+            const preset_username = params.get("username")
+            const preset_password = params.get("password")
+
+            if (preset_username !== null)
+            {
+                username = preset_username
+            }
+
+            if (preset_password !== null)
+            {
+                password = preset_password
+            }
+
+            if (params.has("submit"))
+            {
+                void checkCredentials()
+            }
+        }
+    })
+</script>
+
+
+
+<AppPage class = "server-address">
+    <content-wrapper>
+        <Logo
+            class = "sanctum-logo"
+            size = { 64 }
+        />
+        <h1 class = "title"  >Log in</h1>
+        <p  class = "caption">If you forgot the credentials, have the server admin reset them.</p>
+
+        <form-wrapper>
+            <TextInput
+                label       = "Username"
+                bind:value  = { username }
+                disabled    = { is_loading }
+            />
+
+            <TextInput
+                label       = "Password"
+                bind:value  = { password }
+                error       = { password_error }
+                disabled    = { is_loading }
+                type        = "password"
+            />
+        </form-wrapper>
+    </content-wrapper>
+
+    <action-wrapper>
+        <Button
+            onclick = { checkCredentials }
+            state   = { is_loading ? "loading" : can_continue ? "default" : "disabled" }
+            class   = "snackbar-anchor"
+        >
+            Log in
+        </Button>
+
+        <Button
+            emphasis = "brand"
+            href     = "/signup"
+        >
+            Sign up
+        </Button>
+    </action-wrapper>
+
+    {#if is_server_unreachable || is_offline}
+        <Snackbar
+            action_type = "none"
+            message     = { is_offline ? "You're offline." : is_server_unreachable ? "Can't connect. Check the server address." : "Something went wrong" }
+        />
+    {/if}
+</AppPage>
+
+
+
+<style>
+    :global(app-body.server-address)
+    {
+        text-align: center;
+        justify-content: center;
+    }
+
+    content-wrapper
+    {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        gap: var(--space-08);
+
+        :global(svg.sanctum-logo)
+        {
+            fill: var(--text-accent-default);
+        }
+
+        h1.title
+        {
+            font: var(--typography-heading-md);
+            font-family: "Lora";
+            font-weight: 400;
+            margin-bottom: calc(-1 * var(--space-04));
+        }
+
+        p.caption
+        {
+            font: var(--typography-body-md);
+        }
+
+        form-wrapper
+        {
+            display: flex;
+            flex-direction: column;
+            align-self: stretch;
+        }
+    }
+
+    action-wrapper
+    {
+        display:        flex;
+        flex-direction: column;
+        gap:            var(--space-02);
+
+        :global(button.snackbar-anchor)
+        {
+            anchor-name: --snackbar-anchor;
+        }
+    }
+
+    :global(snack-bar)
+    {
+        bottom: calc(anchor(top) + 4px);
+        left:   anchor(left);
+        right:  anchor(right);
+    }
+</style>

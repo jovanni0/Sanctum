@@ -2,10 +2,11 @@ import type { ServerInfo }      from "#lib/session/session.ts";
 import type { SessionStorage }  from "#lib/session/session-storage.ts";
 import type { AccountResponse } from "#lib/session/account-response.ts";
 import      { Session}          from "#lib/session/session.ts";
+import type {SessionManager} from "#lib/session/session-manager.ts";
 
 
 
-export class SessionManager
+export class PersistedSessionManager implements SessionManager
 {
     private readonly session_storage: SessionStorage
 
@@ -28,9 +29,9 @@ export class SessionManager
     /**
      *  Creates a new `SessionManager` instance and loads the last session from the provided `SessionStorage`.
      */
-    public static async create(storage: SessionStorage): Promise<SessionManager>
+    public static async create(storage: SessionStorage): Promise<PersistedSessionManager>
     {
-        const session_manager = new SessionManager(storage)
+        const session_manager = new PersistedSessionManager(storage)
         await session_manager.restore()
 
         return session_manager
