@@ -17,7 +17,7 @@
         state?:    "default" | "loading" | "disabled"
         href?:     string
         class?:    string | undefined
-        onclick?:  () => void
+        onclick?:  (() => void) | undefined
         children?: Snippet
     } = $props()
 
@@ -37,7 +37,7 @@
     aria-busy     = { state === "loading" }
     aria-disabled = { disabled }
     disabled      = { disabled }
-    class         = {[ emphasis, size, class_name ]}
+    class         = {[ emphasis, size, state, class_name ]}
     href          = { link }
     onclick       = { onClick }
 >
@@ -78,19 +78,24 @@
             animation: spin 1.2s linear infinite;
         }
 
+        &.disabled,
+        &.loading
+        {
+            cursor: default;
+        }
+
         /* EMPHASIS */
         &.filled
         {
             background-color: var(--bg-brand-strong);
             color:            var(--text-on-strong-default);
 
-            &:active:not(:disabled, [aria-disabled="true"])
+            &.default:active
             {
                 background-color: var(--bg-brand-strong-pressed);
             }
 
-            &:disabled,
-            &[aria-disabled="true"]
+            &.disabled
             {
                 cursor:           default;
                 background-color: var(--bg-brand-disabled);
@@ -102,13 +107,12 @@
             background-color: transparent;
             color:            var(--text-brand-default);
 
-            &:active:not(:disabled, [aria-disabled="true"])
+            &.default:active
             {
                 background-color: var(--bg-neutral-subtle);
             }
 
-            &:disabled,
-            &[aria-disabled="true"]
+            &.disabled
             {
                 cursor: default;
                 color:  var(--text-brand-disabled);

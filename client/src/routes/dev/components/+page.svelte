@@ -1,36 +1,130 @@
 <script lang="ts">
-    import Button from "@sanctum/ui/components/button.svelte"
+    import Button     from "@sanctum/ui/components/button.svelte"
+    import IconButton from "@sanctum/ui/components/icon-button.svelte"
+    import TextInput  from "@sanctum/ui/components/text-input.svelte"
+    import ChevronRight from "@sanctum/ui/icons/chevron-right.svelte"
+    import Snackbar     from "@sanctum/ui/components/snackbar.svelte"
 
 
-    const EMPHASIS = ["filled", "brand"] as const
-    const SIZE     = ["md", "sm"] as const
-    const STATE    = ["default", "loading", "disabled"] as const
+    const BUTTON_EMPHASIS      = ["filled", "brand"] as const
+    const BUTTON_SIZE          = ["md", "sm"] as const
+    const BUTTON_STATE         = ["default", "loading", "disabled"] as const
+    const ICON_BUTTON_EMPHASIS = ["tonal", "plain"] as const
+
+    const INPUT_STATES = ["default", "focus", "error", "disabled"] as const
+    const CONTENTS     = ["empty", "filled"] as const
+
+    const SNACKBAR_ACTION = ["none", "text", "dismiss"] as const
 </script>
 
 
 
-<section>
-    <h2>Button</h2>
-    <table>
-        <thead>
+<page-wrapper>
+    <section>
+        <h2>Button</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th></th>
+                    {#each BUTTON_STATE as state}
+                        <th>{ state }</th>
+                    {/each}
+                </tr>
+            </thead>
+            <tbody>
+                {#each BUTTON_EMPHASIS as emphasis}
+                    {#each BUTTON_SIZE as size}
+                        <tr>
+                            <th>{ emphasis } / { size }</th>
+                            {#each BUTTON_STATE as state}
+                                <td><Button {emphasis} {size} {state}>Label</Button></td>
+                            {/each}
+                        </tr>
+                    {/each}
+                {/each}
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Text input</h2>
+        <table>
+            <thead>
             <tr>
                 <th></th>
-                {#each STATE as state}
+                {#each CONTENTS as content}
+                    <th>{ content }</th>
+                {/each}
+            </tr>
+            </thead>
+            <tbody>
+            {#each INPUT_STATES as state}
+                <tr>
+                    <th>{ state }</th>
+                    {#each CONTENTS as content}
+                        <td>
+                            <TextInput
+                                label        = "Label"
+                                placeholder  = "Placeholder..."
+                                value        = { content === "filled" ? "Value" : "" }
+                                error        = { state === "error" ? "Error message." : undefined }
+                                disabled     = { state === "disabled" }
+                                data-preview = { state === "focus" ? "focus" : undefined }
+                            />
+                        </td>
+                    {/each}
+                </tr>
+            {/each}
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Icon Button</h2>
+        <table>
+            <thead>
+            <tr>
+                <th></th>
+                {#each BUTTON_STATE as state}
                     <th>{ state }</th>
                 {/each}
             </tr>
-        </thead>
-        <tbody>
-            {#each EMPHASIS as emphasis}
-                {#each SIZE as size}
+            </thead>
+            <tbody>
+            {#each ICON_BUTTON_EMPHASIS as emphasis}
+                {#each BUTTON_SIZE as size}
                     <tr>
                         <th>{ emphasis } / { size }</th>
-                        {#each STATE as state}
-                            <td><Button {emphasis} {size} {state}>Label</Button></td>
+                        {#each BUTTON_STATE as state}
+                            <td><IconButton {emphasis} {size} {state}><ChevronRight/></IconButton></td>
                         {/each}
                     </tr>
                 {/each}
             {/each}
-        </tbody>
-    </table>
-</section>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Snackbar</h2>
+        {#each SNACKBAR_ACTION as action}
+            <Snackbar
+                message = "Snackbar message"
+                action_type = { action }
+                action_text = "Button"
+            />
+        {/each}
+    </section>
+</page-wrapper>
+
+
+
+<style>
+    page-wrapper
+    {
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        height: 100vh;
+    }
+</style>

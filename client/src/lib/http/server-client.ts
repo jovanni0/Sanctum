@@ -1,0 +1,16 @@
+import type { RequestOptions } from "#lib/http/http-client.ts";
+
+
+export class ServerNotConfiguredError extends Error {}
+
+
+
+/**
+ *  Requests to the server of the current session. Paths only: the base URL and token come from the session.
+ */
+export interface ServerClient
+{
+    json<type_T>(path: string, options?: RequestOptions): Promise<type_T>
+    blob(path: string, options?: RequestOptions): Promise<Blob>
+    none(path: string, options?: RequestOptions): Promise<void>
+}
