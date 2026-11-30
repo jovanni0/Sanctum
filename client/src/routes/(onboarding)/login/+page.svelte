@@ -5,9 +5,9 @@
     import      Logo                   from "@sanctum/ui/brand/logo.svelte"
     import      TextInput              from "@sanctum/ui/components/text-input.svelte"
     import      Snackbar               from "@sanctum/ui/components/snackbar.svelte";
+    import      Topbar                 from "@sanctum/ui/components/topbar.svelte"
     import {onMount} from "svelte";
     import {dev} from "$app/env";
-    import {session_manager} from "#lib/composition-root.ts";
     import {goto} from "$app/navigation";
     import {LoginUtils} from "#lib/login/login-utils.ts";
 
@@ -15,11 +15,14 @@
 
     let { data }: PageProps = $props()
 
+    const checker         = $derived(data.checker)
+    const server_name     = $derived(data.server.name)
+    const session_manager = $derived(data.session)
+
     let username:       string = $state("")
     let password:       string = $state("")
 
-    const checker               = $derived(data.checker)
-    let password_error          = $derived(LoginUtils.statusToFieldError(checker.status))
+    const password_error        = $derived(LoginUtils.statusToFieldError(checker.status))
     const is_loading            = $derived(checker.status.kind === "checking")
     const is_offline            = $derived(checker.status.kind === "no-internet")
     const is_server_unreachable = $derived(checker.status.kind === "unreachable")
@@ -67,6 +70,10 @@
 
 
 <AppPage>
+    {#snippet header()}
+        <Topbar title = { server_name } />
+    {/snippet}
+
     <content-wrapper>
         <Logo
             class = "sanctum-logo"

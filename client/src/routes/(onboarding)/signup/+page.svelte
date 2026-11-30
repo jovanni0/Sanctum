@@ -7,19 +7,22 @@
     import      Snackbar               from "@sanctum/ui/components/snackbar.svelte";
     import {onMount} from "svelte";
     import {dev} from "$app/env";
-    import {session_manager} from "#lib/composition-root.ts";
     import {goto} from "$app/navigation";
     import type {CredentialsCheck} from "#lib/signup/credentials-checker.svelte.ts";
+    import Topbar from "@sanctum/ui/components/topbar.svelte";
 
 
 
     let { data }: PageProps = $props()
 
+    const checker         = $derived(data.checker)
+    const server_name     = $derived(data.server.name)
+    const session_manager = $derived(data.session)
+
     let invite_code: string = $state("")
     let username:    string = $state("")
     let password:    string = $state("")
 
-    const checker               = $derived(data.checker)
     const invite_error          = $derived(inviteErrorMessage(checker.status))
     const username_error        = $derived(usernameErrorMessage(checker.status))
     const password_error        = $derived(passwordErrorMessage(checker.status))
@@ -141,6 +144,10 @@
 
 
 <AppPage>
+    {#snippet header()}
+        <Topbar title = { server_name } />
+    {/snippet}
+
     <content-wrapper>
         <Logo
             class = "sanctum-logo"

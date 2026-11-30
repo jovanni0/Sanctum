@@ -65,7 +65,6 @@
         cursor:          pointer;
         border-radius:   var(--radius-pill);
         font:            var(--typography-label-md);
-        aspect-ratio:    1;
 
         content-wrapper
         {
@@ -130,12 +129,14 @@
         /* SIZE */
         &.md
         {
-            min-height: var(--size-control-md);
+            width:  var(--size-control-md);
+            height: var(--size-control-md);
         }
 
         &.sm
         {
-            min-height: var(--size-control-sm);
+            width:  var(--size-control-sm);
+            height: var(--size-control-sm);
         }
     }
 

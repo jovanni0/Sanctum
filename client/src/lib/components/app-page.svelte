@@ -51,6 +51,8 @@
 
         app-header
         {
+            display:            flex;
+            flex-direction:     column;
             border-bottom:      1px solid transparent;
             animation:          topbar-divider linear both;
             animation-timeline: --content-scroll;
