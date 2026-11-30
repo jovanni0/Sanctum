@@ -4,12 +4,27 @@ import type { AccountResponse } from "#lib/session/account-response.ts"
 import      { ApiError,
     NetworkError,
     TimeoutError }    from "#lib/http/api-error.ts"
+import type {InviteCode, ValidInviteCode} from "#lib/signup/invite-code.ts";
+import type {ValidUsername} from "#lib/signup/username.ts";
+import type {ValidNewPassword} from "#lib/signup/new-password.ts";
+import type {SignupResponse} from "#lib/signup/signup-response.ts";
 
 
 
 export type LoginOutcome =
     | { kind: "success", token: string }
     | { kind: "invalid-credentials" }
+    | { kind: "unreachable" }
+    | { kind: "timeout" }
+    | { kind: "error" }
+
+
+export type SignupOutcome =
+    | { kind: "success", token: string }
+    | { kind: "invite-invalid" }
+    | { kind: "username-invalid" }
+    | { kind: "password-invalid" }
+    | { kind: "username-taken" }
     | { kind: "unreachable" }
     | { kind: "timeout" }
     | { kind: "error" }
@@ -60,6 +75,37 @@ export class AuthApi
             }
 
             return this.transportOutcome(error, "login failed")
+        }
+    }
+
+
+    public async signup(invite_code: ValidInviteCode, username: ValidUsername, password: ValidNewPassword): Promise<SignupOutcome>
+    {
+        try
+        {
+            const response = await this.http_client.json<SignupResponse>(
+                this.base_url,
+                "/auth/signup",
+                {
+                    method:     "POST",
+                    body:       { invite_code: invite_code.value, username: username.value, password: password.value },
+                    timeout_ms: 10_000,
+                }
+            )
+
+            return { kind: "success", token: response.token }
+        }
+        catch (error)
+        {
+            if (error instanceof ApiError)
+            {
+                if (error.code === "INVITE_INVALID")   return { kind: "invite-invalid" }
+                if (error.code === "USERNAME_INVALID") return { kind: "username-invalid" }
+                if (error.code === "PASSWORD_INVALID") return { kind: "password-invalid" }
+                if (error.code === "USERNAME_TAKEN")   return { kind: "username-taken" }
+            }
+
+            return this.transportOutcome(error, "signup failed")
         }
     }
 

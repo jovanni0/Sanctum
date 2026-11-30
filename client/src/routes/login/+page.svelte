@@ -66,7 +66,7 @@
 
 
 
-<AppPage class = "server-address">
+<AppPage>
     <content-wrapper>
         <Logo
             class = "sanctum-logo"
@@ -120,7 +120,7 @@
 
 
 <style>
-    :global(app-body.server-address)
+    :global(app-body)
     {
         text-align: center;
         justify-content: center;
