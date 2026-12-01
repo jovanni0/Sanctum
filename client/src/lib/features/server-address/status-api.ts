@@ -1,8 +1,8 @@
 import type { PingResponse }            from "#lib/features/server-address/status-dtos.ts"
-import type { HttpClient }              from "#lib/http/http-client.ts"
-import      { NetworkError }            from "#lib/http/api-error.ts"
-import      { TimeoutError }            from "#lib/http/api-error.ts"
-import      { UnexpectedResponseError } from "#lib/http/api-error.ts"
+import type { HttpClient }              from "#lib/core/http/http-client.ts"
+import      { NetworkError }            from "#lib/core/http/api-error.ts"
+import      { TimeoutError }            from "#lib/core/http/api-error.ts"
+import      { UnexpectedResponseError } from "#lib/core/http/api-error.ts"
 
 
 

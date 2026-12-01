@@ -1,8 +1,8 @@
-import type { RequestOptions }          from "#lib/http/http-client.ts"
-import type { HttpClient }              from "#lib/http/http-client.ts"
-import      { NetworkError }            from "#lib/http/api-error.ts"
-import      { TimeoutError }            from "#lib/http/api-error.ts"
-import      { UnexpectedResponseError } from "#lib/http/api-error.ts"
+import type { RequestOptions }          from "#lib/core/http/http-client.ts"
+import type { HttpClient }              from "#lib/core/http/http-client.ts"
+import      { NetworkError }            from "#lib/core/http/api-error.ts"
+import      { TimeoutError }            from "#lib/core/http/api-error.ts"
+import      { UnexpectedResponseError } from "#lib/core/http/api-error.ts"
 import      { Fake }                    from "#lib/dev/fake.ts"
 
 

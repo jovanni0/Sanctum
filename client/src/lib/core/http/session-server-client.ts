@@ -1,7 +1,9 @@
-import type {HttpClient, RequestOptions} from "#lib/http/http-client.ts";
-import {ApiError} from "#lib/http/api-error.ts";
-import {type ServerClient, ServerNotConfiguredError} from "#lib/http/server-client.ts";
-import type {SessionManager} from "#lib/session/session-manager.ts";
+import type { HttpClient }               from "#lib/core/http/http-client.ts"
+import type { RequestOptions }           from "#lib/core/http/http-client.ts"
+import type { ServerClient }             from "#lib/core/http/server-client.ts"
+import type { SessionManager }           from "#lib/session/session-manager.ts"
+import      { ApiError }                 from "#lib/core/http/api-error.ts"
+import      { ServerNotConfiguredError } from "#lib/core/http/server-client.ts"
 
 
 
@@ -11,6 +13,10 @@ export class SessionServerClient implements ServerClient
     private readonly session:  SessionManager
 
 
+
+    /**
+     *  SessionServerClient
+     */
     public constructor(client: HttpClient, session: SessionManager)
     {
         this.client   = client
@@ -18,6 +24,9 @@ export class SessionServerClient implements ServerClient
     }
 
 
+    /**
+     *  Send a requests that expects a JSON response.
+     */
     public async json<type_T>(path: string, options?: RequestOptions): Promise<type_T>
     {
         return await this.send(
@@ -28,6 +37,9 @@ export class SessionServerClient implements ServerClient
     }
 
 
+    /**
+     *  Send a requests that expects a BLOB response.
+     */
     public async blob(path: string, options?: RequestOptions): Promise<Blob>
     {
         return await this.send(
@@ -38,6 +50,9 @@ export class SessionServerClient implements ServerClient
     }
 
 
+    /**
+     *  Send a requests that expects no response.
+     */
     public async none(path: string, options?: RequestOptions): Promise<void>
     {
         return await this.send(
@@ -48,6 +63,9 @@ export class SessionServerClient implements ServerClient
     }
 
 
+    /**
+     *  Actual fetch logic.
+     */
     private async send<type_T>(
         request: (base_url: string, options: RequestOptions) => Promise<type_T>,
         path: string,
@@ -62,9 +80,7 @@ export class SessionServerClient implements ServerClient
         }
 
         const base_url = server.base_url
-        const token = this.session.token
-
-
+        const token    = this.session.token
 
         try
         {
@@ -72,10 +88,7 @@ export class SessionServerClient implements ServerClient
                 ...options,
                 headers: {
                     ...options.headers,
-                    ...(token !== null
-                            ? { Authorization: `Bearer ${token}` }
-                            : {}
-                    )
+                    ...(token !== null ? { Authorization: `Bearer ${token}` } : {})
                 },
             })
         }

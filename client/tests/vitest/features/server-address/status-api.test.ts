@@ -1,12 +1,12 @@
-import type { HttpClient }              from "#lib/http/http-client.ts"
+import type { HttpClient }              from "#lib/core/http/http-client.ts"
 import      { expect }                  from "vitest"
 import      { vi }                      from "vitest"
 import      { it }                      from "vitest"
 import      { API_VERSION }             from "#lib/features/server-address/status-api.ts"
 import      { StatusApi }               from "#lib/features/server-address/status-api.ts"
-import      { NetworkError }            from "#lib/http/api-error.ts"
-import      { TimeoutError }            from "#lib/http/api-error.ts"
-import      { UnexpectedResponseError } from "#lib/http/api-error.ts"
+import      { NetworkError }            from "#lib/core/http/api-error.ts"
+import      { TimeoutError }            from "#lib/core/http/api-error.ts"
+import      { UnexpectedResponseError } from "#lib/core/http/api-error.ts"
 
 
 

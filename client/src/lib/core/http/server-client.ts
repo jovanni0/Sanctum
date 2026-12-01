@@ -1,7 +1,8 @@
-import type { RequestOptions } from "#lib/http/http-client.ts";
+import type { RequestOptions } from "#lib/core/http/http-client.ts"
 
 
-export class ServerNotConfiguredError extends Error {}
+export class ServerNotConfiguredError extends Error
+{}
 
 
 

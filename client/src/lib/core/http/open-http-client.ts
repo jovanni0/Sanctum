@@ -1,11 +1,11 @@
-import type { ErrorResponse } from "#lib/http/api-error.ts"
-import type { HttpClient,
-              RequestOptions} from "#lib/http/http-client.ts";
-import      { ApiError,
-              isErrorCode,
-              NetworkError,
-              TimeoutError,
-              UnexpectedResponseError } from "#lib/http/api-error.ts";
+import type { ErrorResponse }           from "#lib/core/http/api-error.ts"
+import type { HttpClient }              from "#lib/core/http/http-client.ts"
+import type { RequestOptions }          from "#lib/core/http/http-client.ts"
+import      { ApiError }                from "#lib/core/http/api-error.ts"
+import      { isErrorCode }             from "#lib/core/http/api-error.ts"
+import      { NetworkError }            from "#lib/core/http/api-error.ts"
+import      { TimeoutError }            from "#lib/core/http/api-error.ts"
+import      { UnexpectedResponseError } from "#lib/core/http/api-error.ts"
 
 
 
@@ -20,6 +20,9 @@ export class OpenHttpClient implements HttpClient
 
 
 
+    /**
+     * OpenHttpClient
+     */
     public constructor(fetcher?: typeof fetch)
     {
         this.fetcher = fetcher ?? globalThis.fetch.bind(globalThis)
@@ -32,14 +35,13 @@ export class OpenHttpClient implements HttpClient
      */
     public async json<type_T>(base_url: string, path: string, options: RequestOptions = {}): Promise<type_T>
     {
-        const response = await this.send(base_url, path, options)
+        const response     = await this.send(base_url, path, options)
         const content_type = response.headers.get("Content-Type") ?? ""
 
         if (!content_type.includes("json"))
         {
             throw new UnexpectedResponseError(`Expected JSON from ${path}, got '${content_type || "nothing"}'`)
         }
-
 
         try
         {
@@ -109,7 +111,7 @@ export class OpenHttpClient implements HttpClient
 
             if (error instanceof DOMException && error.name === "AbortError")
             {
-                throw error  // the caller cancelled on purpose: not a failure, pass it through
+                throw error  // the caller canceled on purpose: not a failure, pass it through
             }
 
             throw new NetworkError(`Could not reach ${base_url}`)

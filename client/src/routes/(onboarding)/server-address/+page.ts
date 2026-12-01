@@ -3,7 +3,7 @@ import      { Capacitor }      from "@capacitor/core"
 import      { dev }            from "$app/env"
 import      { FakePingClient } from "#lib/dev/fake-ping-client.ts"
 import      { PING_SCENARIOS } from "#lib/dev/fake-ping-client.ts"
-import      { OpenHttpClient } from "#lib/http/open-http-client.ts"
+import      { OpenHttpClient } from "#lib/core/http/open-http-client.ts"
 import      { StatusApi }      from "#lib/features/server-address/status-api.ts"
 import      { ServerAddress }  from "#lib/features/server-address/server-address.svelte.ts"
 

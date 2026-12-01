@@ -1,4 +1,4 @@
-import type { HttpClient }              from "#lib/http/http-client.ts"
+import type { HttpClient }              from "#lib/core/http/http-client.ts"
 import type { AccountResponse }         from "#lib/session/account-response.ts"
 import      { describe }                from "vitest"
 import      { expect }                  from "vitest"
@@ -8,10 +8,10 @@ import      { AuthenticationApi }       from "#lib/features/authentication/authe
 import      { InviteCode }              from "#lib/features/authentication/invite-code.ts"
 import      { NewPassword }             from "#lib/features/authentication/new-password.ts"
 import      { Username }                from "#lib/features/authentication/username.ts"
-import      { ApiError }                from "#lib/http/api-error.ts"
-import      { NetworkError }            from "#lib/http/api-error.ts"
-import      { TimeoutError }            from "#lib/http/api-error.ts"
-import      { UnexpectedResponseError } from "#lib/http/api-error.ts"
+import      { ApiError }                from "#lib/core/http/api-error.ts"
+import      { NetworkError }            from "#lib/core/http/api-error.ts"
+import      { TimeoutError }            from "#lib/core/http/api-error.ts"
+import      { UnexpectedResponseError } from "#lib/core/http/api-error.ts"
 
 
 
