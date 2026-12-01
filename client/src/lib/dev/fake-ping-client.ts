@@ -1,5 +1,10 @@
-import type {HttpClient, RequestOptions} from "#lib/http/http-client.ts";
-import {NetworkError, TimeoutError, UnexpectedResponseError} from "#lib/http/api-error.ts";
+import type { RequestOptions }          from "#lib/http/http-client.ts"
+import type { HttpClient }              from "#lib/http/http-client.ts"
+import      { NetworkError }            from "#lib/http/api-error.ts"
+import      { TimeoutError }            from "#lib/http/api-error.ts"
+import      { UnexpectedResponseError } from "#lib/http/api-error.ts"
+import      { Fake }                    from "#lib/dev/fake.ts"
+
 
 
 export interface PingScenario
@@ -25,32 +30,41 @@ export const PING_SCENARIOS: PingScenario[] = [
 ]
 
 
+
 export class FakePingClient implements HttpClient
 {
     public readonly scenario: PingScenario
 
 
 
+    /**
+     *  FakePingClient
+     */
     public constructor(scenario: PingScenario)
     {
         this.scenario = scenario
     }
 
 
+    /**
+     *  Fakes the `ping/` request based on the chosen scenario.
+     */
     public async json<type_T>(_base_url: string, path: string, _options?: RequestOptions): Promise<type_T>
     {
-        await new Promise(resolve => setTimeout(resolve, this.scenario.delay_ms))
+        await Fake.wait(this.scenario.delay_ms)
 
         switch (this.scenario.outcome)
         {
             case "sanctum":     return { type: "Sanctum",  name: "Living room NAS", api_version: 1 } as type_T
             case "old-version": return { type: "Sanctum",  name: "Old server",      api_version: 0 } as type_T
             case "other-app":   return { type: "Jellyfin", name: "Media",           api_version: 1 } as type_T
+
             case "not-json":    throw new UnexpectedResponseError(`Expected JSON from ${path}, got 'text/html'`)
             case "timeout":     throw new TimeoutError(`No response from ${path}`)
             case "unreachable": throw new NetworkError("Could not reach server")
         }
     }
+
 
     public blob(): Promise<Blob>
     {

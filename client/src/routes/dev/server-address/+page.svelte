@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { PING_SCENARIOS } from "#lib/address/fake-ping-client.ts"
+    import { PING_SCENARIOS } from "#lib/dev/fake-ping-client.ts"
 
     let run   = $state(0)
     let theme = $state<"light" | "dark">("light")

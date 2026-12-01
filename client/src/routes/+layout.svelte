@@ -15,8 +15,11 @@
      */
     $effect(() =>
     {
+        const is_dev         = page.route.id?.includes("dev") ?? false
         const is_onboarding  = page.route.id?.includes("onboarding") ?? false
         const session_status = session_manager.current.kind
+
+        if (is_dev) return
 
         if (is_onboarding && session_status === "authenticated")
         {
