@@ -117,7 +117,6 @@
         if (!is_gallery && manager.status.kind === "success")
         {
             await session_manager.signIn(manager.status.token, manager.status.account)
-            await goto("/")
         }
     }
 
