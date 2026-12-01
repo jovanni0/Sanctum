@@ -21,7 +21,7 @@
             size     = "md"
             emphasis = "filled"
             state    = "default"
-            href     = "/auto-discovery"
+            href     = "/discovery"
         >
             Let's begin
         </Button>

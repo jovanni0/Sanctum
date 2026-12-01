@@ -21,7 +21,7 @@
                 {#key run}
                     <iframe
                         title  = { scenario.name }
-                        src    = "/auto-discovery?scenario={ scenario.slug }&theme={ theme }&panel=off"
+                        src    = "/discovery?scenario={ scenario.slug }&theme={ theme }&panel=off"
                         width  = "400"
                         height = "880"
                     ></iframe>

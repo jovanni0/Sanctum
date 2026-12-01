@@ -129,7 +129,7 @@
         {#if has_discovery}
             <Button
                 emphasis = "brand"
-                href     = "/auto-discovery"
+                href     = "/discovery"
             >
                 Auto-discovery
             </Button>
