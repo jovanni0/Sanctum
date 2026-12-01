@@ -1,18 +1,23 @@
-import type {DiscoveredServer, DiscoveryStatus, ServerDiscovery} from "#lib/discovery/server-discovery.ts";
+import type { Discovery } from "#lib/features/discovery/discovery.ts"
 
 
-export interface FakeStep
+
+export declare namespace FakeDiscovery
 {
-    at_ms: number
-    run:   (discovery: FakeDiscovery) => void
+    interface Step
+    {
+        at_ms: number
+        run:   (discovery: FakeDiscovery) => void
+    }
+
+    interface Scenario
+    {
+        name:  string
+        slug:  string
+        steps: FakeDiscovery.Step[]
+    }
 }
 
-export interface FakeScenario
-{
-    name:  string
-    slug:  string
-    steps: FakeStep[]
-}
 
 
 const SCAN_WINDOW_MS = 7_000
@@ -23,9 +28,7 @@ const NAMES = [
     "Office",
     "Raspberry Pi"
 ]
-
-
-export const SCENARIOS: FakeScenario[] = [
+export const SCENARIOS: FakeDiscovery.Scenario[] = [
     {
         name:  "one server",
         slug:  "one-server",
@@ -78,16 +81,21 @@ export const SCENARIOS: FakeScenario[] = [
 ]
 
 
-export class FakeDiscovery implements ServerDiscovery
+
+export class FakeDiscovery implements Discovery
 {
-    public servers:  DiscoveredServer[] = $state([])
-    public status:   DiscoveryStatus    = $state("idle")
-    public scenario: FakeScenario       = $state(SCENARIOS[1]!)
+    public servers:  Discovery.Server[]     = $state([])
+    public status:   Discovery.Status       = $state("idle")
+    public scenario: FakeDiscovery.Scenario = $state(SCENARIOS[1]!)
 
     private timers:  ReturnType<typeof setTimeout>[] = []
     private next_id: number                          = 1
 
 
+
+    /**
+     *  Start registered scenario.
+     */
     public start(): void
     {
         this.stop()
@@ -103,6 +111,9 @@ export class FakeDiscovery implements ServerDiscovery
     }
 
 
+    /**
+     *  Stop scenario.
+     */
     public stop(): void
     {
         this.timers.forEach(clearTimeout)
@@ -110,13 +121,9 @@ export class FakeDiscovery implements ServerDiscovery
     }
 
 
-    public play(scenario: FakeScenario): void
-    {
-        this.scenario = scenario
-        this.start()
-    }
-
-
+    /**
+     * Add a new server to the pool.
+     */
     public addServer(): void
     {
         const id = this.next_id++
@@ -130,6 +137,9 @@ export class FakeDiscovery implements ServerDiscovery
     }
 
 
+    /**
+     *  Remove a server from the pool.
+     */
     public removeServer(id?: string): void
     {
         const target = id ?? this.servers.at(-1)?.id
@@ -138,6 +148,9 @@ export class FakeDiscovery implements ServerDiscovery
     }
 
 
+    /**
+     *  Successfully stop discovery.
+     */
     public finish(): void
     {
         this.stop()
@@ -146,6 +159,9 @@ export class FakeDiscovery implements ServerDiscovery
     }
 
 
+    /**
+     *  Stop discovery with error.
+     */
     public fail(status: "no-wifi" | "permission-denied"): void
     {
         this.stop()

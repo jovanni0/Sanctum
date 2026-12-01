@@ -1,0 +1,46 @@
+import type { PageLoad }              from "./$types"
+import      { redirect }              from "@sveltejs/kit"
+import      { dev }                   from "$app/env"
+import      { FakeDiscovery }         from "#lib/dev/fake-discovery.svelte.ts"
+import      { SCENARIOS }             from "#lib/dev/fake-discovery.svelte.ts"
+import      { Capacitor }             from "@capacitor/core"
+import      { NetworkDiscovery }      from "#lib/features/discovery/network-discovery.svelte.ts"
+import      { NativeServerDiscovery } from "#lib/features/discovery/native-discovery-plugin.ts"
+
+
+
+const DISCOVERY_CONFIG = {
+    broadcast_interval_ms: 2000,
+    broadcast_count: 5
+}
+
+
+
+export const load: PageLoad = ({ url }) =>
+{
+    const slug = url.searchParams.get("scenario")
+
+    if (dev && slug !== null)
+    {
+        const scenario = SCENARIOS.find(it => it.slug === slug)
+
+        if (!scenario)
+        {
+            throw Error(`Unknown discovery scenario: ${slug}`)
+        }
+
+        const discovery = new FakeDiscovery()
+        discovery.scenario = scenario
+
+        return { discovery: discovery }
+    }
+    else
+    {
+        if (!Capacitor.isPluginAvailable("ServerDiscovery"))
+        {
+            redirect(307, "/server-address")
+        }
+
+        return { discovery: new NetworkDiscovery(NativeServerDiscovery, DISCOVERY_CONFIG) }
+    }
+}

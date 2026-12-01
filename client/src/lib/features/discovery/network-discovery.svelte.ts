@@ -1,10 +1,7 @@
-import type { DiscoveredServer,
-              DiscoveryStatus,
-              ServerDiscovery       } from "#lib/discovery/server-discovery.ts"
-import type { AnnouncedServer,
-              ServerDiscoveryPlugin } from "#lib/discovery/native-discovery-plugin.ts"
+import type { Discovery }             from "#lib/features/discovery/discovery.ts"
 import type { PluginListenerHandle }  from "@capacitor/core"
-import {Optional} from "#lib/optional.ts";
+import type { NativeDiscovery }       from "#lib/features/discovery/native-discovery-plugin.ts"
+import      { Optional }              from "#lib/optional.ts"
 
 
 
@@ -15,22 +12,29 @@ export interface NetworkDiscoveryConfig
 }
 
 
-export class NetworkDiscovery implements ServerDiscovery
+
+/**
+ *  Provides network discovery for Android devices.
+ */
+export class NetworkDiscovery implements Discovery
 {
-    private discovery_plugin: ServerDiscoveryPlugin
+    private discovery_plugin: NativeDiscovery.Plugin
     private config:           NetworkDiscoveryConfig
 
     private listener_handle: PluginListenerHandle | null     = null
     private timers:          ReturnType<typeof setTimeout>[] = []
     private run:             number                          = 1
 
-    public servers: DiscoveredServer[] = $state([])
-    public status:  DiscoveryStatus    = $state("idle")
+    public servers: Discovery.Server[] = $state([])
+    public status:  Discovery.Status   = $state("idle")
 
 
 
+    /**
+     *  NetworkDiscovery
+     */
     public constructor(
-        plugin: ServerDiscoveryPlugin,
+        plugin: NativeDiscovery.Plugin,
         config: NetworkDiscoveryConfig
     )
     {
@@ -42,27 +46,25 @@ export class NetworkDiscovery implements ServerDiscovery
     /**
      *  Starts the broadcast.
      */
-    public start(): void
+    public async start(): Promise<void>
     {
         this.run++
         this.servers = []
+        this.status  = "scanning"
 
-        void this.setup(this.run)
-
-        this.status = "scanning"
+        await this.setup(this.run)
     }
 
 
     /**
      *  Stops the broadcast.
      */
-    public stop(): void
+    public async stop(): Promise<void>
     {
         this.run++
-
-        void this.teardown()
-
         this.status = "idle"
+
+        await this.teardown()
     }
 
 
@@ -108,15 +110,18 @@ export class NetworkDiscovery implements ServerDiscovery
             return
         }
 
-        this.listener_handle = await this.discovery_plugin.addListener(
+        const handle = await this.discovery_plugin.addListener(
             "serverFound",
-            (server: AnnouncedServer) => this.onServerFound(server, setup_run)
+            (server: NativeDiscovery.Server) => this.onServerFound(server, setup_run)
         )
 
         if (setup_run !== this.run)
         {
+            await handle.remove()
             return
         }
+
+        this.listener_handle = handle
 
         let timer_delay = 0
         for (let count = 0; count < this.config.broadcast_count; count++)
@@ -172,24 +177,25 @@ export class NetworkDiscovery implements ServerDiscovery
     /**
      *  Handles the responses from the plugin.
      */
-    private onServerFound(server: AnnouncedServer, setup_run: number): void
+    private onServerFound(server: NativeDiscovery.Server, setup_run: number): void
     {
         if (setup_run !== this.run)
         {
             return
         }
 
-        const server_id = `${server.host}:${server.port}`
+        const protocol  = server.https ? "https://" : "http://"
+        const server_id = `${protocol}${server.host}:${server.port}`
 
         if (this.servers.some(server => server.id === server_id))
         {
             return
         }
 
-        const new_server: DiscoveredServer = {
+        const new_server: Discovery.Server = {
             id:      server_id,
             name:    server.name,
-            address: `${server.host}:${server.port}`
+            address: server_id
         }
 
         this.servers = [...this.servers, new_server]

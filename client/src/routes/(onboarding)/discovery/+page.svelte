@@ -1,15 +1,16 @@
 <script lang="ts">
-    import type { PageProps }  from "./$types";
+    import type { PageProps }  from "./$types"
+    import      { onMount }    from "svelte"
     import      AppPage        from "#lib/components/app-page.svelte"
     import      Button         from "@sanctum/ui/components/button.svelte"
     import      DiscoveryRadar from "#lib/elements/discovery-radar.svelte"
     import      ListItem       from "@sanctum/ui/components/list-item.svelte"
-    import      { onMount }    from "svelte";
 
 
     let { data }: PageProps = $props()
 
     const discovery          = $derived(data.discovery)
+
     const servers            = $derived(discovery.servers)
     const server_ids         = $derived(servers.map(server => server.id))
     const is_searching       = $derived(discovery.status === "scanning")
@@ -19,9 +20,13 @@
     const has_wifi_access    = $derived(discovery.status !== "no-wifi")
 
 
+
+    /**
+     *  On page mount start the discovery.
+     */
     onMount(() =>
     {
-        discovery.start()
+        void discovery.start()
 
         return () => discovery.stop()
     })
@@ -29,7 +34,7 @@
 
 
 
-<AppPage class = "auto-discovery">
+<AppPage>
     {#if !has_permissions}
         <content-wrapper>
             <h1 class = "title"  >Permission denied</h1>
@@ -90,7 +95,7 @@
 
         <action-wrapper>
             <Button
-                onclick = { () => discovery.start() }
+                onclick = { () => void discovery.start() }
                 class   = { !is_search_finished ? "main-action hidden" : "main-action" }
             >
                 Search again
@@ -104,7 +109,7 @@
 
 
 <style>
-    :global(app-body.auto-discovery)
+    :global(app-body)
     {
         text-align: center;
         justify-content: center;
