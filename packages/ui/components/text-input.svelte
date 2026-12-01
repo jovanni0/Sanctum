@@ -1,15 +1,18 @@
 <script lang="ts">
+    import type { HTMLInputAttributes } from "svelte/elements"
+
+
     let {
         label,
         value = $bindable(),
         error,
-        is_mandatory,
+        is_mandatory = false,
         ...rest
-    }: HTMLInputElement & {
-        label:        string
-        value:        string
-        error?:       string
-        is_mandatory: boolean
+    }: Omit<HTMLInputAttributes, "value"> & {
+        label:         string
+        value:         string
+        error?:        string | undefined
+        is_mandatory?: boolean
     } = $props()
 </script>
 
@@ -19,7 +22,7 @@
     <fieldset class:error>
         <legend class:mandatory = { is_mandatory }>{ label }</legend>
         <input
-            bind:value = { value }
+            bind:value
             { ...rest }
         >
     </fieldset>

@@ -24,6 +24,7 @@
 
     const element  = $derived(href ? "a" : "button")
     const type     = $derived(element === "button" ? "button" : undefined)
+    const role     = $derived(element === "button" ? "button" : "link")
     const disabled = $derived(element === "button" && state !== "default")
     const link     = $derived(element === "a" && state === "default" ? href : undefined)
     const onClick  = $derived(element === "button" ? onclick : undefined)
@@ -34,6 +35,7 @@
 <svelte:element
     this          = { element }
     type          = { type }
+    role          = { role }
     aria-busy     = { state === "loading" }
     aria-disabled = { disabled }
     disabled      = { disabled }
