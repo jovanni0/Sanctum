@@ -1,39 +1,43 @@
 <script lang="ts">
-    import type { PageProps }          from "./$types";
-    import      AppPage                from "#lib/components/app-page.svelte"
-    import      Button                 from "@sanctum/ui/components/button.svelte"
-    import      Logo                   from "@sanctum/ui/brand/logo.svelte"
-    import      TextInput              from "@sanctum/ui/components/text-input.svelte"
-    import      Snackbar               from "@sanctum/ui/components/snackbar.svelte";
-    import {onMount} from "svelte";
-    import {dev} from "$app/env";
-    import {goto} from "$app/navigation";
-    import type {CredentialsCheck} from "#lib/signup/credentials-checker.svelte.ts";
-    import Topbar from "@sanctum/ui/components/topbar.svelte";
+    import type { PageProps }   from "./$types"
+    import type { SignupStatus} from "#lib/features/authentication/signup-manager.svelte.ts"
+    import      { onMount }     from "svelte"
+    import      { goto }        from "$app/navigation"
+    import      { Dev }         from "#lib/dev/dev.ts"
+    import      AppPage         from "#lib/components/app-page.svelte"
+    import      Button          from "@sanctum/ui/components/button.svelte"
+    import      Logo            from "@sanctum/ui/brand/logo.svelte"
+    import      TextInput       from "@sanctum/ui/components/text-input.svelte"
+    import      Snackbar        from "@sanctum/ui/components/snackbar.svelte"
+    import      Topbar          from "@sanctum/ui/components/topbar.svelte"
 
 
 
     let { data }: PageProps = $props()
 
-    const checker         = $derived(data.checker)
+    const manager         = $derived(data.checker)
     const server_name     = $derived(data.server.name)
     const session_manager = $derived(data.session)
+    const is_gallery      = $derived(data.is_gallery)
 
     let invite_code: string = $state("")
     let username:    string = $state("")
     let password:    string = $state("")
 
-    const invite_error          = $derived(inviteErrorMessage(checker.status))
-    const username_error        = $derived(usernameErrorMessage(checker.status))
-    const password_error        = $derived(passwordErrorMessage(checker.status))
-    const is_loading            = $derived(checker.status.kind === "checking")
-    const is_offline            = $derived(checker.status.kind === "no-internet")
-    const is_server_unreachable = $derived(checker.status.kind === "unreachable")
+    const invite_error          = $derived(inviteErrorMessage(manager.status))
+    const username_error        = $derived(usernameErrorMessage(manager.status))
+    const password_error        = $derived(passwordErrorMessage(manager.status))
+    const is_loading            = $derived(manager.status.kind === "checking")
+    const is_offline            = $derived(manager.status.kind === "no-internet")
+    const is_server_unreachable = $derived(manager.status.kind === "unreachable")
     const can_continue          = $derived(invite_code && username && password)
 
 
 
-    function inviteErrorMessage(status: CredentialsCheck): string
+    /**
+     *  Converts the `SignupStatus` to an error message to be displayed under the invite field.
+     */
+    function inviteErrorMessage(status: SignupStatus): string
     {
         if (status.kind === "invalid-credentials")
         {
@@ -54,15 +58,18 @@
     }
 
 
-    function usernameErrorMessage(status: CredentialsCheck): string
+    /**
+     *  Converts the `SignupStatus` to an error message to be displayed under the username field.
+     */
+    function usernameErrorMessage(status: SignupStatus): string
     {
         if (status.kind === "invalid-credentials")
         {
             switch (status.username_error)
             {
-                case "ILLEGAL_CHARACTER": return "That username contains an illegal character."
-                case "TOO_LONG":          return "Username needs to be at most 32 characters."
-                case "TOO_SHORT":         return "Username needs to be at least 3 characters."
+                case "illegal-character": return "That username contains an illegal character."
+                case "too-long":          return "Username needs to be at most 32 characters."
+                case "too-short":         return "Username needs to be at least 3 characters."
             }
         }
 
@@ -75,14 +82,17 @@
     }
 
 
-    function passwordErrorMessage(status: CredentialsCheck): string
+    /**
+     *  Converts the `SignupStatus` to an error message to be displayed under the password field.
+     */
+    function passwordErrorMessage(status: SignupStatus): string
     {
         if (status.kind === "invalid-credentials")
         {
             switch (status.password_error)
             {
-                case "TOO_LONG":          return "Password needs to be at most 128 characters."
-                case "TOO_SHORT":         return "Password needs to be at least 8 characters."
+                case "too-long":          return "Password needs to be at most 128 characters."
+                case "too-short":         return "Password needs to be at least 8 characters."
             }
         }
 
@@ -95,48 +105,51 @@
     }
 
 
+    /**
+     *  Validates credentials and navigates away.
+     */
     async function checkCredentials()
     {
-        await checker.check(invite_code, username, password)
+        await manager.check(invite_code, username, password)
 
-        console.log(checker.status)
+        console.log(manager.status)
 
-        if (checker.status.kind === "success")
+        if (!is_gallery && manager.status.kind === "success")
         {
-            await session_manager.signIn(checker.status.token, checker.status.account)
+            await session_manager.signIn(manager.status.token, manager.status.account)
             await goto("/")
         }
     }
 
 
+    /**
+     *  DEV RULE: after a successful login navigate away.
+     */
+    $effect(() =>
+    {
+        if (is_gallery && manager.status.kind === "success")
+        {
+            Dev.showPopover(`Signed up as ${manager.status.account.username}, ${manager.status.account.role}`)
+        }
+    })
+
+
+    /**
+     *  DEV RULE: trigger action based on search parameter.
+     */
     onMount(() =>
     {
-        if (dev)
+        if (is_gallery)
         {
             const params          = new URLSearchParams(location.search)
             const preset_invite   = params.get("invite")
             const preset_username = params.get("username")
             const preset_password = params.get("password")
 
-            if (preset_invite !== null)
-            {
-                invite_code = preset_invite
-            }
-
-            if (preset_username !== null)
-            {
-                username = preset_username
-            }
-
-            if (preset_password !== null)
-            {
-                password = preset_password
-            }
-
-            if (params.has("submit"))
-            {
-                void checkCredentials()
-            }
+            if (preset_invite !== null)   invite_code = preset_invite
+            if (preset_username !== null) username = preset_username
+            if (preset_password !== null) password = preset_password
+            if (params.has("submit"))     void checkCredentials()
         }
     })
 </script>

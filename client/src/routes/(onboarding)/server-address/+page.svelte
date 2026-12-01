@@ -2,15 +2,14 @@
     import type { PageProps }       from "./$types"
     import type { AddressStatus }   from "#lib/features/server-address/server-address.svelte.ts"
     import      { onMount }         from "svelte"
-    import      { dev }             from "$app/env"
+    import      { session_manager } from "#lib/composition-root.ts"
+    import      { goto }            from "$app/navigation"
+    import      { Dev }             from "#lib/dev/dev.ts"
     import      AppPage             from "#lib/components/app-page.svelte"
     import      Button              from "@sanctum/ui/components/button.svelte"
     import      Logo                from "@sanctum/ui/brand/logo.svelte"
     import      TextInput           from "@sanctum/ui/components/text-input.svelte"
     import      Snackbar            from "@sanctum/ui/components/snackbar.svelte"
-    import      { session_manager } from "#lib/composition-root.ts"
-    import      { goto }            from "$app/navigation"
-    import {Dev} from "#lib/dev/dev.ts";
 
 
     let { data }: PageProps = $props()
@@ -81,7 +80,7 @@
      */
     onMount(() =>
     {
-        if (dev)
+        if (is_gallery)
         {
             const params = new URLSearchParams(location.search)
             const preset = params.get("address")

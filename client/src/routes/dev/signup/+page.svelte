@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { AUTH_SCENARIOS } from "#lib/login/fake-login-client.ts";
+    import { LOGIN_SCENARIOS } from "#lib/dev/fake-login-client.ts";
 
     let run   = $state(0)
     let theme = $state<"light" | "dark">("light")
@@ -14,7 +14,7 @@
     </gallery-toolbar>
 
     <gallery-grid>
-        {#each AUTH_SCENARIOS as scenario (scenario.slug)}
+        {#each LOGIN_SCENARIOS as scenario (scenario.slug)}
             <figure>
                 <figcaption>{ scenario.name }</figcaption>
 

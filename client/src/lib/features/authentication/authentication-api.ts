@@ -1,13 +1,13 @@
 import type { HttpClient }      from "#lib/http/http-client.ts"
-import type { LoginResponse }   from "#lib/login/login-response.ts"
 import type { AccountResponse } from "#lib/session/account-response.ts"
-import      { ApiError,
-    NetworkError,
-    TimeoutError }    from "#lib/http/api-error.ts"
-import type {InviteCode, ValidInviteCode} from "#lib/signup/invite-code.ts";
-import type {ValidUsername} from "#lib/signup/username.ts";
-import type {ValidNewPassword} from "#lib/signup/new-password.ts";
-import type {SignupResponse} from "#lib/signup/signup-response.ts";
+import type { LoginResponse }   from "#lib/features/authentication/authentication-dtos.ts"
+import type { SignupResponse }  from "#lib/features/authentication/authentication-dtos.ts"
+import      { ApiError }        from "#lib/http/api-error.ts"
+import      { NetworkError }    from "#lib/http/api-error.ts"
+import      { TimeoutError }    from "#lib/http/api-error.ts"
+import      { Username }        from "#lib/features/authentication/username.ts"
+import      { InviteCode }      from "#lib/features/authentication/invite-code.ts"
+import      { NewPassword }     from "#lib/features/authentication/new-password.ts"
 
 
 
@@ -41,13 +41,18 @@ export type AccountOutcome =
 /**
  *  Authentication requests against one server. Turns HTTP errors into outcomes the UI can switch on.
  */
-export class AuthApi
+export class AuthenticationApi
 {
     private readonly http_client: HttpClient
     private readonly base_url:    string
 
+    public readonly TIMEOUT = 10_000
 
 
+
+    /**
+     *  AuthenticationApi
+     */
     public constructor(http_client: HttpClient, base_url: string)
     {
         this.http_client = http_client
@@ -55,6 +60,9 @@ export class AuthApi
     }
 
 
+    /**
+     *  Sends a `POST /auth/login` request to the server with a timeout of `TIMEOUT`.
+     */
     public async login(username: string, password: string): Promise<LoginOutcome>
     {
         try
@@ -62,7 +70,7 @@ export class AuthApi
             const response = await this.http_client.json<LoginResponse>(this.base_url, "/auth/login", {
                 method:     "POST",
                 body:       { username, password },
-                timeout_ms: 10_000,
+                timeout_ms: this.TIMEOUT,
             })
 
             return { kind: "success", token: response.token }
@@ -79,7 +87,10 @@ export class AuthApi
     }
 
 
-    public async signup(invite_code: ValidInviteCode, username: ValidUsername, password: ValidNewPassword): Promise<SignupOutcome>
+    /**
+     *  Sends a `POST /auth/signup` request to the server with a timeout of `TIMEOUT`.
+     */
+    public async signup(invite_code: InviteCode.Valid, username: Username.Valid, password: NewPassword.Valid): Promise<SignupOutcome>
     {
         try
         {
@@ -89,7 +100,7 @@ export class AuthApi
                 {
                     method:     "POST",
                     body:       { invite_code: invite_code.value, username: username.value, password: password.value },
-                    timeout_ms: 10_000,
+                    timeout_ms: this.TIMEOUT,
                 }
             )
 
@@ -135,15 +146,8 @@ export class AuthApi
      */
     private transportOutcome(error: unknown, context: string): { kind: "unreachable" } | { kind: "timeout" } | { kind: "error" }
     {
-        if (error instanceof NetworkError)
-        {
-            return { kind: "unreachable" }
-        }
-
-        if (error instanceof TimeoutError)
-        {
-            return { kind: "timeout" }
-        }
+        if (error instanceof NetworkError) return { kind: "unreachable" }
+        if (error instanceof TimeoutError) return { kind: "timeout" }
 
         console.error(context, error)
         return { kind: "error" }

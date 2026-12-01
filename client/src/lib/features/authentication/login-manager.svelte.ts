@@ -1,11 +1,9 @@
-import type { ServerInfo } from "#lib/session/session.ts";
-import type { AuthApi    } from "#lib/auth/auth-api.ts";
-import {LoginStatus} from "#lib/login/login-status.ts";
-import type {AccountResponse} from "#lib/session/account-response.ts";
+import type { AuthenticationApi } from "#lib/features/authentication/authentication-api.ts"
+import type { AccountResponse }   from "#lib/session/account-response.ts"
 
 
 
-export type CredentialsCheck =
+export type LoginStatus =
     | { kind: "idle" }
     | { kind: "checking" }
     | { kind: "success", token: string, account: AccountResponse }
@@ -17,21 +15,26 @@ export type CredentialsCheck =
 
 
 
-export class CredentialsChecker
+/**
+ * Logic for the `/login` page.
+ */
+export class LoginManager
 {
     private readonly isOnline: () => boolean
-    private readonly auth_api: AuthApi
+    private readonly auth_api: AuthenticationApi
 
     private run: number = 0
 
-    public status: CredentialsCheck = $state({ kind: "idle" })
+    public status: LoginStatus = $state({ kind: "idle" })
 
 
-
-    public constructor(auth_api: AuthApi, isOnline: () => boolean)
+    /**
+     *  LoginManager
+     */
+    public constructor(auth_api: AuthenticationApi, isOnline: () => boolean)
     {
-        this.isOnline    = isOnline
-        this.auth_api    = auth_api
+        this.isOnline = isOnline
+        this.auth_api = auth_api
     }
 
 
@@ -40,7 +43,7 @@ export class CredentialsChecker
      */
     public async check(username: string, password: string): Promise<void>
     {
-        const run = ++this.run
+        const run   = ++this.run
         this.status = { kind: "checking" }
 
         if (!this.isOnline())
@@ -69,7 +72,7 @@ export class CredentialsChecker
     /**
      *  Publishes the result, unless a newer check has started since.
      */
-    private finish(run: number, result: CredentialsCheck): void
+    private finish(run: number, result: LoginStatus): void
     {
         if (run === this.run)
         {

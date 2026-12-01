@@ -1,17 +1,22 @@
-import type { AuthApi    } from "#lib/auth/auth-api.ts";
-import type {AccountResponse} from "#lib/session/account-response.ts";
-import {Username, type UsernameError} from "#lib/signup/username.ts";
-import {type InvalidInviteReason, InviteCode} from "#lib/signup/invite-code.ts";
-import {NewPassword, type NewPasswordError} from "#lib/signup/new-password.ts";
+import type { AuthenticationApi } from "#lib/features/authentication/authentication-api.ts"
+import type { AccountResponse }   from "#lib/session/account-response.ts"
+import      { Username }          from "#lib/features/authentication/username.ts"
+import      { InviteCode }        from "#lib/features/authentication/invite-code.ts"
+import      { NewPassword }       from "#lib/features/authentication/new-password.ts"
 
 
 
-export type CredentialsCheck =
+export type SignupStatus =
     | { kind: "idle" }
     | { kind: "checking" }
     | { kind: "success", token: string, account: AccountResponse }
     | { kind: "no-internet" }
-    | { kind: "invalid-credentials", invite_error: InvalidInviteReason | "none", username_error: UsernameError | "none", password_error: NewPasswordError | "none" }
+    | {
+        kind:           "invalid-credentials",
+        invite_error:   InviteCode.ErrorReason  | "none",
+        username_error: Username.ErrorReason    | "none",
+        password_error: NewPassword.ErrorReason | "none"
+    }
     | { kind: "invite-invalid" }
     | { kind: "username-invalid" }
     | { kind: "password-invalid" }
@@ -22,18 +27,24 @@ export type CredentialsCheck =
 
 
 
-export class CredentialsChecker
+/**
+ *  Logic for the `/signup` page.
+ */
+export class SignupManager
 {
     private readonly isOnline: () => boolean
-    private readonly auth_api: AuthApi
+    private readonly auth_api: AuthenticationApi
 
     private run: number = 0
 
-    public status: CredentialsCheck = $state({ kind: "idle" })
+    public status: SignupStatus = $state({ kind: "idle" })
 
 
 
-    public constructor(auth_api: AuthApi, isOnline: () => boolean)
+    /**
+     *  SignupManager
+     */
+    public constructor(auth_api: AuthenticationApi, isOnline: () => boolean)
     {
         this.isOnline    = isOnline
         this.auth_api    = auth_api
@@ -45,24 +56,27 @@ export class CredentialsChecker
      */
     public async check(invite: string, username: string, password: string): Promise<void>
     {
-        const run = ++this.run
+        const run   = ++this.run
         this.status = { kind: "checking" }
 
-        const invite_proper = InviteCode.check(invite)
-        const username_proper = Username.check(username)
-        const password_proper = NewPassword.check(password)
+        const invite_proper   = InviteCode.parse(invite)
+        const username_proper = Username.parse(username)
+        const password_proper = NewPassword.parse(password)
 
         if (invite_proper.kind === "invalid" || username_proper.kind === "invalid" || password_proper.kind === "invalid")
         {
-            const new_state: CredentialsCheck = { kind: "invalid-credentials", invite_error: "none", username_error: "none", password_error: "none" }
+            const new_state: SignupStatus = {
+                kind: "invalid-credentials",
+                invite_error: "none",
+                username_error: "none",
+                password_error: "none"
+            }
 
             if (invite_proper.kind === "invalid")   new_state.invite_error = invite_proper.reason
             if (username_proper.kind === "invalid") new_state.username_error = username_proper.reason
             if (password_proper.kind === "invalid") new_state.password_error = password_proper.reason
 
-            this.status = new_state
-
-            return
+            return this.finish(run, new_state)
         }
 
         if (!this.isOnline())
@@ -91,7 +105,7 @@ export class CredentialsChecker
     /**
      *  Publishes the result, unless a newer check has started since.
      */
-    private finish(run: number, result: CredentialsCheck): void
+    private finish(run: number, result: SignupStatus): void
     {
         if (run === this.run)
         {

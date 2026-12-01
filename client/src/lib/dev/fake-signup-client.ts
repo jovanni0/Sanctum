@@ -1,18 +1,12 @@
-import type { HttpClient, RequestOptions } from "#lib/http/http-client.ts"
-import type { SignupResponse }             from "#lib/signup/signup-response.ts"
-import type { AccountResponse }            from "#lib/session/account-response.ts"
-import      { ApiError,
-    NetworkError,
-    TimeoutError,
-    UnexpectedResponseError }    from "#lib/http/api-error.ts"
-
-
-
-/** The only invite the "check" scenarios accept. Uses the invite alphabet (no I, L, O, U). */
-export const FAKE_INVITE          = "7K3M9QXZ"
-
-/** Usernames that already exist on the fake server. */
-export const FAKE_TAKEN_USERNAMES = ["reader", "admin"]
+import type { HttpClient }              from "#lib/http/http-client.ts"
+import type { RequestOptions }          from "#lib/http/http-client.ts"
+import type { SignupResponse }          from "#lib/features/authentication/authentication-dtos.ts"
+import type { AccountResponse }         from "#lib/session/account-response.ts"
+import      { ApiError }                from "#lib/http/api-error.ts"
+import      { NetworkError }            from "#lib/http/api-error.ts"
+import      { TimeoutError }            from "#lib/http/api-error.ts"
+import      { UnexpectedResponseError } from "#lib/http/api-error.ts"
+import      { Fake }                    from "#lib/dev/fake.ts"
 
 
 
@@ -37,6 +31,8 @@ export interface SignupScenario
 
 
 
+export const FAKE_INVITE          = "7K3M9QXZ"
+export const FAKE_TAKEN_USERNAMES = ["reader", "admin"]
 export const SIGNUP_SCENARIOS: SignupScenario[] = [
     { slug: "check",            name: `Valid with invite ${FAKE_INVITE}`,          delay_ms: 700,  signup: "check" },
     { slug: "slow",             name: "Slow server (4 s)",                         delay_ms: 4000, signup: "check" },
@@ -54,42 +50,38 @@ export const SIGNUP_SCENARIOS: SignupScenario[] = [
 
 
 
-function wait(ms: number): Promise<void>
-{
-    return new Promise(resolve => setTimeout(resolve, ms))
-}
-
-function isRecord(value: unknown): value is Record<string, unknown>
-{
-    return typeof value === "object" && value !== null && !Array.isArray(value)
-}
-
-
-
+/**
+ *  Scenario client for the `/signup` page.
+ */
 export class FakeSignupClient implements HttpClient
 {
     private readonly scenario: SignupScenario
 
-    /** The username of the last successful signup, so /accounts/me answers with the account that was just created. */
     private created_username: string = "new-reader"
 
 
 
+    /**
+     * FakeSignupClient
+     */
     public constructor(scenario: SignupScenario)
     {
         this.scenario = scenario
     }
 
 
+    /**
+     *  Fake implementation.
+     */
     public async json<type_T>(_base_url: string, path: string, options: RequestOptions = {}): Promise<type_T>
     {
         if (this.scenario.signup === "timeout")
         {
-            await wait(options.timeout_ms ?? 10_000)    // behave like the real timeout: wait the full time
+            await Fake.wait(options.timeout_ms ?? 10_000)
             throw new TimeoutError(`No response from ${path}`)
         }
 
-        await wait(this.scenario.delay_ms)
+        await Fake.wait(this.scenario.delay_ms)
 
         switch (path)
         {
@@ -99,14 +91,31 @@ export class FakeSignupClient implements HttpClient
         }
     }
 
-    public blob(): Promise<Blob> { throw new Error("not used by the signup flow") }
-    public none(): Promise<void> { throw new Error("not used by the signup flow") }
+
+    /**
+     *  Not implementation.
+     */
+    public blob(): Promise<Blob>
+    {
+        throw new Error("not used by the signup flow")
+    }
 
 
+    /**
+     *  Not implementation.
+     */
+    public none(): Promise<void>
+    {
+        throw new Error("not used by the signup flow")
+    }
+
+
+    /**
+     *  Return a signup response based on the chosen scenario.
+     */
     private signup(body: unknown): SignupResponse
     {
-        // like the real server: the body must be three strings, or the request is malformed
-        if (!isRecord(body)
+        if (!Fake.isRecord(body)
             || typeof body["invite_code"] !== "string"
             || typeof body["username"]    !== "string"
             || typeof body["password"]    !== "string")
@@ -121,10 +130,14 @@ export class FakeSignupClient implements HttpClient
         {
             case "check":
                 if (invite !== FAKE_INVITE)
+                {
                     throw new ApiError("INVITE_INVALID", 400, "Invite does not exist, is expired or has been used")
+                }
 
                 if (FAKE_TAKEN_USERNAMES.includes(username.toLowerCase()))
+                {
                     throw new ApiError("USERNAME_TAKEN", 409, "Username is already taken")
+                }
 
                 this.created_username = username
                 return { token: "fake-token" }
@@ -141,6 +154,9 @@ export class FakeSignupClient implements HttpClient
     }
 
 
+    /**
+     *  Return account information based on the chosen scenario.
+     */
     private account(): AccountResponse
     {
         switch (this.scenario.account ?? "ok")

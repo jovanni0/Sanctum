@@ -2,15 +2,15 @@ import type { PageLoad }                from "./$types"
 import type { ServerInfo }              from "#lib/session/session.ts"
 import      { dev }                     from "$app/env"
 import      { redirect }                from "@sveltejs/kit"
-import      { AuthApi }                 from "#lib/auth/auth-api.ts"
+import      { AuthenticationApi }       from "#lib/features/authentication/authentication-api.ts"
 import      { session_manager }         from "#lib/composition-root.ts"
 import      { OpenHttpClient }          from "#lib/http/open-http-client.ts"
-import      { CredentialsChecker }      from "#lib/signup/credentials-checker.svelte.ts"
 import      { MemorySessionStorage }    from "#lib/session/memory-session-storage.ts"
 import      { PersistedSessionManager } from "#lib/session/persisted-session-manager.svelte.ts"
 import      { Session }                 from "#lib/session/session.ts"
-import type { SessionManager }          from "#lib/session/session-manager.ts"
-import {FakeSignupClient, SIGNUP_SCENARIOS} from "#lib/signup/fake-signup-client.ts";
+import      { FakeSignupClient }        from "#lib/dev/fake-signup-client.ts"
+import      { SIGNUP_SCENARIOS }        from "#lib/dev/fake-signup-client.ts"
+import      { SignupManager }           from "#lib/features/authentication/signup-manager.svelte.ts"
 
 
 
@@ -34,27 +34,35 @@ export const load: PageLoad = async ({ url }) =>
             throw new Error(`Unknown signup scenario: ${slug}`)
         }
 
-        const session: SessionManager = await PersistedSessionManager.create(
-            new MemorySessionStorage(Session.connected(FAKE_SERVER))
-        )
+        const storage     = new MemorySessionStorage(Session.connected(FAKE_SERVER))
+        const session     = await PersistedSessionManager.create(storage)
+        const http_client = new FakeSignupClient(scenario)
+        const auth_api    = new AuthenticationApi(http_client, FAKE_SERVER.base_url)
 
         return {
-            checker: new CredentialsChecker(new AuthApi(new FakeSignupClient(scenario), FAKE_SERVER.base_url), () => scenario.online ?? true),
-            session: session,
-            server:  FAKE_SERVER,
+            checker:    new SignupManager(auth_api, () => scenario.online ?? true),
+            session:    session,
+            server:     FAKE_SERVER,
+            is_gallery: true
         }
     }
-
-    const server = session_manager.server
-
-    if (server === null)
+    else
     {
-        redirect(307, "/server-address")
-    }
+        const server = session_manager.server
 
-    return {
-        checker: new CredentialsChecker(new AuthApi(new OpenHttpClient(), server.base_url), () => navigator.onLine),
-        session: session_manager as SessionManager,
-        server:  server,
+        if (server === null)
+        {
+            redirect(307, "/server-address")
+        }
+
+        const http_client = new OpenHttpClient()
+        const auth_api    = new AuthenticationApi(http_client, server.base_url)
+
+        return {
+            checker:    new SignupManager(auth_api, () => navigator.onLine),
+            session:    session_manager,
+            server:     server,
+            is_gallery: false
+        }
     }
 }

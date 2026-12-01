@@ -1,68 +1,97 @@
 <script lang="ts">
-    import type { PageProps }          from "./$types";
-    import      AppPage                from "#lib/components/app-page.svelte"
-    import      Button                 from "@sanctum/ui/components/button.svelte"
-    import      Logo                   from "@sanctum/ui/brand/logo.svelte"
-    import      TextInput              from "@sanctum/ui/components/text-input.svelte"
-    import      Snackbar               from "@sanctum/ui/components/snackbar.svelte";
-    import      Topbar                 from "@sanctum/ui/components/topbar.svelte"
-    import {onMount} from "svelte";
-    import {dev} from "$app/env";
-    import {goto} from "$app/navigation";
-    import {LoginUtils} from "#lib/login/login-utils.ts";
+    import type { PageProps }   from "./$types"
+    import type { LoginStatus } from "#lib/features/authentication/login-manager.svelte.ts"
+    import      { onMount }     from "svelte"
+    import      { goto }        from "$app/navigation"
+    import      { Dev }         from "#lib/dev/dev.ts"
+    import      AppPage         from "#lib/components/app-page.svelte"
+    import      Button          from "@sanctum/ui/components/button.svelte"
+    import      Logo            from "@sanctum/ui/brand/logo.svelte"
+    import      TextInput       from "@sanctum/ui/components/text-input.svelte"
+    import      Snackbar        from "@sanctum/ui/components/snackbar.svelte"
+    import      Topbar          from "@sanctum/ui/components/topbar.svelte"
 
 
 
     let { data }: PageProps = $props()
 
-    const checker         = $derived(data.checker)
+    const manager         = $derived(data.manager)
     const server_name     = $derived(data.server.name)
     const session_manager = $derived(data.session)
+    const is_gallery      = $derived(data.is_gallery)
 
     let username:       string = $state("")
     let password:       string = $state("")
 
-    const password_error        = $derived(LoginUtils.statusToFieldError(checker.status))
-    const is_loading            = $derived(checker.status.kind === "checking")
-    const is_offline            = $derived(checker.status.kind === "no-internet")
-    const is_server_unreachable = $derived(checker.status.kind === "unreachable")
+    const password_error        = $derived(statusToFieldError(manager.status))
+    const is_loading            = $derived(manager.status.kind === "checking")
+    const is_offline            = $derived(manager.status.kind === "no-internet")
+    const is_server_unreachable = $derived(manager.status.kind === "unreachable")
     const can_continue          = $derived(username.trim() && password.trim())
 
 
+
+    /**
+     *  Validates credentials and navigates away.
+     */
     async function checkCredentials()
     {
-        await checker.check(username, password)
+        await manager.check(username, password)
 
-        if (checker.status.kind === "success")
+        if (!is_gallery && manager.status.kind === "success")
         {
-            await session_manager.signIn(checker.status.token, checker.status.account)
+            await session_manager.signIn(manager.status.token, manager.status.account)
             await goto("/")
         }
     }
 
 
+    /**
+     *  Converts the `LoginStatus` to an error message to be displayed under the login field.
+     */
+    function statusToFieldError(status: LoginStatus): string
+    {
+        switch (status.kind)
+        {
+            case "idle":
+            case "checking":
+            case "no-internet":
+            case "unreachable":
+            case "success":     return ""
+
+            case "invalid-credentials": return "Wrong username or password."
+            case "timeout":             return "No response. Check your internet connection."
+            case "error":               return "Something went wrong. Try again."
+        }
+    }
+
+
+    /**
+     *  DEV RULE: after a successful login navigate away.
+     */
+    $effect(() =>
+    {
+        if (is_gallery && manager.status.kind === "success")
+        {
+            Dev.showPopover(`Logged in as ${manager.status.account.username}, ${manager.status.account.role}`)
+        }
+    })
+
+
+    /**
+     *  DEV RULE: trigger action based on search parameter.
+     */
     onMount(() =>
     {
-        if (dev)
+        if (is_gallery)
         {
             const params          = new URLSearchParams(location.search)
             const preset_username = params.get("username")
             const preset_password = params.get("password")
 
-            if (preset_username !== null)
-            {
-                username = preset_username
-            }
-
-            if (preset_password !== null)
-            {
-                password = preset_password
-            }
-
-            if (params.has("submit"))
-            {
-                void checkCredentials()
-            }
+            if (preset_username !== null) username = preset_username
+            if (preset_password !== null) password = preset_password
+            if (params.has("submit"))     void checkCredentials()
         }
     })
 </script>

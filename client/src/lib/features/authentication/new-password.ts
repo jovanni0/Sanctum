@@ -1,0 +1,49 @@
+/**
+ *  The states `NewPassword` can be in.
+ */
+export declare namespace NewPassword
+{
+    type ErrorReason = "too-long" | "too-short"
+
+    export interface Invalid
+    {
+        kind:   "invalid"
+        reason: ErrorReason
+
+    }
+
+    interface Valid
+    {
+        kind:  "valid"
+        value: string
+    }
+}
+
+
+/**
+ *  The `NewPassword` type.
+ */
+export type NewPassword = NewPassword.Valid | NewPassword.Invalid
+
+
+/**
+ *  `NewPassword` constats and logic.
+ */
+export const NewPassword =
+{
+    MIN_LENGTH: 8,
+    MAX_LENGTH: 128,
+
+    /**
+     *  Parses the provided string and returns a `NewPassword` object.
+     */
+    parse(raw: string): NewPassword
+    {
+        if (raw.length < NewPassword.MIN_LENGTH) return { kind: "invalid", reason: "too-short" }
+        if (raw.length > NewPassword.MAX_LENGTH) return { kind: "invalid", reason: "too-long" }
+
+        return { kind: "valid", value: raw }
+    }
+}
+
+

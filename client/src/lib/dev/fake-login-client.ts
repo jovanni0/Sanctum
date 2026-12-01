@@ -1,18 +1,15 @@
-// lib/auth/fake-auth-client.ts
 import type { HttpClient, RequestOptions } from "#lib/http/http-client.ts"
-import type { LoginResponse }              from "#lib/login/login-response.ts"
+import type { LoginResponse }              from "#lib/features/authentication/authentication-dtos.ts"
 import type { AccountResponse }            from "#lib/session/account-response.ts"
-import      { ApiError,
-    NetworkError,
-    TimeoutError,
-    UnexpectedResponseError }    from "#lib/http/api-error.ts"
+import      { ApiError }                   from "#lib/http/api-error.ts"
+import      { NetworkError }               from "#lib/http/api-error.ts"
+import      { TimeoutError }               from "#lib/http/api-error.ts"
+import      { UnexpectedResponseError }    from "#lib/http/api-error.ts"
+import      { Fake }                       from "#lib/dev/fake.ts"
 
 
-export const FAKE_USERNAME = "reader"
-export const FAKE_PASSWORD = "password123"
 
-
-export interface AuthScenario
+export interface LoginScenario
 {
     slug:     string
     name:     string
@@ -23,7 +20,10 @@ export interface AuthScenario
 }
 
 
-export const AUTH_SCENARIOS: AuthScenario[] = [
+
+export const FAKE_USERNAME = "reader"
+export const FAKE_PASSWORD = "password123"
+export const LOGIN_SCENARIOS: LoginScenario[] = [
     { slug: "check",         name: `Valid only for ${FAKE_USERNAME} / ${FAKE_PASSWORD}`, delay_ms: 700,  login: "check-credentials" },
     { slug: "slow",          name: "Slow server (4 s)",                                  delay_ms: 4000, login: "check-credentials" },
     { slug: "invalid",       name: "Always wrong credentials",                           delay_ms: 600,  login: "invalid" },
@@ -36,37 +36,37 @@ export const AUTH_SCENARIOS: AuthScenario[] = [
 ]
 
 
-function wait(ms: number): Promise<void>
+
+/**
+ *  Scenario client for `/login` page/
+ */
+export class FakeLoginClient implements HttpClient
 {
-    return new Promise(resolve => setTimeout(resolve, ms))
-}
-
-function isRecord(value: unknown): value is Record<string, unknown>
-{
-    return typeof value === "object" && value !== null && !Array.isArray(value)
-}
+    private readonly scenario: LoginScenario
 
 
-export class FakeAuthClient implements HttpClient
-{
-    private readonly scenario: AuthScenario
-
-
-    public constructor(scenario: AuthScenario)
+    
+    /**
+     *  FakeLoginClient
+     */
+    public constructor(scenario: LoginScenario)
     {
         this.scenario = scenario
     }
 
 
+    /**
+     *  Fake implementation.
+     */
     public async json<type_T>(_base_url: string, path: string, options: RequestOptions = {}): Promise<type_T>
     {
         if (this.scenario.login === "timeout")
         {
-            await wait(options.timeout_ms ?? 10_000)    // behave like the real timeout: wait the full time
+            await Fake.wait(options.timeout_ms ?? 10_000)
             throw new TimeoutError(`No response from ${path}`)
         }
 
-        await wait(this.scenario.delay_ms)
+        await Fake.wait(this.scenario.delay_ms)
 
         switch (path)
         {
@@ -76,17 +76,37 @@ export class FakeAuthClient implements HttpClient
         }
     }
 
-    public blob(): Promise<Blob> { throw new Error("not used by the login flow") }
-    public none(): Promise<void> { throw new Error("not used by the login flow") }
+
+    /**
+     *  Not implementation.
+     */
+    public blob(): Promise<Blob>
+    {
+        throw new Error("not used by the login flow")
+    }
 
 
+    /**
+     *  Not implementation.
+     */
+    public none(): Promise<void>
+    {
+        throw new Error("not used by the login flow")
+    }
+
+
+    /**
+     *  Return a login response based on the chosen scenario.
+     */
     private login(body: unknown): LoginResponse
     {
         switch (this.scenario.login)
         {
             case "check-credentials":
-                if (isRecord(body) && body["username"] === FAKE_USERNAME && body["password"] === FAKE_PASSWORD)
+                if (Fake.isRecord(body) && body["username"] === FAKE_USERNAME && body["password"] === FAKE_PASSWORD)
+                {
                     return { token: "fake-token" }
+                }
 
                 throw new ApiError("CREDENTIALS_INVALID", 401, "Invalid username or password")
 
@@ -98,6 +118,10 @@ export class FakeAuthClient implements HttpClient
         }
     }
 
+
+    /**
+     *  Return account information based on the chosen scenario.
+     */
     private account(): AccountResponse
     {
         switch (this.scenario.account ?? "ok")
