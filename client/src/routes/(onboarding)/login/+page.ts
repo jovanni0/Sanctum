@@ -1,20 +1,19 @@
 import type { PageLoad }                from "./$types"
-import type { ServerInfo }              from "#lib/session/session.ts"
 import      { dev }                     from "$app/env"
 import      { redirect }                from "@sveltejs/kit"
 import      { AuthenticationApi }       from "#lib/features/authentication/authentication-api.ts"
 import      { session_manager }         from "#lib/composition-root.ts"
 import      { OpenHttpClient }          from "#lib/core/http/open-http-client.ts"
-import      { MemorySessionStorage }    from "#lib/session/memory-session-storage.ts"
-import      { PersistedSessionManager } from "#lib/session/persisted-session-manager.svelte.ts"
-import      { Session }                 from "#lib/session/session.ts"
+import      { MemorySessionStorage }    from "#lib/core/session/memory-session-storage.ts"
+import      { PersistedSessionManager } from "#lib/core/session/persisted-session-manager.svelte.ts"
+import      { Session }                 from "#lib/core/session/session.ts"
 import      { FakeLoginClient }         from "#lib/dev/fake-login-client.ts"
 import      { LOGIN_SCENARIOS }         from "#lib/dev/fake-login-client.ts"
 import      { LoginManager}             from "#lib/features/authentication/login-manager.svelte.ts"
 
 
 
-const FAKE_SERVER: ServerInfo = {
+const FAKE_SERVER: Session.ServerInfo = {
     base_url: "http://fake.local:7490",
     name:     "Fake server",
 }

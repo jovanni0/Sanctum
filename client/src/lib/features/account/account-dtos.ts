@@ -1,7 +1,6 @@
 
-
-
 export type AccountRole = "USER" | "ADMIN"
+
 
 
 export type AccountResponse = {

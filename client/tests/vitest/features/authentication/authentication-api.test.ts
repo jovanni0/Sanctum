@@ -1,5 +1,5 @@
 import type { HttpClient }              from "#lib/core/http/http-client.ts"
-import type { AccountResponse }         from "#lib/session/account-response.ts"
+import type { AccountResponse }         from "#lib/features/account/account-dtos.ts"
 import      { describe }                from "vitest"
 import      { expect }                  from "vitest"
 import      { it }                      from "vitest"

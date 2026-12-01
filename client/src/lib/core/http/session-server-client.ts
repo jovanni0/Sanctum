@@ -1,7 +1,7 @@
 import type { HttpClient }               from "#lib/core/http/http-client.ts"
 import type { RequestOptions }           from "#lib/core/http/http-client.ts"
 import type { ServerClient }             from "#lib/core/http/server-client.ts"
-import type { SessionManager }           from "#lib/session/session-manager.ts"
+import type { SessionManager }           from "#lib/core/session/session-manager.ts"
 import      { ApiError }                 from "#lib/core/http/api-error.ts"
 import      { ServerNotConfiguredError } from "#lib/core/http/server-client.ts"
 

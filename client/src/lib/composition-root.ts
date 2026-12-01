@@ -1,6 +1,6 @@
-import {PreferencesSessionStorage} from "#lib/session/preferences-session-storage.ts";
-import {PersistedSessionManager} from "#lib/session/persisted-session-manager.svelte.ts";
-import type {SessionManager} from "#lib/session/session-manager.ts";
+import {PreferencesSessionStorage} from "#lib/core/session/preferences-session-storage.ts";
+import {PersistedSessionManager} from "#lib/core/session/persisted-session-manager.svelte.ts";
+import type {SessionManager} from "#lib/core/session/session-manager.ts";
 
 
 

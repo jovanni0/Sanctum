@@ -1,7 +1,7 @@
 import type { AccountOutcome }    from "#lib/features/authentication/authentication-api.ts"
 import type { AuthenticationApi } from "#lib/features/authentication/authentication-api.ts"
 import type { SignupOutcome }     from "#lib/features/authentication/authentication-api.ts"
-import type { AccountResponse }   from "#lib/session/account-response.ts"
+import type { AccountResponse }   from "#lib/features/account/account-dtos.ts"
 import type { Mock }              from "vitest"
 import      { expect }            from "vitest"
 import      { describe }          from "vitest"

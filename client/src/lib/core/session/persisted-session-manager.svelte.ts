@@ -1,8 +1,7 @@
-import type { ServerInfo }      from "#lib/session/session.ts";
-import type { SessionStorage }  from "#lib/session/session-storage.ts";
-import type { AccountResponse } from "#lib/session/account-response.ts";
-import      { Session}          from "#lib/session/session.ts";
-import type {SessionManager} from "#lib/session/session-manager.ts";
+import type { SessionStorage }  from "#lib/core/session/session-storage.ts"
+import type { AccountResponse } from "#lib/features/account/account-dtos.ts"
+import type { SessionManager }  from "#lib/core/session/session-manager.ts"
+import      { Session }         from "#lib/core/session/session.ts"
 
 
 
@@ -41,7 +40,7 @@ export class PersistedSessionManager implements SessionManager
     /**
      *  Connect to a new server. Always drops a previous session data.
      */
-    public async connect(server: ServerInfo): Promise<void>
+    public async connect(server: Session.ServerInfo): Promise<void>
     {
         await this.setSession(Session.connected(server))
     }

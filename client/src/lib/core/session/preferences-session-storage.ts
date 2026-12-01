@@ -1,6 +1,6 @@
-import type { SessionStorage } from "#lib/session/session-storage.ts"
+import type { SessionStorage } from "#lib/core/session/session-storage.ts"
 import      { Preferences }    from "@capacitor/preferences"
-import      { Session }        from "#lib/session/session.ts"
+import      { Session }        from "#lib/core/session/session.ts"
 
 
 

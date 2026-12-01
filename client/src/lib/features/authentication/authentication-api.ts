@@ -1,5 +1,5 @@
 import type { HttpClient }      from "#lib/core/http/http-client.ts"
-import type { AccountResponse } from "#lib/session/account-response.ts"
+import type { AccountResponse } from "#lib/features/account/account-dtos.ts"
 import type { LoginResponse }   from "#lib/features/authentication/authentication-dtos.ts"
 import type { SignupResponse }  from "#lib/features/authentication/authentication-dtos.ts"
 import      { ApiError }        from "#lib/core/http/api-error.ts"

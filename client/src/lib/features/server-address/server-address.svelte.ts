@@ -1,4 +1,4 @@
-import type { ServerInfo } from "#lib/session/session.ts"
+import type { Session }    from "#lib/core/session/session.ts"
 import type { StatusApi }  from "#lib/features/server-address/status-api.ts"
 import      { Address }    from "#lib/features/server-address/address.ts"
 
@@ -7,7 +7,7 @@ import      { Address }    from "#lib/features/server-address/address.ts"
 export type AddressStatus =
     | { kind: "idle" }
     | { kind: "checking" }
-    | { kind: "success", server: ServerInfo }
+    | { kind: "success", server: Session.ServerInfo }
     | { kind: "offline" }             // device is offline
     | { kind: "invalid" }             // URL/IP is not valid
     | { kind: "not-sanctum" }         // the server that responded is not Sanctum

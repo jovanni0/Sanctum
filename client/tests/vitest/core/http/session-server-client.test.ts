@@ -1,7 +1,7 @@
 import type { HttpClient }               from "#lib/core/http/http-client.ts"
 import type { RequestOptions }           from "#lib/core/http/http-client.ts"
-import type { ServerInfo }               from "#lib/session/session.ts"
-import type { SessionManager }           from "#lib/session/session-manager.ts"
+import type { Session }                  from "#lib/core/session/session.ts"
+import type { SessionManager }           from "#lib/core/session/session-manager.ts"
 import type { Mock }                     from "vitest"
 import      { describe }                 from "vitest"
 import      { expect }                   from "vitest"
@@ -29,14 +29,14 @@ interface MockHttp
 
 
 
-const SERVER: ServerInfo = { base_url: "http://10.10.10.10:7490", name: "NAS" }
-const TOKEN              = "jwt-token"
-const Mock =
+const SERVER: Session.ServerInfo = { base_url: "http://10.10.10.10:7490", name: "NAS" }
+const TOKEN = "jwt-token"
+const Mock  =
 {
     /**
      *  A session in a given state. Only `server`, `token` and `signOut` matter to SessionServerClient.
      */
-    sessionWith(server: ServerInfo | null, token: string | null): SessionManager & { signOut: Mock<() => Promise<void>> }
+    sessionWith(server: Session.ServerInfo | null, token: string | null): SessionManager & { signOut: Mock<() => Promise<void>> }
     {
         return {
             current:    { kind: "none" },

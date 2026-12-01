@@ -1,4 +1,4 @@
-import type { Session } from "#lib/session/session.ts";
+import type { Session } from "#lib/core/session/session.ts"
 
 
 

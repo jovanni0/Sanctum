@@ -1,6 +1,6 @@
 import type { HttpClient, RequestOptions } from "#lib/core/http/http-client.ts"
 import type { LoginResponse }              from "#lib/features/authentication/authentication-dtos.ts"
-import type { AccountResponse }            from "#lib/session/account-response.ts"
+import type { AccountResponse }            from "#lib/features/account/account-dtos.ts"
 import      { ApiError }                   from "#lib/core/http/api-error.ts"
 import      { NetworkError }               from "#lib/core/http/api-error.ts"
 import      { TimeoutError }               from "#lib/core/http/api-error.ts"
