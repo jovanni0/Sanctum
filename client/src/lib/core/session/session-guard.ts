@@ -33,7 +33,7 @@ const DEFAULT_ROUTE: Record<GuardTrigger, Record<SessionKind, string>> = {
  */
 export function guardRedirect(route_id: string | null, session: SessionKind, trigger: GuardTrigger): string | null
 {
-    if (route_id?.startsWith("/dev") === true)
+    if (route_id?.startsWith("/dev/") === true)
     {
         return null
     }
