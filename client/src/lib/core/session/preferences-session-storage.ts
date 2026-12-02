@@ -1,13 +1,20 @@
-import type { SessionStorage } from "#lib/core/session/session-storage.ts"
-import      { Preferences }    from "@capacitor/preferences"
-import      { Session }        from "#lib/core/session/session.ts"
+import type { SessionStorage }   from "#lib/core/session/session-storage.ts"
+import type { PreferencesPlugin} from "@capacitor/preferences"
+import      { Session }          from "#lib/core/session/session.ts"
+
+
+
+/**
+ *  The part of Capacitor's Preferences this storage needs.
+ */
+export type KeyValueStore = Pick<PreferencesPlugin, "get" | "set" | "remove">
 
 
 
 /**
  *  Wrapper over `Session` to mark the version, in case the `Session` shape ever changes.
  */
-interface SavedSession
+export interface SavedSession
 {
     version: number
     session: Session
@@ -20,6 +27,17 @@ export class PreferencesSessionStorage implements SessionStorage
     private readonly STORAGE_KEY = "preferences-session"
     private readonly VERSION = 1
 
+    private readonly preferences: KeyValueStore
+
+
+
+    /**
+     *  PreferencesSessionStorage
+     */
+    public constructor(preferences: KeyValueStore)
+    {
+        this.preferences = preferences
+    }
 
 
     /**
@@ -28,7 +46,7 @@ export class PreferencesSessionStorage implements SessionStorage
      */
     public async load(): Promise<Session>
     {
-        const { value } = await Preferences.get({
+        const { value } = await this.preferences.get({
             key: this.STORAGE_KEY
         })
 
@@ -37,15 +55,29 @@ export class PreferencesSessionStorage implements SessionStorage
             return Session.none()
         }
 
-        const stored_session: SavedSession = JSON.parse(value)
+        try
+        {
+            const stored_session: SavedSession = JSON.parse(value)
 
-        if (stored_session.version !== this.VERSION)
+            if (stored_session.version !== this.VERSION)
+            {
+                await this.clear()
+                return Session.none()
+            }
+
+            if (!Session.isSession(stored_session.session))
+            {
+                await this.clear()
+                return Session.none()
+            }
+
+            return stored_session.session
+        }
+        catch
         {
             await this.clear()
             return Session.none()
         }
-
-        return stored_session.session
     }
 
 
@@ -59,7 +91,7 @@ export class PreferencesSessionStorage implements SessionStorage
             session: session
         }
 
-        await Preferences.set({
+        await this.preferences.set({
             key: this.STORAGE_KEY,
             value: JSON.stringify(saved_session)
         })
@@ -71,7 +103,7 @@ export class PreferencesSessionStorage implements SessionStorage
      */
     public async clear(): Promise<void>
     {
-        await Preferences.remove({
+        await this.preferences.remove({
             key: this.STORAGE_KEY
         })
     }
