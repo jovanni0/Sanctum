@@ -16,7 +16,7 @@ const DISCOVERY_CONFIG = {
 
 
 
-export const load: PageLoad = ({ url }) =>
+export const load: PageLoad = async ({ url }) =>
 {
     const slug = url.searchParams.get("scenario")
 
@@ -41,6 +41,9 @@ export const load: PageLoad = ({ url }) =>
             redirect(307, "/server-address")
         }
 
-        return { discovery: new NetworkDiscovery(NativeServerDiscovery, DISCOVERY_CONFIG) }
+        const discovery = new NetworkDiscovery(NativeServerDiscovery, DISCOVERY_CONFIG)
+        await discovery.start()
+
+        return { discovery }
     }
 }

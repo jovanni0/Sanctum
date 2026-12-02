@@ -22,12 +22,10 @@
 
 
     /**
-     *  On page mount start the discovery.
+     *  Stop discovery scans on page unmount.
      */
     onMount(() =>
     {
-        void discovery.start()
-
         return () => discovery.stop()
     })
 </script>
@@ -60,9 +58,9 @@
 
         <action-wrapper>
             <Button
-                onclick = { () => undefined }
-                class   = "main-action hidden"
-            ></Button>
+                onclick = { () => void discovery.start() }
+                class   = "main-action"
+            >Try again</Button>
 
             <Button emphasis = "brand">Enter address manually</Button>
         </action-wrapper>

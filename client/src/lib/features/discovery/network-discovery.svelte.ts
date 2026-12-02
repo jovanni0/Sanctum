@@ -49,10 +49,12 @@ export class NetworkDiscovery implements Discovery
     public async start(): Promise<void>
     {
         this.run++
-        this.servers = []
-        this.status  = "scanning"
 
-        await this.setup(this.run)
+        if (await this.setup(this.run))
+        {
+            this.servers = []
+            this.status  = "scanning"
+        }
     }
 
 
@@ -82,13 +84,13 @@ export class NetworkDiscovery implements Discovery
     /**
      *  Set up for broadcasting on LAN.
      */
-    private async setup(setup_run: number): Promise<void>
+    private async setup(setup_run: number): Promise<boolean>
     {
         await this.teardown()
 
         if (setup_run !== this.run)
         {
-            return
+            return false
         }
 
         try
@@ -102,12 +104,12 @@ export class NetworkDiscovery implements Discovery
                 this.status = this.parseError(error).valueEquals("NO_WIFI") ? "no-wifi" : "error"
             }
 
-            return
+            return false
         }
 
         if (setup_run !== this.run)
         {
-            return
+            return false
         }
 
         const handle = await this.discovery_plugin.addListener(
@@ -118,7 +120,7 @@ export class NetworkDiscovery implements Discovery
         if (setup_run !== this.run)
         {
             await handle.remove()
-            return
+            return false
         }
 
         this.listener_handle = handle
@@ -139,6 +141,8 @@ export class NetworkDiscovery implements Discovery
             () => this.finish(),
             timer_delay
         ))
+
+        return true
     }
 
 

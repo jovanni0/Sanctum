@@ -73,7 +73,7 @@ afterEach(() => { vi.useRealTimers() })
 
 describe("start scanning", () =>
 {
-    it(`the status is "scanning" right away`, async () =>
+    it(`the status is "scanning" once the plugin is open`, async () =>
     {
         const { plugin } = Mock.complete()
         const discovery  = new NetworkDiscovery(plugin, CONFIG)
@@ -211,6 +211,42 @@ describe("start scanning", () =>
         await discovery.start()
         await vi.advanceTimersByTimeAsync(0)
         expect(discovery.servers.length).toBe(0)
+    })
+
+
+    it(`the status doesn't become "scanning" while open() is pending`, async () =>
+    {
+        const { plugin, open } = Mock.complete()
+        const opening = Promise.withResolvers<void>()
+        open.mockReturnValue(opening.promise)
+
+        const discovery = new NetworkDiscovery(plugin, CONFIG)
+        const starting  = discovery.start()
+        await vi.waitFor(() => { expect(open).toHaveBeenCalled() })
+
+        expect(discovery.status).toBe("idle")
+
+        opening.resolve()
+        await starting
+        expect(discovery.status).toBe("scanning")
+    })
+
+
+    it(`an open() failing with NO_WIFI goes straight to "no-wifi", never "scanning"`, async () =>
+    {
+        const { plugin, open } = Mock.complete()
+        const opening = Promise.withResolvers<void>()
+        open.mockReturnValue(opening.promise)
+
+        const discovery = new NetworkDiscovery(plugin, CONFIG)
+        const starting  = discovery.start()
+        await vi.waitFor(() => { expect(open).toHaveBeenCalled() })
+
+        expect(discovery.status).not.toBe("scanning")
+
+        opening.reject({ code: "NO_WIFI" })
+        await starting
+        expect(discovery.status).toBe("no-wifi")
     })
 })
 
