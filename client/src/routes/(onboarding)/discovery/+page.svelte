@@ -47,7 +47,12 @@
                 Open settings
             </Button>
 
-            <Button emphasis = "brand">Enter address manually</Button>
+            <Button
+                emphasis = "brand"
+                href     = "/server-address"
+            >
+                Enter address manually
+            </Button>
         </action-wrapper>
 
     {:else if !has_wifi_access}
@@ -62,7 +67,12 @@
                 class   = "main-action"
             >Try again</Button>
 
-            <Button emphasis = "brand">Enter address manually</Button>
+            <Button
+                emphasis = "brand"
+                href     = "/server-address"
+            >
+                Enter address manually
+            </Button>
         </action-wrapper>
 
     {:else}
@@ -99,7 +109,12 @@
                 Search again
             </Button>
 
-            <Button emphasis = "brand">Enter address manually</Button>
+            <Button
+                emphasis = "brand"
+                href     = "/server-address"
+            >
+                Enter address manually
+            </Button>
         </action-wrapper>
     {/if}
 </AppPage>
