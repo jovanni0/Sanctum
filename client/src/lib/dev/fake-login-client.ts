@@ -1,6 +1,7 @@
 import type { HttpClient, RequestOptions } from "#lib/core/http/http-client.ts"
 import type { LoginResponse }              from "#lib/features/authentication/authentication-dtos.ts"
 import type { AccountResponse }            from "#lib/features/account/account-dtos.ts"
+import type { Guard }                      from "#lib/core/guards.ts"
 import      { ApiError }                   from "#lib/core/http/api-error.ts"
 import      { NetworkError }               from "#lib/core/http/api-error.ts"
 import      { TimeoutError }               from "#lib/core/http/api-error.ts"
@@ -58,7 +59,7 @@ export class FakeLoginClient implements HttpClient
     /**
      *  Fake implementation.
      */
-    public async json<type_T>(_base_url: string, path: string, options: RequestOptions = {}): Promise<type_T>
+    public async json<type_T>(_base_url: string, path: string, guard: Guard<type_T>, options: RequestOptions = {}): Promise<type_T>
     {
         if (this.scenario.login === "timeout")
         {
@@ -70,8 +71,8 @@ export class FakeLoginClient implements HttpClient
 
         switch (path)
         {
-            case "/auth/login":   return this.login(options.body) as type_T
-            case "/accounts/me":  return this.account() as type_T
+            case "/auth/login":   return Fake.checkGuard(path, guard, this.login(options.body))
+            case "/accounts/me":  return Fake.checkGuard(path, guard, this.account())
             default:              throw new UnexpectedResponseError(`The fake has no route for ${path}`)
         }
     }

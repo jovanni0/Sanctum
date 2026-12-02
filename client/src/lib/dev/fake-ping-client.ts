@@ -1,5 +1,6 @@
 import type { RequestOptions }          from "#lib/core/http/http-client.ts"
 import type { HttpClient }              from "#lib/core/http/http-client.ts"
+import type { Guard }                   from "#lib/core/guards.ts"
 import      { NetworkError }            from "#lib/core/http/api-error.ts"
 import      { TimeoutError }            from "#lib/core/http/api-error.ts"
 import      { UnexpectedResponseError } from "#lib/core/http/api-error.ts"
@@ -49,15 +50,15 @@ export class FakePingClient implements HttpClient
     /**
      *  Fakes the `ping/` request based on the chosen scenario.
      */
-    public async json<type_T>(_base_url: string, path: string, _options?: RequestOptions): Promise<type_T>
+    public async json<type_T>(_base_url: string, path: string, guard: Guard<type_T>, _options?: RequestOptions): Promise<type_T>
     {
         await Fake.wait(this.scenario.delay_ms)
 
         switch (this.scenario.outcome)
         {
-            case "sanctum":     return { type: "Sanctum",  name: "Living room NAS", api_version: 1 } as type_T
-            case "old-version": return { type: "Sanctum",  name: "Old server",      api_version: 0 } as type_T
-            case "other-app":   return { type: "Jellyfin", name: "Media",           api_version: 1 } as type_T
+            case "sanctum":     return Fake.checkGuard(path, guard, { type: "Sanctum",  name: "Living room NAS", api_version: 1 })
+            case "old-version": return Fake.checkGuard(path, guard, { type: "Sanctum",  name: "Old server",      api_version: 0 })
+            case "other-app":   return Fake.checkGuard(path, guard, { type: "Jellyfin", name: "Media",           api_version: 1 })
 
             case "not-json":    throw new UnexpectedResponseError(`Expected JSON from ${path}, got 'text/html'`)
             case "timeout":     throw new TimeoutError(`No response from ${path}`)

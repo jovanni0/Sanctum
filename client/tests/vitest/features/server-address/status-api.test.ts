@@ -7,6 +7,7 @@ import      { StatusApi }               from "#lib/features/server-address/statu
 import      { NetworkError }            from "#lib/core/http/api-error.ts"
 import      { TimeoutError }            from "#lib/core/http/api-error.ts"
 import      { UnexpectedResponseError } from "#lib/core/http/api-error.ts"
+import      { PingResponse }            from "#lib/features/server-address/status-dtos.ts"
 
 
 
@@ -40,7 +41,7 @@ it("pings /ping with a 5000 ms timeout", async () =>
 
     await new StatusApi(http).ping(BASE_URL)
 
-    expect(http.json).toHaveBeenCalledWith(BASE_URL, "/ping", expect.objectContaining({ timeout_ms: 5000 }))
+    expect(http.json).toHaveBeenCalledWith(BASE_URL, "/ping", PingResponse.is, expect.objectContaining({ timeout_ms: 5000 }))
 })
 
 

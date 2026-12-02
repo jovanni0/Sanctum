@@ -1,3 +1,6 @@
+import { Guard } from "#lib/core/guards.ts"
+
+
 
 /**
  *  Mirrors the error code the server sends with each unsuccessful request.
@@ -14,16 +17,12 @@ export const ERROR_CODES = [
     "PASSWORD_INVALID",
     "INTERNAL",
 ] as const;
+
 export type ErrorCode = typeof ERROR_CODES[number]
 
-
-
-/**
- *  Check if the value is a server error code.
- */
-export function isErrorCode(value: unknown): value is ErrorCode
+export const ErrorCode =
 {
-    return typeof value === "string" && (ERROR_CODES as readonly string[]).includes(value)
+    is: Guard.values(ERROR_CODES)
 }
 
 
@@ -35,6 +34,14 @@ export interface ErrorResponse
 {
     error:   ErrorCode
     message: string
+}
+
+export const ErrorResponse =
+{
+    is: Guard.object<ErrorResponse>({
+        error:   ErrorCode.is,
+        message: Guard.string,
+    })
 }
 
 

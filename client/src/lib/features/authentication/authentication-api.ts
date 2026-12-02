@@ -1,7 +1,7 @@
 import type { HttpClient }      from "#lib/core/http/http-client.ts"
-import type { AccountResponse } from "#lib/features/account/account-dtos.ts"
-import type { LoginResponse }   from "#lib/features/authentication/authentication-dtos.ts"
-import type { SignupResponse }  from "#lib/features/authentication/authentication-dtos.ts"
+import      { AccountResponse } from "#lib/features/account/account-dtos.ts"
+import      { LoginResponse }   from "#lib/features/authentication/authentication-dtos.ts"
+import      { SignupResponse }  from "#lib/features/authentication/authentication-dtos.ts"
 import      { ApiError }        from "#lib/core/http/api-error.ts"
 import      { NetworkError }    from "#lib/core/http/api-error.ts"
 import      { TimeoutError }    from "#lib/core/http/api-error.ts"
@@ -67,11 +67,16 @@ export class AuthenticationApi
     {
         try
         {
-            const response = await this.http_client.json<LoginResponse>(this.base_url, "/auth/login", {
-                method:     "POST",
-                body:       { username, password },
-                timeout_ms: this.TIMEOUT,
-            })
+            const response = await this.http_client.json<LoginResponse>(
+                this.base_url,
+                "/auth/login",
+                LoginResponse.is,
+                {
+                    method:     "POST",
+                    body:       { username, password },
+                    timeout_ms: this.TIMEOUT,
+                }
+            )
 
             return { kind: "success", token: response.token }
         }
@@ -97,6 +102,7 @@ export class AuthenticationApi
             const response = await this.http_client.json<SignupResponse>(
                 this.base_url,
                 "/auth/signup",
+                SignupResponse.is,
                 {
                     method:     "POST",
                     body:       { invite_code: invite_code.value, username: username.value, password: password.value },
@@ -128,9 +134,14 @@ export class AuthenticationApi
     {
         try
         {
-            const account = await this.http_client.json<AccountResponse>(this.base_url, "/accounts/me", {
-                headers: { Authorization: `Bearer ${token}` },
-            })
+            const account = await this.http_client.json<AccountResponse>(
+                this.base_url,
+                "/accounts/me",
+                AccountResponse.is,
+                {
+                    headers: { Authorization: `Bearer ${token}` },
+                }
+            )
 
             return { kind: "success", account }
         }

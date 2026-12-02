@@ -1,5 +1,5 @@
-import type { PingResponse }            from "#lib/features/server-address/status-dtos.ts"
 import type { HttpClient }              from "#lib/core/http/http-client.ts"
+import      { PingResponse }            from "#lib/features/server-address/status-dtos.ts"
 import      { NetworkError }            from "#lib/core/http/api-error.ts"
 import      { TimeoutError }            from "#lib/core/http/api-error.ts"
 import      { UnexpectedResponseError } from "#lib/core/http/api-error.ts"
@@ -47,7 +47,14 @@ export class StatusApi
     {
         try
         {
-            const ping = await this.http_client.json<PingResponse>(base_url, "/ping", { timeout_ms: 5000 })
+            const ping = await this.http_client.json<PingResponse>(
+                base_url,
+                "/ping",
+                PingResponse.is,
+                {
+                    timeout_ms: 5000
+                }
+            )
 
             if (ping.type !== "Sanctum")        return { kind: "not-sanctum" }
             if (ping.api_version > API_VERSION) return { kind: "app-outdated" }

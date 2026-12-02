@@ -1,5 +1,5 @@
 import type { HttpClient }              from "#lib/core/http/http-client.ts"
-import type { AccountResponse }         from "#lib/features/account/account-dtos.ts"
+import      { AccountResponse }         from "#lib/features/account/account-dtos.ts"
 import      { describe }                from "vitest"
 import      { expect }                  from "vitest"
 import      { it }                      from "vitest"
@@ -12,6 +12,8 @@ import      { ApiError }                from "#lib/core/http/api-error.ts"
 import      { NetworkError }            from "#lib/core/http/api-error.ts"
 import      { TimeoutError }            from "#lib/core/http/api-error.ts"
 import      { UnexpectedResponseError } from "#lib/core/http/api-error.ts"
+import      { LoginResponse }           from "#lib/features/authentication/authentication-dtos.ts"
+import      { SignupResponse }          from "#lib/features/authentication/authentication-dtos.ts"
 
 
 
@@ -81,7 +83,7 @@ describe("AuthenticationApi.login", () =>
 
         await new AuthenticationApi(http, BASE_URL).login("reader", "password123")
 
-        expect(http.json).toHaveBeenCalledWith(BASE_URL, "/auth/login", expect.objectContaining({ method: "POST", timeout_ms: 10_000 }))
+        expect(http.json).toHaveBeenCalledWith(BASE_URL, "/auth/login", LoginResponse.is, expect.objectContaining({ method: "POST", timeout_ms: 10_000 }))
     })
 
 
@@ -91,7 +93,7 @@ describe("AuthenticationApi.login", () =>
 
         await new AuthenticationApi(http, BASE_URL).login("reader", "password123")
 
-        expect(http.json).toHaveBeenCalledWith(BASE_URL, "/auth/login", expect.objectContaining({
+        expect(http.json).toHaveBeenCalledWith(BASE_URL, "/auth/login", LoginResponse.is, expect.objectContaining({
             body: { username: "reader", password: "password123" },
         }))
     })
@@ -135,7 +137,7 @@ describe("AuthenticationApi.signup", () =>
 
         await new AuthenticationApi(http, BASE_URL).signup(INVITE, USERNAME, PASSWORD)
 
-        expect(http.json).toHaveBeenCalledWith(BASE_URL, "/auth/signup", expect.objectContaining({ method: "POST", timeout_ms: 10_000 }))
+        expect(http.json).toHaveBeenCalledWith(BASE_URL, "/auth/signup", SignupResponse.is, expect.objectContaining({ method: "POST", timeout_ms: 10_000 }))
     })
 
 
@@ -145,7 +147,7 @@ describe("AuthenticationApi.signup", () =>
 
         await new AuthenticationApi(http, BASE_URL).signup(INVITE, USERNAME, PASSWORD)
 
-        expect(http.json).toHaveBeenCalledWith(BASE_URL, "/auth/signup", expect.objectContaining({
+        expect(http.json).toHaveBeenCalledWith(BASE_URL, "/auth/signup", SignupResponse.is, expect.objectContaining({
             body: { invite_code: "7K3M9QXZ", username: "reader", password: "password123" },
         }))
     })
@@ -194,9 +196,9 @@ describe("AuthenticationApi.account", () =>
 
         await new AuthenticationApi(http, BASE_URL).account(TOKEN)
 
-        expect(http.json).toHaveBeenCalledWith(BASE_URL, "/accounts/me", expect.anything())
+        expect(http.json).toHaveBeenCalledWith(BASE_URL, "/accounts/me", AccountResponse.is, expect.anything())
 
-        const options = vi.mocked(http.json).mock.calls[0]?.[2]
+        const options = vi.mocked(http.json).mock.calls[0]?.[3]
         expect(options?.method ?? "GET").toBe("GET")
         expect(options?.timeout_ms).toBeUndefined()
     })
@@ -208,7 +210,7 @@ describe("AuthenticationApi.account", () =>
 
         await new AuthenticationApi(http, BASE_URL).account(TOKEN)
 
-        expect(http.json).toHaveBeenCalledWith(BASE_URL, "/accounts/me", expect.objectContaining({
+        expect(http.json).toHaveBeenCalledWith(BASE_URL, "/accounts/me", AccountResponse.is, expect.objectContaining({
             headers: { Authorization: `Bearer ${TOKEN}` },
         }))
     })

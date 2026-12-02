@@ -2,6 +2,7 @@ import type { HttpClient }               from "#lib/core/http/http-client.ts"
 import type { RequestOptions }           from "#lib/core/http/http-client.ts"
 import type { ServerClient }             from "#lib/core/http/server-client.ts"
 import type { SessionManager }           from "#lib/core/session/session-manager.ts"
+import type { Guard }                    from "#lib/core/guards.ts"
 import      { ApiError }                 from "#lib/core/http/api-error.ts"
 import      { ServerNotConfiguredError } from "#lib/core/http/server-client.ts"
 
@@ -27,10 +28,10 @@ export class SessionServerClient implements ServerClient
     /**
      *  Send a requests that expects a JSON response.
      */
-    public async json<type_T>(path: string, options?: RequestOptions): Promise<type_T>
+    public async json<type_T>(path: string, guard: Guard<type_T>, options?: RequestOptions): Promise<type_T>
     {
         return await this.send(
-            (base_url, request) => this.client.json<type_T>(base_url, path, request),
+            (base_url, request) => this.client.json<type_T>(base_url, path, guard, request),
             path,
             options
         )

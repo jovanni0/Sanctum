@@ -1,4 +1,5 @@
-import type { AccountResponse } from "#lib/features/account/account-dtos.ts"
+import { AccountResponse } from "#lib/features/account/account-dtos.ts"
+import { Guard }           from "#lib/core/guards.ts"
 
 
 
@@ -17,13 +18,13 @@ export declare namespace Session
         kind: "none"
     }
 
-    export interface Connected
+    interface Connected
     {
         kind:   "connected"
         server: ServerInfo
     }
 
-    export interface Authenticated
+    interface Authenticated
     {
         kind:   "authenticated"
         server: ServerInfo
@@ -53,49 +54,47 @@ export const Session = {
         return { kind: "authenticated", server: server, token: token, user: user }
     },
 
-    /**
-     *  Checks if the provided object is structurally a valid `Session` object.
-     */
-    isSession(value: unknown): value is Session
-    {
-        if (!isRecord(value))
-        {
-            return false
-        }
-
-        switch (value["kind"])
-        {
-            case "none":          return true
-            case "connected":     return Session.isServerInfo(value["server"])
-            case "authenticated": return Session.isServerInfo(value["server"]) && typeof value["token"] === "string" && isAccountResponse(value["user"])
-            default:              return false
-        }
-    },
 
     /**
      *  Checks if the provided object is structurally a valid `ServerInfo` object.
      */
-    isServerInfo(value: unknown): value is Session.ServerInfo
-    {
-        return isRecord(value)
-            && typeof value["base_url"] === "string"
-            && typeof value["name"]     === "string"
-    }
-}
+    isServerInfo: Guard.object<Session.ServerInfo>({
+        base_url: Guard.string,
+        name:     Guard.string
+    }),
 
 
+    /**
+     *  Checks if the provided object is structurally a valid `Session.None` object.
+     */
+    isNoneSession: Guard.object<Session.None>({
+        kind: Guard.literal("none")
+    }),
 
-function isRecord(value: unknown): value is Record<string, unknown>
-{
-    return typeof value === "object" && value !== null && !Array.isArray(value)
-}
+
+    /**
+     *  Checks if the provided object is structurally a valid `Session.Connected` object.
+     */
+    isConnectedSession: Guard.object<Session.Connected>({
+        kind:   Guard.literal("connected"),
+        server: (value: unknown): value is Session.ServerInfo => Session.isServerInfo(value)
+    }),
 
 
-function isAccountResponse(value: unknown): value is AccountResponse
-{
-    return isRecord(value)
-        && typeof value["id"]         === "string"
-        && typeof value["username"]   === "string"
-        && (value["role"] === "USER" || value["role"] === "ADMIN")
-        && typeof value["created_at"] === "string"
+    /**
+     *  Checks if the provided object is structurally a valid `Session.Authenticated` object.
+     */
+    isAuthenticatedSession: Guard.object<Session.Authenticated>({
+        kind:   Guard.literal("authenticated"),
+        server: (value: unknown): value is Session.ServerInfo => Session.isServerInfo(value),
+        token:  Guard.string,
+        user:   AccountResponse.is
+    }),
+
+
+    /**
+     *  Checks if the provided object is structurally a valid `Session` object.
+     */
+    isSession: (value: unknown): value is Session =>
+        Guard.oneOf(Session.isNoneSession, Session.isConnectedSession, Session.isAuthenticatedSession)(value),
 }

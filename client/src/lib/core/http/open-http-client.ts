@@ -1,8 +1,8 @@
-import type { ErrorResponse }           from "#lib/core/http/api-error.ts"
 import type { HttpClient }              from "#lib/core/http/http-client.ts"
 import type { RequestOptions }          from "#lib/core/http/http-client.ts"
+import type { Guard }                   from "#lib/core/guards.ts"
+import      { ErrorResponse }           from "#lib/core/http/api-error.ts"
 import      { ApiError }                from "#lib/core/http/api-error.ts"
-import      { isErrorCode }             from "#lib/core/http/api-error.ts"
 import      { NetworkError }            from "#lib/core/http/api-error.ts"
 import      { TimeoutError }            from "#lib/core/http/api-error.ts"
 import      { UnexpectedResponseError } from "#lib/core/http/api-error.ts"
@@ -33,7 +33,7 @@ export class OpenHttpClient implements HttpClient
      *  Sends a request that is expected to return a JSON.
      *  If the return type is not JSON it throws `UnexpectedResponseError`
      */
-    public async json<type_T>(base_url: string, path: string, options: RequestOptions = {}): Promise<type_T>
+    public async json<type_T>(base_url: string, path: string, guard: Guard<type_T>, options: RequestOptions = {}): Promise<type_T>
     {
         const response     = await this.send(base_url, path, options)
         const content_type = response.headers.get("Content-Type") ?? ""
@@ -43,14 +43,23 @@ export class OpenHttpClient implements HttpClient
             throw new UnexpectedResponseError(`Expected JSON from ${path}, got '${content_type || "nothing"}'`)
         }
 
+        let body: unknown
+
         try
         {
-            return await response.json() as type_T
+            body = await response.json()
         }
         catch
         {
             throw new UnexpectedResponseError(`Malformed JSON from ${path}`)
         }
+
+        if (!guard(body))
+        {
+            throw new UnexpectedResponseError(`The response from ${path} doesn't have the expected shape`)
+        }
+
+        return body
     }
 
 
@@ -135,7 +144,7 @@ export class OpenHttpClient implements HttpClient
         {
             const body = await response.json() as Partial<ErrorResponse>
 
-            if (isErrorCode(body.error) && typeof body.message === "string")
+            if (ErrorResponse.is(body))
             {
                 return new ApiError(body.error, response.status, body.message)
             }

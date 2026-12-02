@@ -9,6 +9,8 @@ import      { NetworkError }            from "#lib/core/http/api-error.ts"
 import      { TimeoutError }            from "#lib/core/http/api-error.ts"
 import      { UnexpectedResponseError } from "#lib/core/http/api-error.ts"
 import      { OpenHttpClient }          from "#lib/core/http/open-http-client.ts"
+import      { LoginResponse }           from "#lib/features/authentication/authentication-dtos.ts"
+import      { PingResponse }            from "#lib/features/server-address/status-dtos.ts"
 
 
 
@@ -227,7 +229,7 @@ describe("OpenHttpClient.json", () =>
 {
     it("a JSON response is returned parsed", async () =>
     {
-        const result = await new OpenHttpClient(Mock.fetchJson({ token: "t" })).json(BASE_URL, "/auth/login")
+        const result = await new OpenHttpClient(Mock.fetchJson({ token: "t" })).json(BASE_URL, "/auth/login", LoginResponse.is)
 
         expect(result).toEqual({ token: "t" })
     })
@@ -235,9 +237,15 @@ describe("OpenHttpClient.json", () =>
 
     it("a Content-Type with parameters (application/json; charset=utf-8) is accepted", async () =>
     {
-        const fetcher = Mock.fetchReturning(JSON.stringify({ ok: true }), { headers: { "Content-Type": "application/json; charset=utf-8" } })
+        const response = { type: "sanctum", name: "Test", api_version: 1 }
+        const fetcher = Mock.fetchReturning(
+            JSON.stringify(response),
+            {
+                headers: { "Content-Type": "application/json; charset=utf-8" }
+            }
+        )
 
-        expect(await new OpenHttpClient(fetcher).json(BASE_URL, "/ping")).toEqual({ ok: true })
+        expect(await new OpenHttpClient(fetcher).json(BASE_URL, "/ping", PingResponse.is)).toEqual(response)
     })
 
 
@@ -245,7 +253,7 @@ describe("OpenHttpClient.json", () =>
     {
         const fetcher = Mock.fetchReturning("<html></html>", { headers: { "Content-Type": "text/html" } })
 
-        await expect(new OpenHttpClient(fetcher).json(BASE_URL, "/ping")).rejects.toBeInstanceOf(UnexpectedResponseError)
+        await expect(new OpenHttpClient(fetcher).json(BASE_URL, "/ping", PingResponse.is)).rejects.toBeInstanceOf(UnexpectedResponseError)
     })
 
 
@@ -253,7 +261,7 @@ describe("OpenHttpClient.json", () =>
     {
         const fetcher = Mock.fetchReturning("{ not json", { headers: { "Content-Type": "application/json" } })
 
-        await expect(new OpenHttpClient(fetcher).json(BASE_URL, "/ping")).rejects.toBeInstanceOf(UnexpectedResponseError)
+        await expect(new OpenHttpClient(fetcher).json(BASE_URL, "/ping", PingResponse.is)).rejects.toBeInstanceOf(UnexpectedResponseError)
     })
 })
 
