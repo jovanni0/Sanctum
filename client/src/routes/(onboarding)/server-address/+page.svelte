@@ -20,10 +20,11 @@
     const has_discovery = $derived(data.has_discovery)
     const is_gallery    = $derived(data.is_gallery)
 
-    const error_message = $derived(statusToFieldError(checker.status))
-    const is_loading    = $derived(checker.status.kind === "checking")
-    const is_offline    = $derived(checker.status.kind === "offline")
-    const can_continue  = $derived(address.trim().length > 0)
+    const error_message       = $derived(statusToFieldError(checker.status))
+    const is_loading          = $derived(checker.status.kind === "checking")
+    const is_offline          = $derived(checker.status.kind === "offline")
+    const is_public_cleartext = $derived(checker.status.kind === "public-http")
+    const can_continue        = $derived(address.trim().length > 0)
 
 
 
@@ -34,8 +35,23 @@
         if (!is_gallery && checker.status.kind === "success")
         {
             await session_manager.connect(checker.status.server)
-            await goto("/login")
         }
+    }
+
+
+    async function forceHttpServer()
+    {
+        if (is_gallery)
+        {
+            return
+        }
+
+        if (checker.status.kind !== "public-http")
+        {
+            throw new Error("`forceHttpServer` should not be called unless server is `public-http`")
+        }
+
+        await session_manager.connect(checker.status.server)
     }
 
 
@@ -49,6 +65,7 @@
             case "idle":
             case "checking":
             case "success":
+            case "public-http":
             case "offline":  return ""
 
             case "invalid":          return "Enter an address like 192.168.1.10:7490."
@@ -147,6 +164,12 @@
         <Snackbar
             action_type = "none"
             message     = "You're offline."
+        />
+    {:else if is_public_cleartext}
+        <Snackbar
+            action_type = "text"
+            message     = "You're trying to connect to a public server using HTTP. All communication can be intercepted and read by an attacker."
+            onclick     = { forceHttpServer }
         />
     {/if}
 </AppPage>

@@ -8,6 +8,7 @@ export type AddressStatus =
     | { kind: "idle" }
     | { kind: "checking" }
     | { kind: "success", server: Session.ServerInfo }
+    | { kind: "public-http", server: Session.ServerInfo }  // address is public and the protocol is `http`
     | { kind: "offline" }             // device is offline
     | { kind: "invalid" }             // URL/IP is not valid
     | { kind: "not-sanctum" }         // the server that responded is not Sanctum
@@ -49,18 +50,26 @@ export class ServerAddress
         const run = ++this.run
         const url = Address.parse(input)
 
-        this.status = { kind: "checking" }
-
         if (url.isNone())     return this.finish(run, { kind: "invalid" })
         if (!this.isOnline()) return this.finish(run, { kind: "offline" })
+
+        this.status = { kind: "checking" }
 
         const ping_outcome = await this.status_api.ping(url.value.origin)
 
         if (ping_outcome.kind === "sanctum")
         {
+            if (url.value.protocol === "http:" && !Address.isLocal(url.value))
+            {
+                return this.finish(run, {
+                    kind: "public-http",
+                    server: { base_url: url.value.origin, name: ping_outcome.name}
+                })
+            }
+
             return this.finish(run, {
                 kind: "success",
-                server: { base_url: url.value.origin, name: ping_outcome.name}
+                server: { base_url: url.value.origin, name: ping_outcome.name }
             })
         }
 

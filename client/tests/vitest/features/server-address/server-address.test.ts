@@ -77,12 +77,12 @@ it(`the state is "checking" while the ping is pending`, async () =>
 
 it(`a successful ping sets "success" with the normalized origin and the server name`, async () =>
 {
-    const address    = "example.com"
+    const address    = "192.168.1.100"
     const normalized = Address.parse(address)
     const status_api = { ping: vi.fn().mockResolvedValue({ kind: "sanctum", name: "NAS" }) } as unknown as StatusApi
     const checker    = new ServerAddress(status_api, () => true)
 
-    await checker.check("example.com")
+    await checker.check(address)
 
     expect(checker.status).toEqual({ kind: "success", server: { base_url: normalized.getOrNull()?.origin, name: "NAS" } })
 })
@@ -113,8 +113,8 @@ it(`a slower earlier ping doesn't overwrite a newer result`, async () =>
     const status_api  = { ping: vi.fn().mockResolvedValue(first_ping.promise).mockResolvedValue(second_ping.promise) } as unknown as StatusApi
     const checker     = new ServerAddress(status_api, () => true)
 
-    const first_check  = checker.check("example1.com")
-    const second_check = checker.check("example2.com")
+    const first_check  = checker.check("https://example1.com")
+    const second_check = checker.check("https://example2.com")
 
     second_ping.resolve({ kind: "sanctum", name: "Second" })
     await second_check
@@ -122,7 +122,7 @@ it(`a slower earlier ping doesn't overwrite a newer result`, async () =>
     first_ping.resolve({ kind: "timeout" })
     await first_check
 
-    expect(checker.status).toEqual({ kind: "success", server: { base_url: "http://example2.com", name: "Second" } })
+    expect(checker.status).toEqual({ kind: "success", server: { base_url: "https://example2.com", name: "Second" } })
 })
 
 
@@ -139,4 +139,44 @@ it(`a bad address submitted during a ping stays "invalid" after the ping finishe
     await first_check
 
     expect(checker.status).toEqual({ kind: "invalid" })
+})
+
+
+it(`a public address using "http" sets the state to "public-http" and stores the server info`, async () =>
+{
+    const status_api = { ping: vi.fn().mockResolvedValue({ kind: "sanctum", name: "NAS" }) } as unknown as StatusApi
+    const checker    = new ServerAddress(status_api, () => true)
+
+    await checker.check("http://example.com")
+
+    expect(status_api.ping).toHaveBeenCalledWith("http://example.com")
+    expect(checker.status).toEqual({ kind: "public-http", server: { base_url: "http://example.com", name: "NAS" } })
+})
+
+
+
+it.each([
+    { protocol: "http",  type: "private", address: "192.168.1.0" },
+    { protocol: "https", type: "private", address: "192.168.1.0" },
+    { protocol: "https", type: "public",  address: "example.com" },
+])(`a $type address using "$protocol" sets the state to "success" and stores the server info`, async ({ protocol, address }) =>
+{
+    const url        = `${protocol}://${address}`
+    const status_api = { ping: vi.fn().mockResolvedValue({ kind: "sanctum", name: "NAS" }) } as unknown as StatusApi
+    const checker    = new ServerAddress(status_api, () => true)
+
+    await checker.check(url)
+
+    expect(checker.status).toEqual({ kind: "success", server: { base_url: url, name: "NAS" } })
+})
+
+
+it(`a public "http" address that doesn't answer is "unreachable", not "public-http"`, async () =>
+{
+    const status_api = { ping: vi.fn().mockResolvedValue({ kind: "unreachable" }) } as unknown as StatusApi
+    const checker    = new ServerAddress(status_api, () => true)
+
+    await checker.check("http://example.com")
+
+    expect(checker.status).toEqual({ kind: "unreachable" })
 })
