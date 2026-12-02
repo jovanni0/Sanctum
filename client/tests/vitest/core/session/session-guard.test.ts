@@ -1,0 +1,143 @@
+import type { GuardTrigger }  from "#lib/core/session/session-guard.ts"
+import type { Session }       from "#lib/core/session/session.ts"
+import      { describe }      from "vitest"
+import      { expect }        from "vitest"
+import      { it }            from "vitest"
+import      { guardRedirect } from "#lib/core/session/session-guard.ts"
+
+
+
+const TRIGGERS: GuardTrigger[]    = ["navigation", "session-change"]
+const SESSIONS: Session["kind"][] = ["none", "connected", "authenticated"]
+
+const DEV_ROUTES = ["/dev/components", "/dev/discovery", "/dev/login", "/dev/server-address", "/dev/signup"]
+const ROUTE = {
+    welcome:        "/(onboarding)/welcome",
+    server_address: "/(onboarding)/server-address",
+    discovery:      "/(onboarding)/discovery",
+    login:          "/(onboarding)/login",
+    signup:         "/(onboarding)/signup",
+    home:           "/(app)",
+    devices:        "/devices",
+} as const
+
+
+
+/**
+ *  Every combination of the given routes and triggers, as it.each rows.
+ */
+function rows(routes: readonly string[]): [string, GuardTrigger][]
+{
+    return routes.flatMap(route => TRIGGERS.map((trigger): [string, GuardTrigger] => [route, trigger]))
+}
+
+
+
+describe("guardRedirect: no session", () =>
+{
+    it.each(rows([ROUTE.welcome, ROUTE.server_address, ROUTE.discovery]))
+    ("%s is allowed (%s)", (route, trigger) =>
+    {
+        expect(guardRedirect(route, "none", trigger)).toBeNull()
+    })
+
+
+    it.each([ROUTE.login, ROUTE.signup, ROUTE.home])
+    ("%s on a navigation goes to /welcome", (route) =>
+    {
+        expect(guardRedirect(route, "none", "navigation")).toBe("/welcome")
+    })
+
+
+    it.each([ROUTE.login, ROUTE.signup, ROUTE.home])
+    ("%s on a session change goes to /discovery", (route) =>
+    {
+        expect(guardRedirect(route, "none", "session-change")).toBe("/discovery")
+    })
+})
+
+
+
+describe("guardRedirect: connected to a server", () =>
+{
+    it.each(rows([ROUTE.login, ROUTE.signup]))
+    ("%s is allowed (%s)", (route, trigger) =>
+    {
+        expect(guardRedirect(route, "connected", trigger)).toBeNull()
+    })
+
+
+    it.each(rows([ROUTE.welcome, ROUTE.server_address, ROUTE.discovery, ROUTE.home]))
+    ("%s goes to /login (%s)", (route, trigger) =>
+    {
+        expect(guardRedirect(route, "connected", trigger)).toBe("/login")
+    })
+})
+
+
+
+describe("guardRedirect: authenticated", () =>
+{
+    it.each(TRIGGERS)
+    ("the app is allowed (%s)", (trigger) =>
+    {
+        expect(guardRedirect(ROUTE.home, "authenticated", trigger)).toBeNull()
+    })
+
+
+    it.each(rows([ROUTE.welcome, ROUTE.server_address, ROUTE.discovery, ROUTE.login, ROUTE.signup]))
+    ("%s goes to / (%s)", (route, trigger) =>
+    {
+        expect(guardRedirect(route, "authenticated", trigger)).toBe("/")
+    })
+})
+
+
+
+describe("guardRedirect: dev routes", () =>
+{
+    it.each(DEV_ROUTES.flatMap(route => SESSIONS.flatMap(session => TRIGGERS.map(trigger => [route, session, trigger] as const))))
+    ("%s is never redirected (%s, %s)", (route, session, trigger) =>
+    {
+        expect(guardRedirect(route, session, trigger)).toBeNull()
+    })
+
+    it.each([
+        { session: "none",          expected: "/discovery" },
+        { session: "connected",     expected: "/login" },
+        { session: "authenticated", expected: null },
+    ] as const)(`a non-dev route whose path starts with "dev" is guarded: "$session" goes to $expected`, ({ session, expected }) =>
+    {
+        expect(guardRedirect(ROUTE.devices, session, "session-change")).toBe(expected)
+    })
+})
+
+
+
+describe("guardRedirect: unknown routes (no matching page, route id null)", () =>
+{
+    it("without a session, a navigation goes to /welcome", () =>
+    {
+        expect(guardRedirect(null, "none", "navigation")).toBe("/welcome")
+    })
+
+
+    it("without a session, a session change goes to /discovery", () =>
+    {
+        expect(guardRedirect(null, "none", "session-change")).toBe("/discovery")
+    })
+
+
+    it.each(TRIGGERS)
+    ("connected, it goes to /login (%s)", (trigger) =>
+    {
+        expect(guardRedirect(null, "connected", trigger)).toBe("/login")
+    })
+
+
+    it.each(TRIGGERS)
+    ("authenticated, it isn't redirected, so the 404 page shows (%s)", (trigger) =>
+    {
+        expect(guardRedirect(null, "authenticated", trigger)).toBeNull()
+    })
+})
