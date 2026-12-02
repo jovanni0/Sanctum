@@ -72,9 +72,10 @@
             }
         }
 
-        if (status.kind === "username-invalid")
+        switch (status.kind)
         {
-            return "That username is not valid."
+            case "username-invalid": return "That username is not valid."
+            case "username-taken":   return "That username is taken."
         }
 
         return ""
