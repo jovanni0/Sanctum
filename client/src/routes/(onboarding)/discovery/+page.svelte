@@ -9,7 +9,8 @@
 
     let { data }: PageProps = $props()
 
-    const discovery          = $derived(data.discovery)
+    const discovery       = $derived(data.discovery)
+    const session_manager = $derived(data.session_manager)
 
     const servers            = $derived(discovery.servers)
     const server_ids         = $derived(servers.map(server => server.id))
@@ -19,6 +20,25 @@
     const has_permissions    = $derived(discovery.status !== "permission-denied")
     const has_wifi_access    = $derived(discovery.status !== "no-wifi")
 
+
+    /**
+     *  Set the session to the selected server.
+     */
+    function pickServer(id: string)
+    {
+        const server = discovery.servers.find(server => server.id === id)
+
+        if (!server)
+        {
+            // log error
+            return
+        }
+
+        void session_manager.connect({
+            base_url: server.address,
+            name: server.name
+        })
+    }
 
 
     /**
@@ -95,6 +115,7 @@
                         <ListItem
                             value   = { server.name }
                             caption = { server.address }
+                            onclick = { () => pickServer(server.id) }
                         />
                     {/each}
                 </server-list>

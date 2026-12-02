@@ -5,9 +5,14 @@
 
     let {
         title,
+        onclick,
     }: {
-        title: string
+        title:    string
+        onclick?: () => void
     } = $props()
+
+
+    const onBack = $derived(onclick ? onclick : () => history.back())
 </script>
 
 
@@ -15,7 +20,7 @@
 <app-topbar>
     <IconButton
         emphasis = "plain"
-        onclick  = { () => history.back() }
+        onclick  = { onBack }
     >
         <ArrowLeft />
     </IconButton>

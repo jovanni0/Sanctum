@@ -14,7 +14,7 @@ export const ssr = false
  */
 export const load: LayoutLoad = ({ route }) =>
 {
-    const target = guardRedirect(route.id, session_manager.current.kind)
+    const target = guardRedirect(route.id, session_manager.current.kind, "navigation")
 
     if (target !== null)
     {

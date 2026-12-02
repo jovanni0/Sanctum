@@ -1,11 +1,14 @@
-import type { PageLoad }              from "./$types"
-import      { redirect }              from "@sveltejs/kit"
-import      { dev }                   from "$app/env"
-import      { FakeDiscovery }         from "#lib/dev/fake-discovery.svelte.ts"
-import      { SCENARIOS }             from "#lib/dev/fake-discovery.svelte.ts"
-import      { Capacitor }             from "@capacitor/core"
-import      { NetworkDiscovery }      from "#lib/features/discovery/network-discovery.svelte.ts"
-import      { NativeServerDiscovery } from "#lib/features/discovery/native-discovery-plugin.ts"
+import type { PageLoad }                from "./$types"
+import      { redirect }                from "@sveltejs/kit"
+import      { dev }                     from "$app/env"
+import      { FakeDiscovery }           from "#lib/dev/fake-discovery.svelte.ts"
+import      { SCENARIOS }               from "#lib/dev/fake-discovery.svelte.ts"
+import      { Capacitor }               from "@capacitor/core"
+import      { NetworkDiscovery }        from "#lib/features/discovery/network-discovery.svelte.ts"
+import      { NativeServerDiscovery }   from "#lib/features/discovery/native-discovery-plugin.ts"
+import      { MemorySessionStorage }    from "#lib/core/session/memory-session-storage.ts"
+import      { PersistedSessionManager } from "#lib/core/session/persisted-session-manager.svelte.ts"
+import      { session_manager }         from "#lib/composition-root.ts"
 
 
 
@@ -29,10 +32,12 @@ export const load: PageLoad = async ({ url }) =>
             throw Error(`Unknown discovery scenario: ${slug}`)
         }
 
-        const discovery = new FakeDiscovery()
+        const storage         = new MemorySessionStorage()
+        const session_manager = await PersistedSessionManager.create(storage)
+        const discovery       = new FakeDiscovery()
         discovery.scenario = scenario
 
-        return { discovery: discovery }
+        return { discovery, session_manager }
     }
     else
     {
@@ -44,6 +49,6 @@ export const load: PageLoad = async ({ url }) =>
         const discovery = new NetworkDiscovery(NativeServerDiscovery, DISCOVERY_CONFIG)
         await discovery.start()
 
-        return { discovery }
+        return { discovery, session_manager }
     }
 }

@@ -18,7 +18,7 @@
      */
     $effect(() =>
     {
-        const target = guardRedirect(page.route.id, session_manager.current.kind)
+        const target = guardRedirect(page.route.id, session_manager.current.kind, "session-change")
 
         if (target !== null)
         {

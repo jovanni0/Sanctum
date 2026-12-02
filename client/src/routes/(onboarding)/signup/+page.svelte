@@ -2,7 +2,6 @@
     import type { PageProps }   from "./$types"
     import type { SignupStatus} from "#lib/features/authentication/signup-manager.svelte.ts"
     import      { onMount }     from "svelte"
-    import      { goto }        from "$app/navigation"
     import      { Dev }         from "#lib/dev/dev.ts"
     import      AppPage         from "#lib/components/app-page.svelte"
     import      Button          from "@sanctum/ui/components/button.svelte"
@@ -157,7 +156,10 @@
 
 <AppPage>
     {#snippet header()}
-        <Topbar title = { server_name } />
+        <Topbar
+            title   = { server_name }
+            onclick = { () => void session_manager.disconnect() }
+        />
     {/snippet}
 
     <content-wrapper>
