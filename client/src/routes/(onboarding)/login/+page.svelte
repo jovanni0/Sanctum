@@ -23,9 +23,9 @@
     let password:       string = $state("")
 
     const password_error        = $derived(statusToFieldError(manager.status))
+    const is_credentials_error = $derived(manager.status.kind === "invalid-credentials")
+    const snackbar_message      = $derived(statusToSnackbar(manager.status, server_name))
     const is_loading            = $derived(manager.status.kind === "checking")
-    const is_offline            = $derived(manager.status.kind === "no-internet")
-    const is_server_unreachable = $derived(manager.status.kind === "unreachable")
     const can_continue          = $derived(username.trim() && password.trim())
 
 
@@ -51,15 +51,35 @@
     {
         switch (status.kind)
         {
+            case "invalid-credentials": return "Wrong username or password."
+
             case "idle":
             case "checking":
+            case "success":
             case "no-internet":
             case "unreachable":
-            case "success":     return ""
+            case "timeout":
+            case "error":               return ""
+        }
+    }
 
-            case "invalid-credentials": return "Wrong username or password."
-            case "timeout":             return "No response. Check your internet connection."
-            case "error":               return "Something went wrong. Try again."
+
+    /**
+     *  Converts the `LoginStatus` to a snackbar message: problems that editing the fields can't fix.
+     */
+    function statusToSnackbar(status: LoginStatus, server: string): string
+    {
+        switch (status.kind)
+        {
+            case "no-internet": return "You're offline. Connect to a network to log in."
+            case "unreachable": return `Can't reach ${server}. Is it running and on your network?`
+            case "timeout":     return `${server} isn't responding. Try again in a moment.`
+            case "error":       return "Something went wrong. Try again."
+
+            case "idle":
+            case "checking":
+            case "success":
+            case "invalid-credentials": return ""
         }
     }
 
@@ -116,6 +136,7 @@
             <TextInput
                 label       = "Username"
                 bind:value  = { username }
+                is_invalid  = { is_credentials_error }
                 disabled    = { is_loading }
             />
 
@@ -146,10 +167,10 @@
         </Button>
     </action-wrapper>
 
-    {#if is_server_unreachable || is_offline}
+    {#if snackbar_message !== ""}
         <Snackbar
             action_type = "none"
-            message     = { is_offline ? "You're offline." : is_server_unreachable ? "Can't connect. Check the server address." : "Something went wrong" }
+            message     = { snackbar_message }
         />
     {/if}
 </AppPage>

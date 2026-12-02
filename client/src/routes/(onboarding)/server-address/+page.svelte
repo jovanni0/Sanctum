@@ -14,22 +14,28 @@
 
     let { data }: PageProps = $props()
 
-    let address = $state("")
+    let address         = $state("")
+    let checked_address = $state<string | null>(null)
 
     const checker       = $derived(data.checker)
     const has_discovery = $derived(data.has_discovery)
     const is_gallery    = $derived(data.is_gallery)
 
-    const error_message       = $derived(statusToFieldError(checker.status))
+    // the result only applies while the field still holds the address it was checked for:
+    // editing the address clears the error or warning and puts the button back to "Continue"
+    const is_result_current   = $derived(checked_address === address)
+    const error_message       = $derived(is_result_current ? statusToFieldError(checker.status) : "")
+    const warning_message     = $derived(is_result_current ? statusToFieldWarning(checker.status) : "")
     const is_loading          = $derived(checker.status.kind === "checking")
     const is_offline          = $derived(checker.status.kind === "offline")
-    const is_public_cleartext = $derived(checker.status.kind === "public-http")
+    const is_public_cleartext = $derived(is_result_current && checker.status.kind === "public-http")
     const can_continue        = $derived(address.trim().length > 0)
 
 
 
     async function checkServer()
     {
+        checked_address = address
         await checker.check(address)
 
         if (!is_gallery && checker.status.kind === "success")
@@ -39,16 +45,20 @@
     }
 
 
+    /**
+     *  The second click in warning mode: the user accepted the unencrypted connection.
+     */
     async function forceHttpServer()
     {
-        if (is_gallery)
-        {
-            return
-        }
-
         if (checker.status.kind !== "public-http")
         {
             throw new Error("`forceHttpServer` should not be called unless server is `public-http`")
+        }
+
+        if (is_gallery)
+        {
+            Dev.showPopover(`Connected anyway (unencrypted) to ${checker.status.server.name}`)
+            return
         }
 
         await session_manager.connect(checker.status.server)
@@ -69,14 +79,25 @@
             case "offline":  return ""
 
             case "invalid":          return "Enter an address like 192.168.1.10:7490."
-            case "unreachable":      return "Can't connect. Check the server and port."
-            case "timeout":          return "No response. Check the address and Wi-Fi."
+            case "unreachable":      return "Nothing is answering. Check the server and port."
+            case "timeout":          return "No response. Check the address and your Wi-Fi."
             case "not-sanctum":      return "Found a server, but it isn't Sanctum."
             case "server-outdated":  return "This server is outdated. Update it to connect."
             case "app-outdated":     return "This app is outdated. Update it to connect."
             case "http-mismatch":    return "The web app can only connect to HTTPS servers."
             case "error":            return "Something went wrong. Try again."
         }
+    }
+
+
+    /**
+     *  Converts the `AddressStatus` to a warning message to be displayed under the address field.
+     */
+    function statusToFieldWarning(status: AddressStatus): string
+    {
+        return status.kind === "public-http"
+            ? "This server is on the internet but uses HTTP. Your password could be read by others."
+            : ""
     }
 
 
@@ -104,7 +125,8 @@
 
             if (preset !== null)
             {
-                address = preset
+                address         = preset
+                checked_address = preset
 
                 if (params.has("check"))
                 {
@@ -130,17 +152,18 @@
             bind:value  = { address }
             placeholder = "https://example.com:7490"
             error       = { error_message }
+            warning     = { warning_message }
             disabled    = { is_loading }
         />
     </content-wrapper>
 
     <action-wrapper>
         <Button
-            onclick = { checkServer }
+            onclick = { is_public_cleartext ? forceHttpServer : checkServer }
             state   = { is_loading ? "loading" : can_continue ? "default" : "disabled" }
             class   = "snackbar-anchor"
         >
-            Continue
+            { is_public_cleartext ? "Connect anyway" : "Continue" }
         </Button>
 
         {#if has_discovery}
@@ -163,13 +186,7 @@
     {#if is_offline}
         <Snackbar
             action_type = "none"
-            message     = "You're offline."
-        />
-    {:else if is_public_cleartext}
-        <Snackbar
-            action_type = "text"
-            message     = "You're trying to connect to a public server using HTTP. All communication can be intercepted and read by an attacker."
-            onclick     = { forceHttpServer }
+            message     = "You're offline. Connect to a network first."
         />
     {/if}
 </AppPage>

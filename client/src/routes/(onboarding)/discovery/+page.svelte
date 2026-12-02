@@ -19,6 +19,7 @@
     const are_servers_found  = $derived(discovery.servers.length > 0)
     const has_permissions    = $derived(discovery.status !== "permission-denied")
     const has_wifi_access    = $derived(discovery.status !== "no-wifi")
+    const has_failed         = $derived(discovery.status === "error")
 
 
     /**
@@ -55,8 +56,8 @@
 <AppPage>
     {#if !has_permissions}
         <content-wrapper>
-            <h1 class = "title"  >Permission denied</h1>
-            <p  class = "caption">Auto-discovery requires Local Network access permission to function.</p>
+            <h1 class = "title"  >Local network access is off</h1>
+            <p  class = "caption">Allow it in Settings so Sanctum can find your server.</p>
         </content-wrapper>
 
         <action-wrapper>
@@ -77,8 +78,8 @@
 
     {:else if !has_wifi_access}
         <content-wrapper>
-            <h1 class = "title"  >No Wi-Fi access</h1>
-            <p  class = "caption">For auto-discovery to work you need to be connected to Wi-Fi. If the server is not on your LAN, enter the address manually.</p>
+            <h1 class = "title"  >No Wi-Fi</h1>
+            <p  class = "caption">Connect to Wi-Fi to find servers on your network.</p>
         </content-wrapper>
 
         <action-wrapper>
@@ -95,14 +96,38 @@
             </Button>
         </action-wrapper>
 
+    {:else if has_failed}
+        <content-wrapper>
+            <h1 class = "title"  >Search failed</h1>
+            <p  class = "caption">Something went wrong. Try again, or enter the address manually.</p>
+        </content-wrapper>
+
+        <action-wrapper>
+            <Button
+                onclick = { () => void discovery.start() }
+                class   = "main-action"
+            >
+                Search again
+            </Button>
+
+            <Button
+                emphasis = "brand"
+                href     = "/server-address"
+            >
+                Enter address manually
+            </Button>
+        </action-wrapper>
+
     {:else}
         <content-wrapper>
             {#if !is_searching && !are_servers_found}
                 <h1 class = "title"  >No servers found</h1>
-                <p  class = "caption">Make sure they have port 7491/UDP open on LAN or enter the address manually.</p>
+                <p  class = "caption">Make sure the server is running and on the same Wi-Fi.</p>
             {:else}
                 <h1 class = "title" >Looking for your library</h1>
-                <p  class = "caption">Searching on your local network for a Sanctum server.</p>
+                <p  class = "caption">
+                    { is_searching ? "Searching your local network for a Sanctum server." : "Pick your server, or search again." }
+                </p>
 
                 <DiscoveryRadar
                     servers      = { server_ids }

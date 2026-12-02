@@ -18,6 +18,7 @@ export interface LoginScenario
     online?:  boolean
     login:    "check-credentials" | "invalid" | "unreachable" | "timeout" | "server-error" | "not-json"
     account?: "ok" | "unauthorized" | "unreachable"     // GET /accounts/me after a successful login
+    submit?:  boolean                                   // whether the gallery submits the form; defaults to true
 }
 
 
@@ -25,15 +26,16 @@ export interface LoginScenario
 export const FAKE_USERNAME = "reader"
 export const FAKE_PASSWORD = "password123"
 export const LOGIN_SCENARIOS: LoginScenario[] = [
-    { slug: "check",         name: `Valid only for ${FAKE_USERNAME} / ${FAKE_PASSWORD}`, delay_ms: 700,  login: "check-credentials" },
-    { slug: "slow",          name: "Slow server (4 s)",                                  delay_ms: 4000, login: "check-credentials" },
-    { slug: "invalid",       name: "Always wrong credentials",                           delay_ms: 600,  login: "invalid" },
-    { slug: "unreachable",   name: "Server down",                                        delay_ms: 300,  login: "unreachable" },
-    { slug: "timeout",       name: "No answer",                                          delay_ms: 0,    login: "timeout" },
-    { slug: "server-error",  name: "Server error (500)",                                 delay_ms: 500,  login: "server-error" },
-    { slug: "not-json",      name: "Proxy HTML page",                                    delay_ms: 500,  login: "not-json" },
-    { slug: "offline",       name: "Device offline",                                     delay_ms: 0,    login: "check-credentials", online: false },
-    { slug: "account-fails", name: "Login OK, profile request fails",                    delay_ms: 600,  login: "check-credentials", account: "unreachable" },
+    { slug: "idle",          name: "idle: nothing submitted",                               delay_ms: 0,    login: "check-credentials", submit: false },
+    { slug: "check",         name: `success: only for ${FAKE_USERNAME} / ${FAKE_PASSWORD}`, delay_ms: 700,  login: "check-credentials" },
+    { slug: "slow",          name: "checking: slow server (4 s)",                           delay_ms: 4000, login: "check-credentials" },
+    { slug: "invalid",       name: "invalid-credentials: always wrong",                     delay_ms: 600,  login: "invalid" },
+    { slug: "unreachable",   name: "unreachable: server down",                              delay_ms: 300,  login: "unreachable" },
+    { slug: "timeout",       name: "timeout: no answer",                                    delay_ms: 0,    login: "timeout" },
+    { slug: "server-error",  name: "error: server error (500)",                             delay_ms: 500,  login: "server-error" },
+    { slug: "not-json",      name: "error: proxy HTML page",                                delay_ms: 500,  login: "not-json" },
+    { slug: "offline",       name: "no-internet: device offline",                           delay_ms: 0,    login: "check-credentials", online: false },
+    { slug: "account-fails", name: "unreachable: login OK, profile request fails",          delay_ms: 600,  login: "check-credentials", account: "unreachable" },
 ]
 
 

@@ -26,9 +26,8 @@
     const invite_error          = $derived(inviteErrorMessage(manager.status))
     const username_error        = $derived(usernameErrorMessage(manager.status))
     const password_error        = $derived(passwordErrorMessage(manager.status))
+    const snackbar_message      = $derived(statusToSnackbar(manager.status, server_name))
     const is_loading            = $derived(manager.status.kind === "checking")
-    const is_offline            = $derived(manager.status.kind === "no-internet")
-    const is_server_unreachable = $derived(manager.status.kind === "unreachable")
     const can_continue          = $derived(invite_code && username && password)
 
 
@@ -42,15 +41,15 @@
         {
             switch (status.invite_error)
             {
-                case "too-long":
-                case "too-short":         return "Invite code has to be exactly 8 characters long."
-                case "invalid-character": return "Invite contains an illegal character."
+                case "too-short":         return "Too short: invite codes have 8 characters."
+                case "too-long":          return "Too long: invite codes have 8 characters."
+                case "invalid-character": return "Use only letters and digits (no I, L, O, U)."
             }
         }
 
         if (status.kind === "invite-invalid")
         {
-            return "Invite code is wrong or expired."
+            return "This invite is expired, used, or doesn't exist."
         }
 
         return ""
@@ -66,16 +65,16 @@
         {
             switch (status.username_error)
             {
-                case "illegal-character": return "That username contains an illegal character."
-                case "too-long":          return "Username needs to be at most 32 characters."
-                case "too-short":         return "Username needs to be at least 3 characters."
+                case "too-short":         return "Use at least 3 characters."
+                case "too-long":          return "Use at most 32 characters."
+                case "illegal-character": return "Use only letters, digits and _ + ' . -"
             }
         }
 
         switch (status.kind)
         {
-            case "username-invalid": return "That username is not valid."
-            case "username-taken":   return "That username is taken."
+            case "username-taken":   return "This username is already taken."
+            case "username-invalid": return "The server doesn't accept this username."
         }
 
         return ""
@@ -91,17 +90,41 @@
         {
             switch (status.password_error)
             {
-                case "too-long":          return "Password needs to be at most 128 characters."
-                case "too-short":         return "Password needs to be at least 8 characters."
+                case "too-short":         return "Use at least 8 characters."
+                case "too-long":          return "Use at most 128 characters."
             }
         }
 
         if (status.kind === "password-invalid")
         {
-            return "That password is not valid."
+            return "The server doesn't accept this password."
         }
 
         return ""
+    }
+
+
+    /**
+     *  Converts the `SignupStatus` to a snackbar message: problems that editing the fields can't fix.
+     */
+    function statusToSnackbar(status: SignupStatus, server: string): string
+    {
+        switch (status.kind)
+        {
+            case "no-internet": return "You're offline. Connect to a network to sign up."
+            case "unreachable": return `Can't reach ${server}. Is it running and on your network?`
+            case "timeout":     return `${server} isn't responding. Try again in a moment.`
+            case "error":       return "Something went wrong. Try again."
+
+            case "idle":
+            case "checking":
+            case "success":
+            case "invalid-credentials":
+            case "invite-invalid":
+            case "username-invalid":
+            case "password-invalid":
+            case "username-taken":      return ""
+        }
     }
 
 
@@ -111,8 +134,6 @@
     async function checkCredentials()
     {
         await manager.check(invite_code, username, password)
-
-        console.log(manager.status)
 
         if (!is_gallery && manager.status.kind === "success")
         {
@@ -210,10 +231,10 @@
         </Button>
     </action-wrapper>
 
-    {#if is_server_unreachable || is_offline}
+    {#if snackbar_message !== ""}
         <Snackbar
             action_type = "none"
-            message     = { is_offline ? "You're offline." : is_server_unreachable ? "Can't connect. Check the server address." : "Something went wrong" }
+            message     = { snackbar_message }
         />
     {/if}
 </AppPage>

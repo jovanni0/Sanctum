@@ -28,25 +28,47 @@ export interface SignupScenario
         | "server-error"
         | "not-json"
     account?: "ok" | "unauthorized" | "unreachable"     // GET /accounts/me after a successful signup
+    inputs?:  { invite?: string, username?: string, password?: string }  // what the gallery types; see SIGNUP_DEFAULT_INPUTS
+    submit?:  boolean                                   // whether the gallery submits the form; defaults to true
 }
 
 
 
 export const FAKE_INVITE          = "7K3M9QXZ"
 export const FAKE_TAKEN_USERNAMES = ["reader", "admin"]
+
+/**
+ *  What the gallery types into the form, unless a scenario overrides it. Valid, and not a taken username.
+ */
+export const SIGNUP_DEFAULT_INPUTS = { invite: "7K3M-9QXZ", username: "new-reader", password: "password123" }
+
 export const SIGNUP_SCENARIOS: SignupScenario[] = [
-    { slug: "check",            name: `Valid with invite ${FAKE_INVITE}`,          delay_ms: 700,  signup: "check" },
-    { slug: "slow",             name: "Slow server (4 s)",                         delay_ms: 4000, signup: "check" },
-    { slug: "invite-invalid",   name: "Invite rejected",                           delay_ms: 600,  signup: "invite-invalid" },
-    { slug: "username-taken",   name: "Username already exists",                   delay_ms: 600,  signup: "username-taken" },
-    { slug: "username-invalid", name: "Server rejects the username",               delay_ms: 600,  signup: "username-invalid" },
-    { slug: "password-invalid", name: "Server rejects the password",               delay_ms: 600,  signup: "password-invalid" },
-    { slug: "unreachable",      name: "Server down",                               delay_ms: 300,  signup: "unreachable" },
-    { slug: "timeout",          name: "No answer",                                 delay_ms: 0,    signup: "timeout" },
-    { slug: "server-error",     name: "Server error (500)",                        delay_ms: 500,  signup: "server-error" },
-    { slug: "not-json",         name: "Proxy HTML page",                           delay_ms: 500,  signup: "not-json" },
-    { slug: "offline",          name: "Device offline",                            delay_ms: 0,    signup: "check", online: false },
-    { slug: "account-fails",    name: "Signup OK, profile request fails",          delay_ms: 600,  signup: "check", account: "unreachable" },
+    { slug: "idle",                   name: "idle: nothing submitted",                        delay_ms: 0,    signup: "check", submit: false },
+    { slug: "check",                  name: `success: valid with invite ${FAKE_INVITE}`,      delay_ms: 700,  signup: "check" },
+    { slug: "slow",                   name: "checking: slow server (4 s)",                    delay_ms: 4000, signup: "check" },
+
+    // local validation: invalid-credentials, one scenario per reason
+    { slug: "invite-too-short",       name: "invite: too-short",                              delay_ms: 0, signup: "check", inputs: { invite: "7K3M" } },
+    { slug: "invite-too-long",        name: "invite: too-long",                               delay_ms: 0, signup: "check", inputs: { invite: "7K3M9QXZA" } },
+    { slug: "invite-bad-character",   name: "invite: invalid-character",                      delay_ms: 0, signup: "check", inputs: { invite: "7K3M9QXI" } },
+    { slug: "username-too-short",     name: "username: too-short",                            delay_ms: 0, signup: "check", inputs: { username: "ab" } },
+    { slug: "username-too-long",      name: "username: too-long",                             delay_ms: 0, signup: "check", inputs: { username: "a".repeat(33) } },
+    { slug: "username-bad-character", name: "username: illegal-character",                    delay_ms: 0, signup: "check", inputs: { username: "re@der" } },
+    { slug: "password-too-short",     name: "password: too-short",                            delay_ms: 0, signup: "check", inputs: { password: "short" } },
+    { slug: "password-too-long",      name: "password: too-long",                             delay_ms: 0, signup: "check", inputs: { password: "p".repeat(129) } },
+    { slug: "all-fields-invalid",     name: "all three fields invalid at once",               delay_ms: 0, signup: "check", inputs: { invite: "7K3M", username: "re@der", password: "short" } },
+
+    // server answers
+    { slug: "invite-invalid",         name: "invite-invalid: rejected by the server",         delay_ms: 600,  signup: "invite-invalid" },
+    { slug: "username-taken",         name: "username-taken: already exists",                 delay_ms: 600,  signup: "check", inputs: { username: "reader" } },
+    { slug: "username-invalid",       name: "username-invalid: server rejects it",            delay_ms: 600,  signup: "username-invalid" },
+    { slug: "password-invalid",       name: "password-invalid: server rejects it",            delay_ms: 600,  signup: "password-invalid" },
+    { slug: "unreachable",            name: "unreachable: server down",                       delay_ms: 300,  signup: "unreachable" },
+    { slug: "timeout",                name: "timeout: no answer",                             delay_ms: 0,    signup: "timeout" },
+    { slug: "server-error",           name: "error: server error (500)",                      delay_ms: 500,  signup: "server-error" },
+    { slug: "not-json",               name: "error: proxy HTML page",                         delay_ms: 500,  signup: "not-json" },
+    { slug: "offline",                name: "no-internet: device offline",                    delay_ms: 0,    signup: "check", online: false },
+    { slug: "account-fails",          name: "unreachable: signup OK, profile request fails",  delay_ms: 600,  signup: "check", account: "unreachable" },
 ]
 
 

@@ -1,8 +1,27 @@
 <script lang="ts">
-    import { LOGIN_SCENARIOS } from "#lib/dev/fake-login-client.ts";
+    import type { SignupScenario }        from "#lib/dev/fake-signup-client.ts"
+    import      { SIGNUP_DEFAULT_INPUTS } from "#lib/dev/fake-signup-client.ts"
+    import      { SIGNUP_SCENARIOS }      from "#lib/dev/fake-signup-client.ts"
 
     let run   = $state(0)
     let theme = $state<"light" | "dark">("light")
+
+
+    /**
+     *  The frame URL: the scenario's inputs (valid defaults otherwise), submitted unless the scenario says not to.
+     */
+    function frameUrl(scenario: SignupScenario): string
+    {
+        const inputs = { ...SIGNUP_DEFAULT_INPUTS, ...scenario.inputs }
+        const params = new URLSearchParams({ scenario: scenario.slug, ...inputs, theme })
+
+        if (scenario.submit !== false)
+        {
+            params.set("submit", "")
+        }
+
+        return `/signup?${params.toString()}`
+    }
 </script>
 
 
@@ -14,14 +33,14 @@
     </gallery-toolbar>
 
     <gallery-grid>
-        {#each LOGIN_SCENARIOS as scenario (scenario.slug)}
+        {#each SIGNUP_SCENARIOS as scenario (scenario.slug)}
             <figure>
                 <figcaption>{ scenario.name }</figcaption>
 
                 {#key run}
                     <iframe
                         title  = { scenario.name }
-                        src    = "/signup?scenario={ scenario.slug }&invite=7K3M-9QXZ&username=reader&password=password123&submit&theme={ theme }"
+                        src    = { frameUrl(scenario) }
                         width  = "400"
                         height = "880"
                     ></iframe>

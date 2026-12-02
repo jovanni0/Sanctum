@@ -21,7 +21,7 @@
                 {#key run}
                     <iframe
                         title  = { scenario.name }
-                        src    = "/login?scenario={ scenario.slug }&username=reader&password=password123&submit&theme={ theme }"
+                        src    = "/login?scenario={ scenario.slug }&username=reader&password=password123{ scenario.submit === false ? "" : "&submit" }&theme={ theme }"
                         width  = "400"
                         height = "880"
                     ></iframe>

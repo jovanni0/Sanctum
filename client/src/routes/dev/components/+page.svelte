@@ -11,7 +11,7 @@
     const BUTTON_STATE         = ["default", "loading", "disabled"] as const
     const ICON_BUTTON_EMPHASIS = ["tonal", "plain"] as const
 
-    const INPUT_STATES = ["default", "focus", "error", "disabled"] as const
+    const INPUT_STATES = ["default", "focus", "error", "warning", "disabled"] as const
     const CONTENTS     = ["empty", "filled"] as const
 
     const SNACKBAR_ACTION = ["none", "text", "dismiss"] as const
@@ -68,6 +68,7 @@
                                 placeholder  = "Placeholder..."
                                 value        = { content === "filled" ? "Value" : "" }
                                 error        = { state === "error" ? "Error message." : undefined }
+                                warning      = { state === "warning" ? "Warning message." : undefined }
                                 disabled     = { state === "disabled" }
                                 data-preview = { state === "focus" ? "focus" : undefined }
                             />

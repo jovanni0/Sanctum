@@ -1,8 +1,25 @@
 <script lang="ts">
-    import { PING_SCENARIOS } from "#lib/dev/fake-ping-client.ts"
+    import type { PingScenario }   from "#lib/dev/fake-ping-client.ts"
+    import      { PING_SCENARIOS } from "#lib/dev/fake-ping-client.ts"
 
     let run   = $state(0)
     let theme = $state<"light" | "dark">("light")
+
+
+    /**
+     *  The frame URL: the scenario's address (a LAN address by default), submitted unless the scenario says not to.
+     */
+    function frameUrl(scenario: PingScenario): string
+    {
+        const params = new URLSearchParams({ scenario: scenario.slug, address: scenario.address ?? "192.168.1.10", theme })
+
+        if (scenario.submit !== false)
+        {
+            params.set("check", "")
+        }
+
+        return `/server-address?${params.toString()}`
+    }
 </script>
 
 
@@ -21,7 +38,7 @@
                 {#key run}
                     <iframe
                         title  = { scenario.name }
-                        src    = "/server-address?scenario={ scenario.slug }&address=192.168.1.10&check&theme={ theme }"
+                        src    = { frameUrl(scenario) }
                         width  = "400"
                         height = "880"
                     ></iframe>

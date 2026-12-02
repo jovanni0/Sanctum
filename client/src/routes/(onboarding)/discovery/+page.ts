@@ -36,6 +36,7 @@ export const load: PageLoad = async ({ url }) =>
         const session_manager = await PersistedSessionManager.create(storage)
         const discovery       = new FakeDiscovery()
         discovery.scenario = scenario
+        discovery.start()
 
         return { discovery, session_manager }
     }

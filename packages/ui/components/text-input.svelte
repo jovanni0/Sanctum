@@ -6,28 +6,47 @@
         label,
         value = $bindable(),
         error,
+        warning,
+        is_invalid   = false,
         is_mandatory = false,
         ...rest
     }: Omit<HTMLInputAttributes, "value"> & {
         label:         string
         value:         string
         error?:        string | undefined
+        warning?:      string | undefined
+        is_invalid?:   boolean
         is_mandatory?: boolean
     } = $props()
+
+
+    // an error wins over a warning; `is_invalid` marks the field red without a message of its own
+    // (e.g. the username field when the message is shown under the password)
+    const has_error   = $derived(is_invalid || (error !== undefined && error !== ""))
+    const has_warning = $derived(!has_error && warning !== undefined && warning !== "")
+    const message     = $derived(has_error ? (error ?? "") : has_warning ? (warning ?? "") : "")
 </script>
 
 
 
 <text-input>
-    <fieldset class:error>
+    <fieldset
+        class:error   = { has_error }
+        class:warning = { has_warning }
+    >
         <legend class:mandatory = { is_mandatory }>{ label }</legend>
         <input
             bind:value
+            aria-invalid = { has_error ? "true" : undefined }
             { ...rest }
         >
     </fieldset>
 
-    <p class = "error">{ error }</p>
+    <p
+        class         = "message"
+        class:error   = { has_error }
+        class:warning = { has_warning }
+    >{ message }</p>
 </text-input>
 
 
@@ -65,6 +84,11 @@
                 border-color: var(--border-danger-default);
             }
 
+            &.warning
+            {
+                border-color: var(--border-warning-default, var(--text-warning-default));
+            }
+
             legend
             {
                 font:        var(--typography-caption);
@@ -79,12 +103,21 @@
             }
         }
 
-        p.error
+        p.message
         {
             font:         var(--typography-caption);
-            color:        var(--text-danger-default);
             padding-left: var(--space-04);
             min-height:   1lh;
+
+            &.error
+            {
+                color: var(--text-danger-default);
+            }
+
+            &.warning
+            {
+                color: var(--text-warning-default);
+            }
         }
     }
 </style>

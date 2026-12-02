@@ -78,6 +78,11 @@ export const SCENARIOS: FakeDiscovery.Scenario[] = [
         slug: "permission-denied",
         steps: [{ at_ms: 0, run: d => d.fail("permission-denied") }]
     },
+    {
+        name: "error: the search fails",
+        slug: "error",
+        steps: [{ at_ms: 0, run: d => d.fail("error") }]
+    },
 ]
 
 
@@ -162,7 +167,7 @@ export class FakeDiscovery implements Discovery
     /**
      *  Stop discovery with error.
      */
-    public fail(status: "no-wifi" | "permission-denied"): void
+    public fail(status: "no-wifi" | "permission-denied" | "error"): void
     {
         this.stop()
 
