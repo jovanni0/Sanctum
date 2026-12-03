@@ -26,7 +26,7 @@ export class ServerAddress
     private readonly status_api: StatusApi
     private readonly isOnline:   () => boolean
 
-    private run: number = 1
+    private run = 1
 
     public status: AddressStatus = $state({ kind: "idle" })
 
@@ -50,8 +50,17 @@ export class ServerAddress
         const run = ++this.run
         const url = Address.parse(input)
 
-        if (url.isNone())     return this.finish(run, { kind: "invalid" })
-        if (!this.isOnline()) return this.finish(run, { kind: "offline" })
+        if (url.isNone())
+        {
+            this.finish(run, { kind: "invalid" })
+            return
+        }
+
+        if (!this.isOnline())
+        {
+            this.finish(run, { kind: "offline" })
+            return
+        }
 
         this.status = { kind: "checking" }
 
@@ -61,16 +70,18 @@ export class ServerAddress
         {
             if (url.value.protocol === "http:" && !Address.isLocal(url.value))
             {
-                return this.finish(run, {
+                this.finish(run, {
                     kind: "public-http",
                     server: { base_url: url.value.origin, name: ping_outcome.name}
                 })
+                return
             }
 
-            return this.finish(run, {
+            this.finish(run, {
                 kind: "success",
                 server: { base_url: url.value.origin, name: ping_outcome.name }
             })
+            return
         }
 
         this.finish(run, ping_outcome)

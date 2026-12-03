@@ -35,7 +35,7 @@ export class SignupManager
     private readonly isOnline: () => boolean
     private readonly auth_api: AuthenticationApi
 
-    private run: number = 0
+    private run = 0
 
     public status: SignupStatus = $state({ kind: "idle" })
 
@@ -76,29 +76,33 @@ export class SignupManager
             if (username_proper.kind === "invalid") new_state.username_error = username_proper.reason
             if (password_proper.kind === "invalid") new_state.password_error = password_proper.reason
 
-            return this.finish(run, new_state)
+            this.finish(run, new_state)
+            return
         }
 
         if (!this.isOnline())
         {
-            return this.finish(run, { kind: "no-internet" })
+            this.finish(run, { kind: "no-internet" })
+            return
         }
 
         const signup_result = await this.auth_api.signup(invite_proper, username_proper, password_proper)
 
         if (signup_result.kind !== "success")
         {
-            return this.finish(run, signup_result)
+            this.finish(run, signup_result)
+            return
         }
 
         const account_result = await this.auth_api.account(signup_result.token)
 
         if (account_result.kind !== "success")
         {
-            return this.finish(run, account_result)
+            this.finish(run, account_result)
+            return
         }
 
-        return this.finish(run, { kind: "success", token: signup_result.token, account: account_result.account })
+        this.finish(run, { kind: "success", token: signup_result.token, account: account_result.account })
     }
 
 

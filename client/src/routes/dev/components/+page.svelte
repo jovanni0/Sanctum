@@ -26,17 +26,17 @@
             <thead>
                 <tr>
                     <th></th>
-                    {#each BUTTON_STATE as state}
+                    {#each BUTTON_STATE as state (state)}
                         <th>{ state }</th>
                     {/each}
                 </tr>
             </thead>
             <tbody>
-                {#each BUTTON_EMPHASIS as emphasis}
-                    {#each BUTTON_SIZE as size}
+                {#each BUTTON_EMPHASIS as emphasis (emphasis)}
+                    {#each BUTTON_SIZE as size (size)}
                         <tr>
                             <th>{ emphasis } / { size }</th>
-                            {#each BUTTON_STATE as state}
+                            {#each BUTTON_STATE as state (state)}
                                 <td><Button {emphasis} {size} {state}>Label</Button></td>
                             {/each}
                         </tr>
@@ -52,16 +52,16 @@
             <thead>
             <tr>
                 <th></th>
-                {#each CONTENTS as content}
+                {#each CONTENTS as content (content)}
                     <th>{ content }</th>
                 {/each}
             </tr>
             </thead>
             <tbody>
-            {#each INPUT_STATES as state}
+            {#each INPUT_STATES as state (state)}
                 <tr>
                     <th>{ state }</th>
-                    {#each CONTENTS as content}
+                    {#each CONTENTS as content (content)}
                         <td>
                             <TextInput
                                 label        = "Label"
@@ -86,17 +86,17 @@
             <thead>
             <tr>
                 <th></th>
-                {#each BUTTON_STATE as state}
+                {#each BUTTON_STATE as state (state)}
                     <th>{ state }</th>
                 {/each}
             </tr>
             </thead>
             <tbody>
-            {#each ICON_BUTTON_EMPHASIS as emphasis}
-                {#each BUTTON_SIZE as size}
+            {#each ICON_BUTTON_EMPHASIS as emphasis (emphasis)}
+                {#each BUTTON_SIZE as size (size)}
                     <tr>
                         <th>{ emphasis } / { size }</th>
-                        {#each BUTTON_STATE as state}
+                        {#each BUTTON_STATE as state (state)}
                             <td><IconButton {emphasis} {size} {state}><ChevronRight/></IconButton></td>
                         {/each}
                     </tr>
@@ -108,7 +108,7 @@
 
     <section>
         <h2>Snackbar</h2>
-        {#each SNACKBAR_ACTION as action}
+        {#each SNACKBAR_ACTION as action (action)}
             <Snackbar
                 message = "Snackbar message"
                 action_type = { action }

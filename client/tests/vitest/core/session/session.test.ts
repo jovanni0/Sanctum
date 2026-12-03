@@ -45,19 +45,19 @@ describe("Session.isSession: each variant", () =>
 {
     it("accepts a none session", () =>
     {
-        expect(Session.isSession({ kind: "none" })).toBe(true)
+        expect(Session.is({ kind: "none" })).toBe(true)
     })
 
 
     it("accepts a connected session", () =>
     {
-        expect(Session.isSession({ kind: "connected", server: SERVER })).toBe(true)
+        expect(Session.is({ kind: "connected", server: SERVER })).toBe(true)
     })
 
 
     it("accepts an authenticated session", () =>
     {
-        expect(Session.isSession({ kind: "authenticated", server: SERVER, token: TOKEN, user: ACCOUNT })).toBe(true)
+        expect(Session.is({ kind: "authenticated", server: SERVER, token: TOKEN, user: ACCOUNT })).toBe(true)
     })
 
 
@@ -67,13 +67,13 @@ describe("Session.isSession: each variant", () =>
         ["authenticated", Session.authenticated(SERVER, TOKEN, ACCOUNT)],
     ])("accepts what Session.%s() builds", (_name, session) =>
     {
-        expect(Session.isSession(session)).toBe(true)
+        expect(Session.is(session)).toBe(true)
     })
 
 
     it("accepts extra properties, e.g. from a newer app version", () =>
     {
-        expect(Session.isSession({ kind: "connected", server: SERVER, added_later: true })).toBe(true)
+        expect(Session.is({ kind: "connected", server: SERVER, added_later: true })).toBe(true)
     })
 })
 
@@ -87,7 +87,7 @@ describe("Session.isSession: rejected values", () =>
         ["with a kind of the wrong type", { kind: 1 }],
     ])("rejects a session %s", (_name, value) =>
     {
-        expect(Session.isSession(value)).toBe(false)
+        expect(Session.is(value)).toBe(false)
     })
 
 
@@ -96,7 +96,7 @@ describe("Session.isSession: rejected values", () =>
         ["with an invalid server",    { kind: "connected", server: { base_url: 7490, name: "NAS" } }],
     ])("rejects a connected session %s", (_name, value) =>
     {
-        expect(Session.isSession(value)).toBe(false)
+        expect(Session.is(value)).toBe(false)
     })
 
 
@@ -110,7 +110,7 @@ describe("Session.isSession: rejected values", () =>
         ["with a lowercase role",          { kind: "authenticated", server: SERVER, token: TOKEN, user: { ...ACCOUNT, role: "user" } }],
     ])("rejects an authenticated session %s", (_name, value) =>
     {
-        expect(Session.isSession(value)).toBe(false)
+        expect(Session.is(value)).toBe(false)
     })
 
 
@@ -121,13 +121,13 @@ describe("Session.isSession: rejected values", () =>
         ["an array",  [{ kind: "none" }]],
     ])("rejects %s", (_name, value) =>
     {
-        expect(Session.isSession(value)).toBe(false)
+        expect(Session.is(value)).toBe(false)
     })
 
 
     it("rejects the old flat format { base_url, token }", () =>
     {
-        expect(Session.isSession({ base_url: SERVER.base_url, server_name: "NAS", token: TOKEN })).toBe(false)
+        expect(Session.is({ base_url: SERVER.base_url, server_name: "NAS", token: TOKEN })).toBe(false)
     })
 })
 
@@ -137,6 +137,6 @@ describe("Session.isSession: completeness (checked by svelte-check / tsc)", () =
 {
     it("the guard covers exactly the Session type: a missing variant fails `pnpm check`", () =>
     {
-        expectTypeOf<Guarded<typeof Session.isSession>>().toEqualTypeOf<Session>()
+        expectTypeOf<Guarded<typeof Session.is>>().toEqualTypeOf<Session>()
     })
 })

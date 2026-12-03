@@ -22,7 +22,7 @@
     /**
      *  Register navigation handler.
      */
-    afterNavigate(event => navigation.onNavigated(event))
+    afterNavigate(event => { navigation.onNavigated(event) })
 
 
     /**

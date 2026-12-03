@@ -1,13 +1,6 @@
-<script lang="ts" module>
-    export type IconProps = {
-        size?:         number
-        stroke_width?: number
-        class?:        string
-    }
-</script>
-
 <script lang="ts">
-    import type { Snippet } from "svelte"
+    import type { Snippet }   from "svelte"
+    import type { IconProps } from "./icon"
 
 
     let {

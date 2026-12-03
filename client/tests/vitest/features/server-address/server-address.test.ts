@@ -8,7 +8,7 @@ import      { ServerAddress } from "#lib/features/server-address/server-address.
 
 
 
-it(`a bad address sets the state to "invalid" and doesn't ping`, async () =>
+it("a bad address sets the state to \"invalid\" and doesn't ping", async () =>
 {
     const status_api = { ping: vi.fn() } as unknown as StatusApi
     const checker    = new ServerAddress(status_api, () => true)
@@ -21,7 +21,7 @@ it(`a bad address sets the state to "invalid" and doesn't ping`, async () =>
 
 
 
-it(`an offline device sets the state to "offline" and doesn't ping`, async () =>
+it("an offline device sets the state to \"offline\" and doesn't ping", async () =>
 {
     const isOnline   = vi.fn().mockReturnValue(false)
     const status_api = { ping: vi.fn() } as unknown as StatusApi
@@ -35,7 +35,7 @@ it(`an offline device sets the state to "offline" and doesn't ping`, async () =>
 })
 
 
-it(`a bad address while offline is "invalid"`, async () =>
+it("a bad address while offline is \"invalid\"", async () =>
 {
     const isOnline   = vi.fn().mockReturnValue(false)
     const status_api = { ping: vi.fn() } as unknown as StatusApi
@@ -47,7 +47,7 @@ it(`a bad address while offline is "invalid"`, async () =>
 })
 
 
-it(`pings the normalized origin of the input`, async () =>
+it("pings the normalized origin of the input", async () =>
 {
     const address    = "example.com"
     const normalized = Address.parse(address)
@@ -60,7 +60,7 @@ it(`pings the normalized origin of the input`, async () =>
 })
 
 
-it(`the state is "checking" while the ping is pending`, async () =>
+it("the state is \"checking\" while the ping is pending", async () =>
 {
     const ping       = Promise.withResolvers<PingOutcome>()
     const status_api = { ping: vi.fn().mockResolvedValue(ping.promise) } as unknown as StatusApi
@@ -75,7 +75,7 @@ it(`the state is "checking" while the ping is pending`, async () =>
 })
 
 
-it(`a successful ping sets "success" with the normalized origin and the server name`, async () =>
+it("a successful ping sets \"success\" with the normalized origin and the server name", async () =>
 {
     const address    = "192.168.1.100"
     const normalized = Address.parse(address)
@@ -95,7 +95,7 @@ it.each([
     { kind: "unreachable" },
     { kind: "timeout" },
     { kind: "error" },
-])(`each failed ping kind becomes the state with the same kind`, async (ping_response) =>
+])("each failed ping kind becomes the state with the same kind", async (ping_response) =>
 {
     const status_api = { ping: vi.fn().mockResolvedValue(ping_response) } as unknown as StatusApi
     const checker    = new ServerAddress(status_api, () => true)
@@ -106,7 +106,7 @@ it.each([
 })
 
 
-it(`a slower earlier ping doesn't overwrite a newer result`, async () =>
+it("a slower earlier ping doesn't overwrite a newer result", async () =>
 {
     const first_ping  = Promise.withResolvers<PingOutcome>()
     const second_ping = Promise.withResolvers<PingOutcome>()
@@ -126,7 +126,7 @@ it(`a slower earlier ping doesn't overwrite a newer result`, async () =>
 })
 
 
-it(`a bad address submitted during a ping stays "invalid" after the ping finishes`, async () =>
+it("a bad address submitted during a ping stays \"invalid\" after the ping finishes", async () =>
 {
     const ping        = Promise.withResolvers<PingOutcome>()
     const status_api  = { ping: vi.fn().mockResolvedValue(ping.promise) } as unknown as StatusApi
@@ -142,7 +142,7 @@ it(`a bad address submitted during a ping stays "invalid" after the ping finishe
 })
 
 
-it(`a public address using "http" sets the state to "public-http" and stores the server info`, async () =>
+it("a public address using \"http\" sets the state to \"public-http\" and stores the server info", async () =>
 {
     const status_api = { ping: vi.fn().mockResolvedValue({ kind: "sanctum", name: "NAS" }) } as unknown as StatusApi
     const checker    = new ServerAddress(status_api, () => true)
@@ -159,7 +159,7 @@ it.each([
     { protocol: "http",  type: "private", address: "192.168.1.0" },
     { protocol: "https", type: "private", address: "192.168.1.0" },
     { protocol: "https", type: "public",  address: "example.com" },
-])(`a $type address using "$protocol" sets the state to "success" and stores the server info`, async ({ protocol, address }) =>
+])("a $type address using \"$protocol\" sets the state to \"success\" and stores the server info", async ({ protocol, address }) =>
 {
     const url        = `${protocol}://${address}`
     const status_api = { ping: vi.fn().mockResolvedValue({ kind: "sanctum", name: "NAS" }) } as unknown as StatusApi
@@ -171,7 +171,7 @@ it.each([
 })
 
 
-it(`a public "http" address that doesn't answer is "unreachable", not "public-http"`, async () =>
+it("a public \"http\" address that doesn't answer is \"unreachable\", not \"public-http\"", async () =>
 {
     const status_api = { ping: vi.fn().mockResolvedValue({ kind: "unreachable" }) } as unknown as StatusApi
     const checker    = new ServerAddress(status_api, () => true)

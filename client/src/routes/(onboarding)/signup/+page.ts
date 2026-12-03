@@ -28,7 +28,7 @@ export const load: PageLoad = async ({ url }) =>
     {
         const scenario = SIGNUP_SCENARIOS.find(it => it.slug === slug)
 
-        if (!scenario)
+        if (scenario === undefined)
         {
             throw new Error(`Unknown signup scenario: ${slug}`)
         }

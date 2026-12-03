@@ -5,7 +5,8 @@ import type { goto }          from "$app/navigation"
 
 type NavigationMode = "push" | "replace" | "reset"
 
-type NavigationDeps = {
+interface NavigationDeps
+{
     readonly exitApp:    () => Promise<void>
     readonly navigateTo: typeof goto
     readonly page:       { readonly state: App.PageState }
@@ -16,7 +17,7 @@ type NavigationDeps = {
 
 export class Navigation
 {
-    private depth:        number         = 0
+    private depth = 0
     private pending_mode: NavigationMode = "push"
 
     private readonly deps: NavigationDeps
@@ -32,9 +33,9 @@ export class Navigation
     /**
      *  Goes to the specified URL.
      */
-    public async goTo(url: string, replace: boolean = false): Promise<void>
+    public async goTo(url: string, should_replace = false): Promise<void>
     {
-        await this.navigate(url, replace ? "replace" : "push")
+        await this.navigate(url, should_replace ? "replace" : "push")
     }
 
 
@@ -86,7 +87,7 @@ export class Navigation
 
             case "popstate":
             {
-                this.depth = Math.max(0, this.depth + (navigation.delta ?? -1))
+                this.depth = Math.max(0, this.depth + navigation.delta)
                 break
             }
 
@@ -108,6 +109,8 @@ export class Navigation
                 }
                 break
             }
+
+            case "form": break
         }
 
         this.pending_mode = "push"

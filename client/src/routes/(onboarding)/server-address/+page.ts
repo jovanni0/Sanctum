@@ -17,12 +17,12 @@ export const load: PageLoad = ({ url }) =>
     {
         const scenario = PING_SCENARIOS.find(it => it.slug === slug)
 
-        if (!scenario)
+        if (scenario === undefined)
         {
             throw new Error(`Unknown server address scenario: ${slug}`)
         }
 
-        const isOnline    = () => scenario.online ?? true
+        const isOnline    = (): boolean => scenario.online ?? true
         const ping_client = new FakePingClient(scenario)
         const status_api  = new StatusApi(ping_client)
 
@@ -34,7 +34,7 @@ export const load: PageLoad = ({ url }) =>
     }
     else
     {
-        const isOnline    = () => navigator.onLine
+        const isOnline    = (): boolean => navigator.onLine
         const http_client = new OpenHttpClient()
         const status_api  = new StatusApi(http_client)
 

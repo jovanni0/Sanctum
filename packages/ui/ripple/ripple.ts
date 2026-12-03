@@ -3,7 +3,8 @@ import      "./ripple.css"
 
 
 
-type RippleOptions = {
+interface RippleOptions
+{
     /**
      *  Wait this long before showing the ripple, cancelling it if the pointer moves (a scroll). Use inside
      *  scrolling containers. Default `0`: the ripple starts on pointer down.
@@ -139,15 +140,20 @@ class RippleController
      *  Ends the current press. A shown ripple fades out (once grown), a pending one is dropped or, when
      *  `show_pending` is set (a quick tap), shown already released.
      */
-    private endPress(show_pending: boolean): void
+    private endPress(should_show_pending: boolean): void
     {
-        switch (this.press?.phase)
+        if (this.press === null)
+        {
+            return
+        }
+
+        switch (this.press.phase)
         {
             case "pending":
             {
                 clearTimeout(this.press.timer)
 
-                if (show_pending)
+                if (should_show_pending)
                 {
                     this.press.ripple.dataset["released"] = ""
                     this.host.appendChild(this.press.ripple)
@@ -214,7 +220,7 @@ export const Ripple = {
         {
             const controller = new RippleController(host, options)
 
-            return () => controller.dispose()
+            return () => { controller.dispose() }
         }
     },
 }

@@ -8,7 +8,7 @@ import      { Optional } from "#lib/optional.ts"
 
 describe("Optional.some / Optional.none", () =>
 {
-    it(`some() is "some" and holds the value`, () =>
+    it("some() is \"some\" and holds the value", () =>
     {
         const optional = Optional.some(42)
 
@@ -19,7 +19,7 @@ describe("Optional.some / Optional.none", () =>
     })
 
 
-    it(`none() is "none"`, () =>
+    it("none() is \"none\"", () =>
     {
         const optional = Optional.none<number>()
 

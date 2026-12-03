@@ -1,5 +1,6 @@
 <script lang="ts">
-    import Logo from "@sanctum/ui/brand/logo.svelte"
+    import { SvelteMap } from "svelte/reactivity"
+    import Logo          from "@sanctum/ui/brand/logo.svelte"
 
 
     let {
@@ -31,7 +32,7 @@
     const MIN_SPAWN_DIAMETER   = 30
     const MAX_SPAWN_DIAMETER   = 85
 
-    const dot_positions = new Map<string, DotInfo>()
+    const dot_positions = new SvelteMap<string, DotInfo>()
 
     const dots: DotInfo[] = $derived(servers.map(server => assignDotPosition(server)))
 
@@ -44,7 +45,7 @@
     {
         const dot_info = dot_positions.get(id)
 
-        if (dot_info)
+        if (dot_info !== undefined)
         {
             return dot_info
         }
@@ -83,7 +84,7 @@
 
     <radar-pulse></radar-pulse>
 
-    {#each dots as dot}
+    {#each dots as dot (dot.id)}
         <radar-dot style = "left: {dot.left}%; top: {dot.top}%; --delay-factor: {delayFactor(dot.diameter)};"></radar-dot>
     {/each}
 

@@ -6,9 +6,9 @@
 
     const username = $derived(session_manager.current.kind === "authenticated" ? session_manager.current.user.username : "")
 
-    function signOut()
+    function signOut(): void
     {
-        session_manager.signOut()
+        void session_manager.signOut()
     }
 </script>
 

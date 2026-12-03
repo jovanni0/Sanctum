@@ -16,5 +16,5 @@ export const navigation = new Navigation({
     exitApp:    () => CapacitorApp.exitApp(),
     navigateTo: goto,
     page:       page,
-    history:    { back: () => history.back() },
+    history:    { back: () => { history.back() } },
 })

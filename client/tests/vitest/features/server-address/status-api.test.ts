@@ -55,7 +55,7 @@ it("a Sanctum response with the same API version returns the server name", async
 })
 
 
-it(`a server API version above the app's returns "app-outdated"`, async () =>
+it("a server API version above the app's returns \"app-outdated\"", async () =>
 {
     const http = Mock.respondingWith({ type: "Sanctum", name: "NAS", api_version: API_VERSION + 1 })
 
@@ -65,7 +65,7 @@ it(`a server API version above the app's returns "app-outdated"`, async () =>
 })
 
 
-it(`a server API version below the app's returns "server-outdated"`, async () =>
+it("a server API version below the app's returns \"server-outdated\"", async () =>
 {
     const http = Mock.respondingWith({ type: "Sanctum", name: "NAS", api_version: API_VERSION - 1 })
 
@@ -75,7 +75,7 @@ it(`a server API version below the app's returns "server-outdated"`, async () =>
 })
 
 
-it(`a response with another type returns "not-sanctum"`, async () =>
+it("a response with another type returns \"not-sanctum\"", async () =>
 {
     const http = Mock.respondingWith("other-response")
 
@@ -85,7 +85,7 @@ it(`a response with another type returns "not-sanctum"`, async () =>
 })
 
 
-it(`a JSON response without a type returns "not-sanctum"`, async () =>
+it("a JSON response without a type returns \"not-sanctum\"", async () =>
 {
     const http = Mock.respondingWith({ name: "NAS", api_version: API_VERSION })
 
@@ -95,7 +95,7 @@ it(`a JSON response without a type returns "not-sanctum"`, async () =>
 })
 
 
-it(`a timeout error returns "timeout"`, async () =>
+it("a timeout error returns \"timeout\"", async () =>
 {
     const http = Mock.failingWith(new TimeoutError())
 
@@ -105,7 +105,7 @@ it(`a timeout error returns "timeout"`, async () =>
 })
 
 
-it(`a network error returns "unreachable"`, async () =>
+it("a network error returns \"unreachable\"", async () =>
 {
     const http = Mock.failingWith(new NetworkError())
 
@@ -115,7 +115,7 @@ it(`a network error returns "unreachable"`, async () =>
 })
 
 
-it(`an unexpected response error returns "not-sanctum"`, async () =>
+it("an unexpected response error returns \"not-sanctum\"", async () =>
 {
     const http = Mock.failingWith(new UnexpectedResponseError())
 
@@ -125,7 +125,7 @@ it(`an unexpected response error returns "not-sanctum"`, async () =>
 })
 
 
-it(`an API error returns "error"`, async () =>
+it("an API error returns \"error\"", async () =>
 {
     const http = Mock.failingWith(new Error())
 

@@ -1,6 +1,9 @@
 <script lang="ts">
-    import type { PingScenario }   from "#lib/dev/fake-ping-client.ts"
-    import      { PING_SCENARIOS } from "#lib/dev/fake-ping-client.ts"
+    import type { PingScenario }          from "#lib/dev/fake-ping-client.ts"
+    import      { PING_SCENARIOS }        from "#lib/dev/fake-ping-client.ts"
+    import      { SvelteURLSearchParams } from "svelte/reactivity"
+
+
 
     let run   = $state(0)
     let theme = $state<"light" | "dark">("light")
@@ -11,7 +14,7 @@
      */
     function frameUrl(scenario: PingScenario): string
     {
-        const params = new URLSearchParams({ scenario: scenario.slug, address: scenario.address ?? "192.168.1.10", theme })
+        const params = new SvelteURLSearchParams({ scenario: scenario.slug, address: scenario.address ?? "192.168.1.10", theme })
 
         if (scenario.submit !== false)
         {

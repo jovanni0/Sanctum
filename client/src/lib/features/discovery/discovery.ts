@@ -23,6 +23,6 @@ export interface Discovery
     readonly servers: readonly Discovery.Server[]
     readonly status:  Discovery.Status
 
-    start(): void
-    stop():  void
+    start(): Promise<void>
+    stop():  Promise<void>
 }

@@ -40,7 +40,7 @@ export class OpenHttpClient implements HttpClient
 
         if (!content_type.includes("json"))
         {
-            throw new UnexpectedResponseError(`Expected JSON from ${path}, got '${content_type || "nothing"}'`)
+            throw new UnexpectedResponseError(`Expected JSON from ${path}, got '${content_type !== "" ? content_type : "nothing"}'`)
         }
 
         let body: unknown
@@ -94,7 +94,7 @@ export class OpenHttpClient implements HttpClient
             ...(options.body !== undefined && !is_form ? { "Content-Type": "application/json" } : {}),
             ...options.headers
         }
-        const signal = options.signal
+        const signal = options.signal !== undefined
             ? AbortSignal.any([options.signal, AbortSignal.timeout(timeout_ms)])
             : AbortSignal.timeout(timeout_ms)
 

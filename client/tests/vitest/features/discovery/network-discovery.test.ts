@@ -40,6 +40,7 @@ const Mock =
         const remove      = vi.fn<() => Promise<void>>().mockResolvedValue()
         const addListener = vi.fn((_, listener) =>
         {
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
             handler = listener
             return Promise.resolve({ remove })
         })
@@ -59,9 +60,9 @@ const Mock =
 /**
  *  Converts a server to an identifier.
  */
-function serverToAddress(server: NativeDiscovery.Server)
+function serverToAddress(server: NativeDiscovery.Server): string
 {
-    return `${server.https ? "https://" : "http://"}${server.host}:${server.port}`
+    return `${server.https ? "https://" : "http://"}${server.host}:${server.port.toString()}`
 }
 
 
@@ -73,7 +74,7 @@ afterEach(() => { vi.useRealTimers() })
 
 describe("start scanning", () =>
 {
-    it(`the status is "scanning" once the plugin is open`, async () =>
+    it("the status is \"scanning\" once the plugin is open", async () =>
     {
         const { plugin } = Mock.complete()
         const discovery  = new NetworkDiscovery(plugin, CONFIG)
@@ -84,7 +85,7 @@ describe("start scanning", () =>
     })
 
 
-    it(`opens the plugin and adds a listener`, async () =>
+    it("opens the plugin and adds a listener", async () =>
     {
         const { plugin } = Mock.complete()
         const discovery  = new NetworkDiscovery(plugin, CONFIG)
@@ -96,7 +97,7 @@ describe("start scanning", () =>
     })
 
 
-    it(`broadcasts right away, then every interval, broadcast_count times in total`, async () =>
+    it("broadcasts right away, then every interval, broadcast_count times in total", async () =>
     {
         const { plugin } = Mock.complete()
         const discovery  = new NetworkDiscovery(plugin, CONFIG)
@@ -116,7 +117,7 @@ describe("start scanning", () =>
     })
 
 
-    it(`after the last interval the status is "finished", the listener is removed and the plugin is closed`, async () =>
+    it("after the last interval the status is \"finished\", the listener is removed and the plugin is closed", async () =>
     {
         const { plugin, close } = Mock.complete()
         const discovery          = new NetworkDiscovery(plugin, CONFIG)
@@ -130,7 +131,7 @@ describe("start scanning", () =>
     })
 
 
-    it(`no broadcasts happen after the scan has finished`, async () =>
+    it("no broadcasts happen after the scan has finished", async () =>
     {
         const { plugin, broadcast } = Mock.complete()
         const discovery             = new NetworkDiscovery(plugin, CONFIG)
@@ -146,7 +147,7 @@ describe("start scanning", () =>
     })
 
 
-    it(`a failed broadcast doesn't stop the scan`, async () =>
+    it("a failed broadcast doesn't stop the scan", async () =>
     {
         const { plugin, broadcast } = Mock.complete()
         const discovery             = new NetworkDiscovery(plugin, CONFIG)
@@ -163,7 +164,7 @@ describe("start scanning", () =>
     })
 
 
-    it(`an open() failing with NO_WIFI sets "no-wifi" and doesn't broadcast`, async () =>
+    it("an open() failing with NO_WIFI sets \"no-wifi\" and doesn't broadcast", async () =>
     {
         const { plugin, open, broadcast } = Mock.complete()
         const discovery = new NetworkDiscovery(plugin, CONFIG)
@@ -182,7 +183,7 @@ describe("start scanning", () =>
     })
 
 
-    it(`an open() failing with another error sets "error"`, async () =>
+    it("an open() failing with another error sets \"error\"", async () =>
     {
         const { plugin, open } = Mock.complete()
         const discovery        = new NetworkDiscovery(plugin, CONFIG)
@@ -196,7 +197,7 @@ describe("start scanning", () =>
     })
 
 
-    it(`starting again clears the previous servers`, async () =>
+    it("starting again clears the previous servers", async () =>
     {
         const { plugin, reply } = Mock.complete()
         const discovery         = new NetworkDiscovery(plugin, CONFIG)
@@ -214,9 +215,10 @@ describe("start scanning", () =>
     })
 
 
-    it(`the status doesn't become "scanning" while open() is pending`, async () =>
+    it("the status doesn't become \"scanning\" while open() is pending", async () =>
     {
         const { plugin, open } = Mock.complete()
+        // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
         const opening = Promise.withResolvers<void>()
         open.mockReturnValue(opening.promise)
 
@@ -232,9 +234,10 @@ describe("start scanning", () =>
     })
 
 
-    it(`an open() failing with NO_WIFI goes straight to "no-wifi", never "scanning"`, async () =>
+    it("an open() failing with NO_WIFI goes straight to \"no-wifi\", never \"scanning\"", async () =>
     {
         const { plugin, open } = Mock.complete()
+        // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
         const opening = Promise.withResolvers<void>()
         open.mockReturnValue(opening.promise)
 
@@ -253,7 +256,7 @@ describe("start scanning", () =>
 
 describe("servers found", () =>
 {
-    it(`a reply appears in the list right away, with host:port as its address`, async () =>
+    it("a reply appears in the list right away, with host:port as its address", async () =>
     {
         const { plugin, reply } = Mock.complete()
         const discovery         = new NetworkDiscovery(plugin, CONFIG)
@@ -266,7 +269,7 @@ describe("servers found", () =>
     })
 
 
-    it(`the same host and port twice appears once`, async () =>
+    it("the same host and port twice appears once", async () =>
     {
         const { plugin, reply } = Mock.complete()
         const discovery         = new NetworkDiscovery(plugin, CONFIG)
@@ -283,7 +286,7 @@ describe("servers found", () =>
     })
 
 
-    it(`the same host on another port appears twice`, async () =>
+    it("the same host on another port appears twice", async () =>
     {
         const server_1 = { ...SERVER, port: SERVER.port + 1 }
         const server_2 = { ...SERVER, port: SERVER.port + 2 }
@@ -306,7 +309,7 @@ describe("servers found", () =>
     })
 
 
-    it(`a reply that arrives after stop() is ignored`, async () =>
+    it("a reply that arrives after stop() is ignored", async () =>
     {
         const { plugin, reply } = Mock.complete()
         const discovery         = new NetworkDiscovery(plugin, CONFIG)
@@ -322,7 +325,7 @@ describe("servers found", () =>
 
 describe("stop", () =>
 {
-    it(`sets "idle", removes the listener and closes the plugin`, async () =>
+    it("sets \"idle\", removes the listener and closes the plugin", async () =>
     {
         const { plugin, close, remove } = Mock.complete()
         const discovery = new NetworkDiscovery(plugin, CONFIG)
@@ -339,7 +342,7 @@ describe("stop", () =>
     })
 
 
-    it(`no broadcasts happen after stop()`, async () =>
+    it("no broadcasts happen after stop()", async () =>
     {
         const { plugin, broadcast } = Mock.complete()
         const discovery             = new NetworkDiscovery(plugin, CONFIG)
@@ -357,6 +360,7 @@ describe("stop", () =>
     it("stop() while open() is pending: no listener is added and nothing is broadcast", async () =>
     {
         const { plugin, open, broadcast } = Mock.complete()
+        // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
         const opening = Promise.withResolvers<void>()
         open.mockReturnValue(opening.promise)
 

@@ -2,6 +2,9 @@
     import type { SignupScenario }        from "#lib/dev/fake-signup-client.ts"
     import      { SIGNUP_DEFAULT_INPUTS } from "#lib/dev/fake-signup-client.ts"
     import      { SIGNUP_SCENARIOS }      from "#lib/dev/fake-signup-client.ts"
+    import      { SvelteURLSearchParams } from "svelte/reactivity"
+
+
 
     let run   = $state(0)
     let theme = $state<"light" | "dark">("light")
@@ -13,7 +16,7 @@
     function frameUrl(scenario: SignupScenario): string
     {
         const inputs = { ...SIGNUP_DEFAULT_INPUTS, ...scenario.inputs }
-        const params = new URLSearchParams({ scenario: scenario.slug, ...inputs, theme })
+        const params = new SvelteURLSearchParams({ scenario: scenario.slug, ...inputs, theme })
 
         if (scenario.submit !== false)
         {

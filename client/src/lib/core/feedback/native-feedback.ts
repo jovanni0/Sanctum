@@ -5,7 +5,8 @@ import { registerPlugin } from "@capacitor/core"
 
 export type HapticType = "key" | "tick" | "segment" | "confirm" | "reject"
 
-type FeedbackPlugin = {
+interface FeedbackPlugin
+{
     haptic(options: { type: HapticType }): Promise<{ performed: boolean }>
     click(): Promise<void>
 }

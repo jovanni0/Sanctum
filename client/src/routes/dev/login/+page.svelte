@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { LOGIN_SCENARIOS } from "#lib/dev/fake-login-client.ts";
+    import { LOGIN_SCENARIOS } from "#lib/dev/fake-login-client.ts"
 
     let run   = $state(0)
     let theme = $state<"light" | "dark">("light")

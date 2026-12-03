@@ -16,7 +16,7 @@ export const ERROR_CODES = [
     "USERNAME_TAKEN",
     "PASSWORD_INVALID",
     "INTERNAL",
-] as const;
+] as const
 
 export type ErrorCode = typeof ERROR_CODES[number]
 

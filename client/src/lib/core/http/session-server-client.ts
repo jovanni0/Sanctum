@@ -56,7 +56,7 @@ export class SessionServerClient implements ServerClient
      */
     public async none(path: string, options?: RequestOptions): Promise<void>
     {
-        return await this.send(
+        await this.send(
             (base_url, request) => this.client.none(base_url, path, request),
             path,
             options

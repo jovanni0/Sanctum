@@ -5,9 +5,9 @@ import { Username } from "#lib/features/authentication/username.ts"
 
 
 it.each([
-    { length: Username.MIN_LENGTH - 1, reason: "too-short", input: "a".repeat(Username.MIN_LENGTH - 1) },
-    { length: Username.MAX_LENGTH + 1, reason: "too-long",  input: "a".repeat(Username.MAX_LENGTH + 1) },
-])(`a $length-character username fails with "$reason"`, ({ input, reason }) =>
+    { length: Username.min_length - 1, reason: "too-short", input: "a".repeat(Username.min_length - 1) },
+    { length: Username.max_length + 1, reason: "too-long",  input: "a".repeat(Username.max_length + 1) },
+])("a $length-character username fails with \"$reason\"", ({ input, reason }) =>
 {
     const result = Username.parse(input)
 
@@ -16,8 +16,8 @@ it.each([
 
 
 it.each([
-    { length: Username.MIN_LENGTH, input: "a".repeat(Username.MIN_LENGTH) },
-    { length: Username.MAX_LENGTH, input: "a".repeat(Username.MAX_LENGTH) },
+    { length: Username.min_length, input: "a".repeat(Username.min_length) },
+    { length: Username.max_length, input: "a".repeat(Username.max_length) },
 ])("a $length-character username is accepted", ({ input }) =>
 {
     const result = Username.parse(input)
@@ -26,7 +26,7 @@ it.each([
 })
 
 
-it(`an empty username fails with "too-short"`, () =>
+it("an empty username fails with \"too-short\"", () =>
 {
     const result = Username.parse("")
 
@@ -34,8 +34,9 @@ it(`an empty username fails with "too-short"`, () =>
 })
 
 
-it.each(['_', '+', "'", '.', '-'])
-(`a username with allowed symbol %s is accepted`, (symbol) =>
+it.each([
+    "_", "+", "'", ".", "-"
+])("a username with allowed symbol %s is accepted", (symbol) =>
 {
     const result = Username.parse(`test${symbol}`)
 
@@ -48,7 +49,7 @@ it.each([
     { description: "a non-ASCII letter",  value: "é" },
     { description: "an emoji",            value: "😀" },
     { description: "whitespace",          value: " " },
-])(`a username with $description fails with "illegal-character"`, ({ value }) =>
+])("a username with $description fails with \"illegal-character\"", ({ value }) =>
 {
     const result = Username.parse(`test${value}123`)
 
@@ -56,15 +57,15 @@ it.each([
 })
 
 
-it(`a username that is both too short and has an illegal character fails with "illegal-character"`, () =>
+it("a username that is both too short and has an illegal character fails with \"illegal-character\"", () =>
 {
-    const result = Username.parse(`@2`)
+    const result = Username.parse("@2")
 
     expect(result).toEqual({ kind: "invalid", reason: "illegal-character" })
 })
 
 
-it(`a valid username is returned unchanged, including its case`, () =>
+it("a valid username is returned unchanged, including its case", () =>
 {
     const input  = "TeSt"
     const result = Username.parse(input)

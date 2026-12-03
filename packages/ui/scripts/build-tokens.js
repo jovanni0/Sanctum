@@ -1,6 +1,6 @@
-import StyleDictionary  from "style-dictionary";
-import { getTransforms,
-         register }     from "@tokens-studio/sd-transforms";
+import StyleDictionary    from "style-dictionary"
+import { getTransforms  } from "@tokens-studio/sd-transforms"
+import { register }       from "@tokens-studio/sd-transforms"
 
 
 

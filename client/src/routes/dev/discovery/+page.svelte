@@ -1,5 +1,5 @@
 <script lang="ts">
-    import {SCENARIOS} from "#lib/dev/fake-discovery.svelte.ts";
+    import { SCENARIOS } from "#lib/dev/fake-discovery.svelte.ts"
 
     let run   = $state(0)
     let theme = $state<"light" | "dark">("light")

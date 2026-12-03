@@ -1,9 +1,12 @@
-import { dev }   from "$app/env";
-import { error } from "@sveltejs/kit";
+import { dev }   from "$app/env"
+import { error } from "@sveltejs/kit"
 
 
 
 export function load(): void
 {
-    if (!dev) error(400)
+    if (!dev)
+    {
+        error(400)
+    }
 }

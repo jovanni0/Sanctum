@@ -35,22 +35,25 @@ function rows(routes: readonly string[]): [string, GuardTrigger][]
 
 describe("guardRedirect: no session", () =>
 {
-    it.each(rows([ROUTE.welcome, ROUTE.server_address, ROUTE.discovery]))
-    ("%s is allowed (%s)", (route, trigger) =>
+    it.each(rows([
+        ROUTE.welcome, ROUTE.server_address, ROUTE.discovery
+    ]))("%s is allowed (%s)", (route, trigger) =>
     {
         expect(guardRedirect(route, "none", trigger)).toBeNull()
     })
 
 
-    it.each([ROUTE.login, ROUTE.signup, ROUTE.home])
-    ("%s on a navigation goes to /welcome", (route) =>
+    it.each([
+        ROUTE.login, ROUTE.signup, ROUTE.home
+    ])("%s on a navigation goes to /welcome", (route) =>
     {
         expect(guardRedirect(route, "none", "navigation")).toBe("/welcome")
     })
 
 
-    it.each([ROUTE.login, ROUTE.signup, ROUTE.home])
-    ("%s on a session change goes to /discovery", (route) =>
+    it.each([
+        ROUTE.login, ROUTE.signup, ROUTE.home
+    ])("%s on a session change goes to /discovery", (route) =>
     {
         expect(guardRedirect(route, "none", "session-change")).toBe("/discovery")
     })
@@ -60,15 +63,17 @@ describe("guardRedirect: no session", () =>
 
 describe("guardRedirect: connected to a server", () =>
 {
-    it.each(rows([ROUTE.server_address, ROUTE.discovery, ROUTE.login, ROUTE.signup]))
-    ("%s is allowed (%s)", (route, trigger) =>
+    it.each(
+        rows([ROUTE.server_address, ROUTE.discovery, ROUTE.login, ROUTE.signup])
+    )("%s is allowed (%s)", (route, trigger) =>
     {
         expect(guardRedirect(route, "connected", trigger)).toBeNull()
     })
 
 
-    it.each(rows([ROUTE.welcome, ROUTE.home]))
-    ("%s goes to /login (%s)", (route, trigger) =>
+    it.each(
+        rows([ROUTE.welcome, ROUTE.home])
+    )("%s goes to /login (%s)", (route, trigger) =>
     {
         expect(guardRedirect(route, "connected", trigger)).toBe("/login")
     })
@@ -78,15 +83,17 @@ describe("guardRedirect: connected to a server", () =>
 
 describe("guardRedirect: authenticated", () =>
 {
-    it.each(TRIGGERS)
-    ("the app is allowed (%s)", (trigger) =>
+    it.each(
+        TRIGGERS
+    )("the app is allowed (%s)", (trigger) =>
     {
         expect(guardRedirect(ROUTE.home, "authenticated", trigger)).toBeNull()
     })
 
 
-    it.each(rows([ROUTE.welcome, ROUTE.server_address, ROUTE.discovery, ROUTE.login, ROUTE.signup]))
-    ("%s goes to / (%s)", (route, trigger) =>
+    it.each(
+        rows([ROUTE.welcome, ROUTE.server_address, ROUTE.discovery, ROUTE.login, ROUTE.signup])
+    )("%s goes to / (%s)", (route, trigger) =>
     {
         expect(guardRedirect(route, "authenticated", trigger)).toBe("/")
     })
@@ -96,8 +103,9 @@ describe("guardRedirect: authenticated", () =>
 
 describe("guardRedirect: dev routes", () =>
 {
-    it.each(DEV_ROUTES.flatMap(route => SESSIONS.flatMap(session => TRIGGERS.map(trigger => [route, session, trigger] as const))))
-    ("%s is never redirected (%s, %s)", (route, session, trigger) =>
+    it.each(
+        DEV_ROUTES.flatMap(route => SESSIONS.flatMap(session => TRIGGERS.map(trigger => [route, session, trigger] as const)))
+    )("%s is never redirected (%s, %s)", (route, session, trigger) =>
     {
         expect(guardRedirect(route, session, trigger)).toBeNull()
     })
@@ -106,7 +114,7 @@ describe("guardRedirect: dev routes", () =>
         { session: "none",          expected: "/discovery" },
         { session: "connected",     expected: "/login" },
         { session: "authenticated", expected: null },
-    ] as const)(`a non-dev route whose path starts with "dev" is guarded: "$session" goes to $expected`, ({ session, expected }) =>
+    ] as const)("a non-dev route whose path starts with \"dev\" is guarded: \"$session\" goes to $expected", ({ session, expected }) =>
     {
         expect(guardRedirect(ROUTE.devices, session, "session-change")).toBe(expected)
     })
@@ -128,15 +136,17 @@ describe("guardRedirect: unknown routes (no matching page, route id null)", () =
     })
 
 
-    it.each(TRIGGERS)
-    ("connected, it goes to /login (%s)", (trigger) =>
+    it.each(
+        TRIGGERS
+    )("connected, it goes to /login (%s)", (trigger) =>
     {
         expect(guardRedirect(null, "connected", trigger)).toBe("/login")
     })
 
 
-    it.each(TRIGGERS)
-    ("authenticated, it isn't redirected, so the 404 page shows (%s)", (trigger) =>
+    it.each(
+        TRIGGERS
+    )("authenticated, it isn't redirected, so the 404 page shows (%s)", (trigger) =>
     {
         expect(guardRedirect(null, "authenticated", trigger)).toBeNull()
     })

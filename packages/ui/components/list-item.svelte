@@ -1,7 +1,7 @@
 <script lang="ts">
     import { Feedback } from "../feedback"
+    import {Ripple}     from "../ripple/ripple"
     import ChevronRight from "../icons/chevron-right.svelte"
-    import {Ripple} from "../ripple/ripple";
 
 
     let {

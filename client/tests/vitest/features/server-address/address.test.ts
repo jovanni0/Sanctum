@@ -18,8 +18,9 @@ it.each([
 })
 
 
-it.each(["10.10.10.10", "example.com"])
-("%s without a protocol gets http", (input) =>
+it.each([
+    "10.10.10.10", "example.com"
+])("%s without a protocol gets http", (input) =>
 {
     const result = Address.parse(input)
 
@@ -28,8 +29,9 @@ it.each(["10.10.10.10", "example.com"])
 })
 
 
-it.each(["http://10.10.10.10", "http://example.com"])
-("%s maintains http protocol", (input) =>
+it.each([
+    "http://10.10.10.10", "http://example.com"
+])("%s maintains http protocol", (input) =>
 {
     const result = Address.parse(input)
 
@@ -38,8 +40,9 @@ it.each(["http://10.10.10.10", "http://example.com"])
 })
 
 
-it.each(["https://10.10.10.10", "https://example.com"])
-("%s maintains https protocol", (input) =>
+it.each([
+    "https://10.10.10.10", "https://example.com"
+])("%s maintains https protocol", (input) =>
 {
     const result = Address.parse(input)
 
@@ -61,8 +64,9 @@ it.each([
 })
 
 
-it.each(["537.10.2.3", "examp le.test"])
-("%s is rejected and returns none", (input) =>
+it.each([
+    "537.10.2.3", "examp le.test"
+])("%s is rejected and returns none", (input) =>
 {
     const result = Address.parse(input)
 
@@ -78,8 +82,9 @@ it("an empty input returns none", () =>
 })
 
 
-it.each(["ftp://10.10.10.0", "smb://example.com", "test://10.11.11.0"])
-("%s with a scheme other than http or https returns none", (input) =>
+it.each([
+    "ftp://10.10.10.0", "smb://example.com", "test://10.11.11.0"
+])("%s with a scheme other than http or https returns none", (input) =>
 {
     const result = Address.parse(input)
 
@@ -87,8 +92,9 @@ it.each(["ftp://10.10.10.0", "smb://example.com", "test://10.11.11.0"])
 })
 
 
-it.each(["10.10.10.10/", "example.com/"])
-("%s with a trailing slash is accepted", (input) =>
+it.each([
+    "10.10.10.10/", "example.com/"
+])("%s with a trailing slash is accepted", (input) =>
 {
     const result = Address.parse(input)
 
@@ -96,8 +102,9 @@ it.each(["10.10.10.10/", "example.com/"])
 })
 
 
-it.each(["10.10.10.10/test", "example.com/test"])
-("%s containing a path returns none", (input) =>
+it.each([
+    "10.10.10.10/test", "example.com/test"
+])("%s containing a path returns none", (input) =>
 {
     const result = Address.parse(input)
 
@@ -105,8 +112,9 @@ it.each(["10.10.10.10/test", "example.com/test"])
 })
 
 
-it.each(["10.10.10.10/?test=yes", "example.com/?test=yes"])
-("%s containing a query returns none", (input) =>
+it.each([
+    "10.10.10.10/?test=yes", "example.com/?test=yes"
+])("%s containing a query returns none", (input) =>
 {
     const result = Address.parse(input)
 
@@ -114,8 +122,9 @@ it.each(["10.10.10.10/?test=yes", "example.com/?test=yes"])
 })
 
 
-it.each(["10.10.10.10/test#yes", "example.com/test#yes"])
-("%s containing a fragment returns none", (input) =>
+it.each([
+    "10.10.10.10/test#yes", "example.com/test#yes"
+])("%s containing a fragment returns none", (input) =>
 {
     const result = Address.parse(input)
 
@@ -135,8 +144,9 @@ it.each([
 })
 
 
-it.each(["10.10.10.10", "example.com"])
-("%s without a port gets no port added", (input) =>
+it.each([
+    "10.10.10.10", "example.com"
+])("%s without a port gets no port added", (input) =>
 {
     const result = Address.parse(input)
 
@@ -306,6 +316,7 @@ describe("Address.isLocal", () =>
     it.each([
         ["https and a port on a local address",  "https://192.168.0.247:7490", true],
         ["a port on a public domain",            "http://example.com:7490",    false],
+        // eslint-disable-next-line @typescript-eslint/naming-convention
     ])("the scheme and port don't matter: %s (%s)", (_name, input, expected) =>
     {
         expect(isLocal(input)).toBe(expected)

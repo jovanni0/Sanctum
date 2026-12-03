@@ -31,16 +31,16 @@ export type NewPassword = NewPassword.Valid | NewPassword.Invalid
  */
 export const NewPassword =
 {
-    MIN_LENGTH: 8,
-    MAX_LENGTH: 128,
+    min_length: 8,
+    max_length: 128,
 
     /**
      *  Parses the provided string and returns a `NewPassword` object.
      */
     parse(raw: string): NewPassword
     {
-        if (raw.length < NewPassword.MIN_LENGTH) return { kind: "invalid", reason: "too-short" }
-        if (raw.length > NewPassword.MAX_LENGTH) return { kind: "invalid", reason: "too-long" }
+        if (raw.length < NewPassword.min_length) return { kind: "invalid", reason: "too-short" }
+        if (raw.length > NewPassword.max_length) return { kind: "invalid", reason: "too-long" }
 
         return { kind: "valid", value: raw }
     }

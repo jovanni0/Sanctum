@@ -2,14 +2,15 @@
     import type { PageProps }       from "./$types"
     import type { AddressStatus }   from "#lib/features/server-address/server-address.svelte.ts"
     import      { onMount }         from "svelte"
-    import {navigation, session_manager} from "#lib/composition-root.ts"
-    import      { goto }            from "$app/navigation"
+    import      { navigation }      from "#lib/composition-root.ts"
+    import      { session_manager } from "#lib/composition-root.ts"
     import      { Dev }             from "#lib/dev/dev.ts"
     import      AppPage             from "#lib/components/app-page.svelte"
     import      Button              from "@sanctum/ui/components/button.svelte"
     import      Logo                from "@sanctum/ui/brand/logo.svelte"
     import      TextInput           from "@sanctum/ui/components/text-input.svelte"
     import      Snackbar            from "@sanctum/ui/components/snackbar.svelte"
+
 
 
     let { data }: PageProps = $props()
@@ -33,7 +34,7 @@
 
 
 
-    async function checkServer()
+    async function checkServer(): Promise<void>
     {
         checked_address = address
         await checker.check(address)
@@ -49,7 +50,7 @@
     /**
      *  The second click in warning mode: the user accepted the unencrypted connection.
      */
-    async function forceHttpServer()
+    async function forceHttpServer(): Promise<void>
     {
         if (checker.status.kind !== "public-http")
         {

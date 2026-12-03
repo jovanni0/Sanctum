@@ -30,7 +30,7 @@ const Mock =
     /**
      *  A fetch that answers with JSON.
      */
-    fetchJson(value: unknown, status: number = 200): Mock<typeof fetch>
+    fetchJson(value: unknown, status = 200): Mock<typeof fetch>
     {
         return Mock.fetchReturning(JSON.stringify(value), { status, headers: { "Content-Type": "application/json" } })
     },
@@ -42,6 +42,7 @@ const Mock =
     {
         return vi.fn<typeof fetch>((_url, init) => new Promise<Response>((_resolve, reject) =>
         {
+            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
             init?.signal?.addEventListener("abort", () => { reject(init.signal?.reason) })
         }))
     },
@@ -286,7 +287,10 @@ describe("OpenHttpClient.none", () =>
 {
     it("an empty success (204) resolves without a value", async () =>
     {
-        const result = await new OpenHttpClient(Mock.fetchReturning(null, { status: 204 })).none(BASE_URL, "/ping")
+        const http = new OpenHttpClient(Mock.fetchReturning(null, { status: 204 }))
+
+        // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression
+        const result = await http.none(BASE_URL, "/ping")
 
         expect(result).toBeUndefined()
     })

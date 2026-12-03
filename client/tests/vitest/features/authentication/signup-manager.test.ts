@@ -1,4 +1,3 @@
-import type { AccountOutcome }    from "#lib/features/authentication/authentication-api.ts"
 import type { AuthenticationApi } from "#lib/features/authentication/authentication-api.ts"
 import type { SignupOutcome }     from "#lib/features/authentication/authentication-api.ts"
 import type { AccountResponse }   from "#lib/features/account/account-dtos.ts"
@@ -26,7 +25,7 @@ const Mock =
     /**
      *  A SignupManager over a mocked AuthenticationApi. The mocks are returned so tests can program and inspect them.
      */
-    setup(online: boolean = true): {
+    setup(is_online = true): {
         manager: SignupManager
         signup:  Mock<AuthenticationApi["signup"]>
         account: Mock<AuthenticationApi["account"]>
@@ -36,7 +35,7 @@ const Mock =
         const account = vi.fn<AuthenticationApi["account"]>()
         const api     = { signup, account, login: vi.fn() } as unknown as AuthenticationApi
 
-        return { manager: new SignupManager(api, () => online), signup, account }
+        return { manager: new SignupManager(api, () => is_online), signup, account }
     }
 }
 
@@ -45,7 +44,7 @@ const Mock =
 
 describe("local validation", () =>
 {
-    it(`a bad invite sets "invalid-credentials" with the invite reason`, async () =>
+    it("a bad invite sets \"invalid-credentials\" with the invite reason", async () =>
     {
         const { manager } = Mock.setup()
 
@@ -55,7 +54,7 @@ describe("local validation", () =>
     })
 
 
-    it(`a bad username sets "invalid-credentials" with the username reason`, async () =>
+    it("a bad username sets \"invalid-credentials\" with the username reason", async () =>
     {
         const { manager } = Mock.setup()
 
@@ -65,7 +64,7 @@ describe("local validation", () =>
     })
 
 
-    it(`a bad password sets "invalid-credentials" with the password reason`, async () =>
+    it("a bad password sets \"invalid-credentials\" with the password reason", async () =>
     {
         const { manager } = Mock.setup()
 
@@ -96,7 +95,7 @@ describe("local validation", () =>
     })
 
 
-    it(`invalid fields on an offline device set "invalid-credentials", not "no-internet"`, async () =>
+    it("invalid fields on an offline device set \"invalid-credentials\", not \"no-internet\"", async () =>
     {
         const { manager } = Mock.setup(false)
 
@@ -106,7 +105,7 @@ describe("local validation", () =>
     })
 
 
-    it(`valid fields on an offline device set "no-internet" and send no requests`, async () =>
+    it("valid fields on an offline device set \"no-internet\" and send no requests", async () =>
     {
         const { manager, signup } = Mock.setup(false)
 
@@ -137,7 +136,7 @@ describe("local validation", () =>
 
 describe("requests", () =>
 {
-    it(`the state is "checking" while the signup request is pending`, async () =>
+    it("the state is \"checking\" while the signup request is pending", async () =>
     {
         const { manager, signup, account } = Mock.setup()
         const pending = Promise.withResolvers<SignupOutcome>()
@@ -165,7 +164,7 @@ describe("requests", () =>
     })
 
 
-    it(`a successful signup and account request set "success" with the token and account`, async () =>
+    it("a successful signup and account request set \"success\" with the token and account", async () =>
     {
         const { manager, signup, account } = Mock.setup()
         signup.mockResolvedValue({ kind: "success", token: "token" })
@@ -196,7 +195,7 @@ describe("requests", () =>
         "unreachable",
         "timeout",
         "error",
-    ] as const)(`a failed signup with "%s" becomes that state`, async (kind) =>
+    ] as const)("a failed signup with \"%s\" becomes that state", async (kind) =>
     {
         const { manager, signup } = Mock.setup()
         signup.mockResolvedValue({ kind })
@@ -211,11 +210,11 @@ describe("requests", () =>
         "unreachable",
         "timeout",
         "error",
-    ] as const)(`a failed account request with "%s" becomes that state`, async (kind) =>
+    ] as const)("a failed account request with \"%s\" becomes that state", async (kind) =>
     {
         const { manager, signup, account } = Mock.setup()
         signup.mockResolvedValue({ kind: "success", token: "token" })
-        account.mockResolvedValue({ kind } as AccountOutcome)
+        account.mockResolvedValue({ kind })
 
         await manager.check(INVITE, USERNAME, PASSWORD)
 

@@ -3,13 +3,13 @@
     import type { LoginStatus } from "#lib/features/authentication/login-manager.svelte.ts"
     import      { onMount }     from "svelte"
     import      { Dev }         from "#lib/dev/dev.ts"
+    import      { navigation }  from "#lib/composition-root.ts"
     import      AppPage         from "#lib/components/app-page.svelte"
     import      Button          from "@sanctum/ui/components/button.svelte"
     import      Logo            from "@sanctum/ui/brand/logo.svelte"
     import      TextInput       from "@sanctum/ui/components/text-input.svelte"
     import      Snackbar        from "@sanctum/ui/components/snackbar.svelte"
     import      Topbar          from "@sanctum/ui/components/topbar.svelte"
-    import {navigation} from "#lib/composition-root.ts";
 
 
 
@@ -27,14 +27,14 @@
     const is_credentials_error = $derived(manager.status.kind === "invalid-credentials")
     const snackbar_message      = $derived(statusToSnackbar(manager.status, server_name))
     const is_loading            = $derived(manager.status.kind === "checking")
-    const can_continue          = $derived(username.trim() && password.trim())
+    const can_continue          = $derived(username.trim() !== "" && password.trim() !== "")
 
 
 
     /**
      *  Validates credentials and navigates away.
      */
-    async function checkCredentials()
+    async function checkCredentials(): Promise<void>
     {
         await manager.check(username, password)
 

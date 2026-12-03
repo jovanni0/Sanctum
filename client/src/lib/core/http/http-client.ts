@@ -2,7 +2,8 @@ import type { Guard } from "#lib/core/guards.ts"
 
 
 
-export type RequestOptions = {
+export interface RequestOptions
+{
     method?:       "GET" | "POST" | "PATCH" | "PUT" | "DELETE"
     body?:         unknown
     headers?:      Record<string, string>

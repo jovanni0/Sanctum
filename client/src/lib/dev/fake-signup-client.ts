@@ -80,7 +80,7 @@ export class FakeSignupClient implements HttpClient
 {
     private readonly scenario: SignupScenario
 
-    private created_username: string = "new-reader"
+    private created_username = "new-reader"
 
 
 

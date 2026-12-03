@@ -33,6 +33,6 @@ export const Fake =
             throw new UnexpectedResponseError(`The response from ${path} doesn't have the expected shape`)
         }
 
-        return value as type_T
+        return value
     }
 }

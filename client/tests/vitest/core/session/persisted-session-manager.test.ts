@@ -31,7 +31,7 @@ const Mock =
 
 
 
-it(`create() restores the stored session`, async () =>
+it("create() restores the stored session", async () =>
 {
     const storage = Mock.storage(SESSION_CONNECTED)
 
@@ -41,8 +41,9 @@ it(`create() restores the stored session`, async () =>
 })
 
 
-it.each([SESSION_NONE, SESSION_CONNECTED, SESSION_AUTHENTICATED] as const)
-(`connect() from any state becomes "connected" with that server and drops a previous login`, async (session: Session) =>
+it.each([
+    SESSION_NONE, SESSION_CONNECTED, SESSION_AUTHENTICATED] as const
+)("connect() from any state becomes \"connected\" with that server and drops a previous login", async (session: Session) =>
 {
     const storage     = Mock.storage(session)
     const manager     = await PersistedSessionManager.create(storage)
@@ -54,7 +55,7 @@ it.each([SESSION_NONE, SESSION_CONNECTED, SESSION_AUTHENTICATED] as const)
 })
 
 
-it(`signIn() while connected becomes "authenticated" on the same server`, async () =>
+it("signIn() while connected becomes \"authenticated\" on the same server", async () =>
 {
     const storage = Mock.storage(SESSION_CONNECTED)
     const manager = await PersistedSessionManager.create(storage)
@@ -65,7 +66,7 @@ it(`signIn() while connected becomes "authenticated" on the same server`, async 
 })
 
 
-it(`signIn() without a server throws`, async () =>
+it("signIn() without a server throws", async () =>
 {
     const storage = Mock.storage(SESSION_NONE)
     const manager = await PersistedSessionManager.create(storage)
@@ -76,7 +77,7 @@ it(`signIn() without a server throws`, async () =>
 })
 
 
-it(`signOut() while authenticated becomes "connected" and keeps the server`, async () =>
+it("signOut() while authenticated becomes \"connected\" and keeps the server", async () =>
 {
     const storage = Mock.storage(SESSION_AUTHENTICATED)
     const manager = await PersistedSessionManager.create(storage)
@@ -88,7 +89,7 @@ it(`signOut() while authenticated becomes "connected" and keeps the server`, asy
 })
 
 
-it(`signOut() while not authenticated changes nothing`, async () =>
+it("signOut() while not authenticated changes nothing", async () =>
 {
     const storage = Mock.storage(SESSION_CONNECTED)
     const manager = await PersistedSessionManager.create(storage)
@@ -100,7 +101,7 @@ it(`signOut() while not authenticated changes nothing`, async () =>
 })
 
 
-it(`disconnect() becomes "none" and clears the storage`, async () =>
+it("disconnect() becomes \"none\" and clears the storage", async () =>
 {
     const storage = Mock.storage(SESSION_CONNECTED)
     const manager = await PersistedSessionManager.create(storage)

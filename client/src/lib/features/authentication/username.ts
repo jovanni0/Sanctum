@@ -30,18 +30,17 @@ export type Username = Username.Valid | Username.Invalid
  */
 export const Username =
 {
-    REGEX:      /^[a-zA-Z0-9_+'.-]*$/,
-    MIN_LENGTH: 3,
-    MAX_LENGTH: 32,
+    min_length: 3,
+    max_length: 32,
 
     /**
      *  Parses the provided string and returns a `Username` object.
      */
     parse(raw: string): Username
     {
-        if (!Username.REGEX.test(raw))        return { kind: "invalid", reason: "illegal-character" }
-        if (raw.length < Username.MIN_LENGTH) return { kind: "invalid", reason: "too-short" }
-        if (raw.length > Username.MAX_LENGTH) return { kind: "invalid", reason: "too-long" }
+        if (!/^[a-zA-Z0-9_+'.-]*$/.test(raw))        return { kind: "invalid", reason: "illegal-character" }
+        if (raw.length < Username.min_length) return { kind: "invalid", reason: "too-short" }
+        if (raw.length > Username.max_length) return { kind: "invalid", reason: "too-long" }
 
         return { kind: "valid", value: raw }
     }

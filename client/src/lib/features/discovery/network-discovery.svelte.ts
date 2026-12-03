@@ -18,12 +18,12 @@ export interface NetworkDiscoveryConfig
  */
 export class NetworkDiscovery implements Discovery
 {
-    private discovery_plugin: NativeDiscovery.Plugin
-    private config:           NetworkDiscoveryConfig
+    private readonly discovery_plugin: NativeDiscovery.Plugin
+    private readonly config:           NetworkDiscoveryConfig
 
     private listener_handle: PluginListenerHandle | null     = null
     private timers:          ReturnType<typeof setTimeout>[] = []
-    private run:             number                          = 1
+    private run = 1
 
     public servers: Discovery.Server[] = $state([])
     public status:  Discovery.Status   = $state("idle")
@@ -114,7 +114,7 @@ export class NetworkDiscovery implements Discovery
 
         const handle = await this.discovery_plugin.addListener(
             "serverFound",
-            (server: NativeDiscovery.Server) => this.onServerFound(server, setup_run)
+            (server: NativeDiscovery.Server) => { this.onServerFound(server, setup_run) }
         )
 
         if (setup_run !== this.run)
@@ -138,7 +138,7 @@ export class NetworkDiscovery implements Discovery
         }
 
         this.timers.push(setTimeout(
-            () => this.finish(),
+            () => { this.finish() },
             timer_delay
         ))
 
@@ -189,7 +189,7 @@ export class NetworkDiscovery implements Discovery
         }
 
         const protocol  = server.https ? "https://" : "http://"
-        const server_id = `${protocol}${server.host}:${server.port}`
+        const server_id = `${protocol}${server.host}:${server.port.toString()}`
 
         if (this.servers.some(server => server.id === server_id))
         {

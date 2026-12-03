@@ -23,7 +23,7 @@ export class LoginManager
     private readonly isOnline: () => boolean
     private readonly auth_api: AuthenticationApi
 
-    private run: number = 0
+    private run = 0
 
     public status: LoginStatus = $state({ kind: "idle" })
 
@@ -48,24 +48,28 @@ export class LoginManager
 
         if (!this.isOnline())
         {
-            return this.finish(run, { kind: "no-internet" })
+            this.finish(run, { kind: "no-internet" })
+            return
         }
 
         const login_result = await this.auth_api.login(username, password)
 
         if (login_result.kind !== "success")
         {
-            return this.finish(run, login_result)
+            this.finish(run, login_result)
+            return
         }
 
         const account_result = await this.auth_api.account(login_result.token)
 
         if (account_result.kind !== "success")
         {
-            return this.finish(run, account_result)
+            this.finish(run, account_result)
+            return
         }
 
-        return this.finish(run, { kind: "success", token: login_result.token, account: account_result.account })
+        this.finish(run, { kind: "success", token: login_result.token, account: account_result.account })
+        return
     }
 
 

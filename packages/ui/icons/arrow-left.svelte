@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { IconProps } from "../components/icon.svelte"
+    import type { IconProps } from "../components/icon.ts"
     import      Icon          from "../components/icon.svelte"
 
 

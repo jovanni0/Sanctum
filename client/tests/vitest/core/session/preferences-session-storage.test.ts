@@ -14,18 +14,20 @@ const Mock =
     {
         const storage = value !== null ? new Map([["preferences-session", value]]) : new Map()
         const plugin = {
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
             get:    vi.fn(({ key }) => Promise.resolve({ value: storage.get(key) ?? null })),
             set:    vi.fn(({ key, value }) => { storage.set(key, value); return Promise.resolve() }),
             remove: vi.fn(({ key }) => { storage.delete(key); return Promise.resolve() }),
         }
 
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         return { store: storage, plugin }
     }
 }
 
 
 
-it(`nothing stored loads as "none"`, async () =>
+it("nothing stored loads as \"none\"", async () =>
 {
     const { plugin } = Mock.storeAndPlugin()
     const storage    = new PreferencesSessionStorage(plugin)
@@ -36,7 +38,7 @@ it(`nothing stored loads as "none"`, async () =>
 })
 
 
-it(`a saved session loads back unchanged (save then load)`, async () =>
+it("a saved session loads back unchanged (save then load)", async () =>
 {
     const { plugin } = Mock.storeAndPlugin()
     const storage    = new PreferencesSessionStorage(plugin)
@@ -48,7 +50,7 @@ it(`a saved session loads back unchanged (save then load)`, async () =>
 })
 
 
-it(`save stores the session in a { version, session } wrapper`, async () =>
+it("save stores the session in a { version, session } wrapper", async () =>
 {
     const { plugin, store } = Mock.storeAndPlugin()
     const storage = new PreferencesSessionStorage(plugin)
@@ -60,7 +62,7 @@ it(`save stores the session in a { version, session } wrapper`, async () =>
 })
 
 
-it(`another version loads as "none" and clears the storage`, async () =>
+it("another version loads as \"none\" and clears the storage", async () =>
 {
     const { plugin, store } = Mock.storeAndPlugin(JSON.stringify({ version: 2, session: SESSION }))
     const storage = new PreferencesSessionStorage(plugin)
@@ -72,7 +74,7 @@ it(`another version loads as "none" and clears the storage`, async () =>
 })
 
 
-it(`corrupted JSON loads as "none" instead of throwing and clears the storage`, async () =>
+it("corrupted JSON loads as \"none\" instead of throwing and clears the storage", async () =>
 {
     const { plugin, store } = Mock.storeAndPlugin("not json")
     const storage = new PreferencesSessionStorage(plugin)
@@ -84,7 +86,7 @@ it(`corrupted JSON loads as "none" instead of throwing and clears the storage`, 
 })
 
 
-it(`a wrong shape with the right version loads as "none"`, async () =>
+it("a wrong shape with the right version loads as \"none\"", async () =>
 {
     const { plugin, store } = Mock.storeAndPlugin(JSON.stringify({ version: 1, session: { other: "type" } }))
     const storage = new PreferencesSessionStorage(plugin)
@@ -96,7 +98,7 @@ it(`a wrong shape with the right version loads as "none"`, async () =>
 })
 
 
-it(`clear removes the stored session`, async () =>
+it("clear removes the stored session", async () =>
 {
     const { plugin, store } = Mock.storeAndPlugin(JSON.stringify({ version: 1, session: SESSION }))
     const storage = new PreferencesSessionStorage(plugin)
@@ -109,7 +111,7 @@ it(`clear removes the stored session`, async () =>
 })
 
 
-it(`valid JSON that isn't an object loads as "none"`, async () =>
+it("valid JSON that isn't an object loads as \"none\"", async () =>
 {
     const { plugin, store } = Mock.storeAndPlugin("null")
     const storage = new PreferencesSessionStorage(plugin)

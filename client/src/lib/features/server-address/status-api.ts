@@ -27,7 +27,7 @@ export const API_VERSION = 1
 
 export class StatusApi
 {
-    private http_client: HttpClient
+    private readonly http_client: HttpClient
 
 
 

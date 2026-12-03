@@ -22,7 +22,7 @@ export class Some<type_T> extends OptionalBase<type_T>
     public readonly value: type_T
 
 
-    constructor(value: type_T)
+    public constructor(value: type_T)
     {
         super()
 
@@ -95,9 +95,9 @@ export class None<type_T> extends OptionalBase<type_T>
     }
 
 
-    public override valueEquals(_: type_T): false
+    public override valueEquals(_transform: type_T): false
     {
-        return false;
+        return false
     }
 
 

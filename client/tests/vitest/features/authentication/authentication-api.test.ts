@@ -99,7 +99,7 @@ describe("AuthenticationApi.login", () =>
     })
 
 
-    it(`a successful login returns "success" with the token`, async () =>
+    it("a successful login returns \"success\" with the token", async () =>
     {
         const http = Mock.respondingWith({ token: TOKEN })
 
@@ -109,7 +109,7 @@ describe("AuthenticationApi.login", () =>
     })
 
 
-    it(`a CREDENTIALS_INVALID error returns "invalid-credentials"`, async () =>
+    it("a CREDENTIALS_INVALID error returns \"invalid-credentials\"", async () =>
     {
         const http = Mock.failingWith(new ApiError("CREDENTIALS_INVALID", 401, ""))
 
@@ -119,7 +119,7 @@ describe("AuthenticationApi.login", () =>
     })
 
 
-    it.each(TRANSPORT_FAILURES)(`%s returns "%s"`, async (_name, kind, error) =>
+    it.each(TRANSPORT_FAILURES)("%s returns \"%s\"", async (_name, kind, error) =>
     {
         const outcome = await new AuthenticationApi(Mock.failingWith(error), BASE_URL).login("reader", "password123")
 
@@ -153,7 +153,7 @@ describe("AuthenticationApi.signup", () =>
     })
 
 
-    it(`a successful signup returns "success" with the token`, async () =>
+    it("a successful signup returns \"success\" with the token", async () =>
     {
         const http = Mock.respondingWith({ token: TOKEN })
 
@@ -168,7 +168,7 @@ describe("AuthenticationApi.signup", () =>
         ["USERNAME_INVALID", "username-invalid", 400],
         ["PASSWORD_INVALID", "password-invalid", 400],
         ["USERNAME_TAKEN",   "username-taken",   409],
-    ] as const)(`a %s error returns "%s"`, async (code, kind, status) =>
+    ] as const)("a %s error returns \"%s\"", async (code, kind, status) =>
     {
         const http = Mock.failingWith(new ApiError(code, status, ""))
 
@@ -178,7 +178,7 @@ describe("AuthenticationApi.signup", () =>
     })
 
 
-    it.each(TRANSPORT_FAILURES)(`%s returns "%s"`, async (_name, kind, error) =>
+    it.each(TRANSPORT_FAILURES)("%s returns \"%s\"", async (_name, kind, error) =>
     {
         const outcome = await new AuthenticationApi(Mock.failingWith(error), BASE_URL).signup(INVITE, USERNAME, PASSWORD)
 
@@ -204,7 +204,7 @@ describe("AuthenticationApi.account", () =>
     })
 
 
-    it(`the Authorization header is "Bearer <token>"`, async () =>
+    it("the Authorization header is \"Bearer <token>\"", async () =>
     {
         const http = Mock.respondingWith(ACCOUNT)
 
@@ -216,7 +216,7 @@ describe("AuthenticationApi.account", () =>
     })
 
 
-    it(`a valid token returns "success" with the account`, async () =>
+    it("a valid token returns \"success\" with the account", async () =>
     {
         const outcome = await new AuthenticationApi(Mock.respondingWith(ACCOUNT), BASE_URL).account(TOKEN)
 
@@ -224,7 +224,7 @@ describe("AuthenticationApi.account", () =>
     })
 
 
-    it(`an UNAUTHORIZED error returns "error"`, async () =>
+    it("an UNAUTHORIZED error returns \"error\"", async () =>
     {
         const http = Mock.failingWith(new ApiError("UNAUTHORIZED", 401, ""))
 
@@ -234,7 +234,7 @@ describe("AuthenticationApi.account", () =>
     })
 
 
-    it.each(TRANSPORT_FAILURES)(`%s returns "%s"`, async (_name, kind, error) =>
+    it.each(TRANSPORT_FAILURES)("%s returns \"%s\"", async (_name, kind, error) =>
     {
         const outcome = await new AuthenticationApi(Mock.failingWith(error), BASE_URL).account(TOKEN)
 

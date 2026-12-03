@@ -95,6 +95,8 @@ export default defineConfig(
             // you use namespaces to group sealed-hierarchy states
             "@typescript-eslint/no-namespace": "off",
 
+            "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
+
             // ---- naming ----
             // the most specific matching entry wins (types/modifiers beat plain selectors)
             "@typescript-eslint/naming-convention": ["error",
@@ -102,12 +104,12 @@ export default defineConfig(
                 { selector: "default", format: ["snake_case"], leadingUnderscore: "allow" },
 
                 // constants may be UPPER_CASE
-                { selector: "variable", modifiers: ["const"], format: ["snake_case", "UPPER_CASE"] },
+                { selector: "variable", modifiers: ["const"], format: ["snake_case", "UPPER_CASE", "PascalCase"] },
 
                 // functions and variables holding functions: camelCase
                 { selector: "function",                       format: ["camelCase"] },
                 { selector: "variable", types: ["function"],  format: ["camelCase"] },
-                { selector: "parameter", types: ["function"], format: ["camelCase"] },
+                { selector: "parameter", types: ["function"], format: ["camelCase"], leadingUnderscore: "allow" },
 
                 // classes, interfaces, types, enums, type parameters (your type_T is snake_case-like)
                 { selector: "typeLike",      format: ["PascalCase"] },
@@ -123,7 +125,7 @@ export default defineConfig(
                     selector: ["variable", "parameter", "classProperty", "parameterProperty", "accessor"],
                     types:    ["boolean"],
                     format:   ["snake_case"],
-                    prefix:   ["is_", "has_", "can_", "should_"],
+                    prefix:   ["is_", "are_", "has_", "can_", "should_"],
                 },
 
                 // imports keep whatever name the library uses (Svelte components are PascalCase)
@@ -135,6 +137,15 @@ export default defineConfig(
                 // object keys and DTO fields often mirror external formats (JSON, HTTP headers)
                 { selector: ["objectLiteralProperty", "typeProperty"], format: ["snake_case", "camelCase"] },
                 { selector: ["objectLiteralProperty", "typeProperty"], modifiers: ["requiresQuotes"], format: null },
+
+                // companion objects: `type X` + `const X = {...}`
+                { selector: "variable", modifiers: ["const"], format: ["snake_case", "UPPER_CASE", "PascalCase"] },
+
+                // fields holding functions are camelCase, same as variables holding functions (isOnline)
+                { selector: ["classProperty", "parameterProperty"], types: ["function"], format: ["camelCase"] },
+
+                // HTTP header names keep their spelling
+                { selector: "objectLiteralProperty", filter: { regex: "^(Authorization|Content-Type|Accept)$", match: true }, format: null },
             ],
 
             // ---- formatting ----
@@ -166,6 +177,15 @@ export default defineConfig(
         extends: [ts.configs.disableTypeChecked],
         rules: {
             "@typescript-eslint/explicit-function-return-type": "off",
+        },
+    },
+
+
+    {
+        files: ["**/tests/**/*.ts"],
+        rules: {
+            // `expect(mock.method).toHaveBeenCalled()` is not an unbound call
+            "@typescript-eslint/unbound-method": "off",
         },
     },
 )

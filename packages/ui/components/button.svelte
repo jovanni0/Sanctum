@@ -25,11 +25,11 @@
     } = $props()
 
 
-    const element  = $derived(href ? "a" : "button")
-    const type     = $derived(element === "button" ? "button" : undefined)
-    const role     = $derived(element === "button" ? "button" : "link")
-    const disabled = $derived(element === "button" && state !== "default")
-    const link     = $derived(element === "a" && state === "default" ? href : undefined)
+    const element     = $derived(href !== undefined ? "a" : "button")
+    const type        = $derived(element === "button" ? "button" : undefined)
+    const role        = $derived(element === "button" ? "button" : "link")
+    const is_disabled = $derived(element === "button" && state !== "default")
+    const link        = $derived(element === "a" && state === "default" ? href : undefined)
 
     const feedback = Feedback.use()
 
@@ -61,8 +61,8 @@
     type          = { type }
     role          = { role }
     aria-busy     = { state === "loading" }
-    aria-disabled = { disabled }
-    disabled      = { disabled }
+    aria-disabled = { is_disabled }
+    disabled      = { is_disabled }
     class         = {[ emphasis, size, state, class_name ]}
     href          = { link }
     onclick       = { handleClick }

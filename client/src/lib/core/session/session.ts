@@ -95,6 +95,6 @@ export const Session = {
     /**
      *  Checks if the provided object is structurally a valid `Session` object.
      */
-    isSession: (value: unknown): value is Session =>
+    is: (value: unknown): value is Session =>
         Guard.oneOf(Session.isNoneSession, Session.isConnectedSession, Session.isAuthenticatedSession)(value),
 }

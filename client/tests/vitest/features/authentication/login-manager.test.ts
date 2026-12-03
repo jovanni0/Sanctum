@@ -23,7 +23,7 @@ const Mock =
      *  A LoginManager over a mocked AuthenticationApi.
      *  The mocks are returned so tests can program and inspect them.
      */
-    setup(online: boolean = true): {
+    setup(is_online = true): {
         manager: LoginManager
         login:   Mock<AuthenticationApi["login"]>
         account: Mock<AuthenticationApi["account"]>
@@ -33,13 +33,13 @@ const Mock =
         const account = vi.fn<AuthenticationApi["account"]>()
         const api     = { login, account, signup: vi.fn() } as unknown as AuthenticationApi
 
-        return { manager: new LoginManager(api, () => online), login, account }
+        return { manager: new LoginManager(api, () => is_online), login, account }
     }
 }
 
 
 
-it(`an offline device sets "no-internet" and sends no requests`, async () =>
+it("an offline device sets \"no-internet\" and sends no requests", async () =>
 {
     const { manager, login, account } = Mock.setup(false)
 
@@ -51,7 +51,7 @@ it(`an offline device sets "no-internet" and sends no requests`, async () =>
 })
 
 
-it(`the state is "checking" while the login request is pending`, async () =>
+it("the state is \"checking\" while the login request is pending", async () =>
 {
     const { manager, login, account } = Mock.setup()
     const pending = Promise.withResolvers<LoginOutcome>()
@@ -67,7 +67,7 @@ it(`the state is "checking" while the login request is pending`, async () =>
 })
 
 
-it(`the state is still "checking" while the account request is pending`, async () =>
+it("the state is still \"checking\" while the account request is pending", async () =>
 {
     const { manager, login, account } = Mock.setup()
     const pending = Promise.withResolvers<AccountOutcome>()
@@ -96,7 +96,7 @@ it("the account request uses the token from the login", async () =>
 })
 
 
-it(`a successful login and account request set "success" with the token and account`, async () =>
+it("a successful login and account request set \"success\" with the token and account", async () =>
 {
     const { manager, login, account } = Mock.setup()
     login.mockResolvedValue({ kind: "success", token: "token" })
@@ -124,7 +124,7 @@ it.each([
     "unreachable",
     "timeout",
     "error",
-] as const)(`a failed login with "%s" becomes that state`, async (kind) =>
+] as const)("a failed login with \"%s\" becomes that state", async (kind) =>
 {
     const { manager, login } = Mock.setup()
     login.mockResolvedValue({ kind })
@@ -139,7 +139,7 @@ it.each([
     "unreachable",
     "timeout",
     "error",
-] as const)(`a failed account request with "%s" becomes that state`, async (kind) =>
+] as const)("a failed account request with \"%s\" becomes that state", async (kind) =>
 {
     const { manager, login, account } = Mock.setup()
     login.mockResolvedValue({ kind: "success", token: "token" })

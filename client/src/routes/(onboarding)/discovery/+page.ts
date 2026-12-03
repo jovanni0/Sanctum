@@ -27,7 +27,7 @@ export const load: PageLoad = async ({ url }) =>
     {
         const scenario = SCENARIOS.find(it => it.slug === slug)
 
-        if (!scenario)
+        if (scenario === undefined)
         {
             throw Error(`Unknown discovery scenario: ${slug}`)
         }
@@ -36,7 +36,8 @@ export const load: PageLoad = async ({ url }) =>
         const session_manager = await PersistedSessionManager.create(storage)
         const discovery       = new FakeDiscovery()
         discovery.scenario = scenario
-        discovery.start()
+
+        void discovery.start()
 
         return { discovery, session_manager }
     }

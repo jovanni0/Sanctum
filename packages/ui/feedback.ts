@@ -9,7 +9,6 @@ export type FeedbackFn   = (kind: FeedbackKind) => void
 
 
 const KEY  = Symbol("sanctum.feedback")
-const NONE: FeedbackFn = () => {}
 
 
 
@@ -28,7 +27,7 @@ export const Feedback = {
      */
     use(): FeedbackFn
     {
-        return getContext<FeedbackFn | undefined>(KEY) ?? NONE
+        return getContext<FeedbackFn | undefined>(KEY) ?? (() => { return })
     },
 
 

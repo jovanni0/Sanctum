@@ -10,9 +10,9 @@ const VALID_CODE = "KW01-88TA"
 
 
 it.each([
-    { length: InviteCode.LENGTH - 1, reason: "too-short", input: "a".repeat(InviteCode.LENGTH - 1) },
-    { length: InviteCode.LENGTH + 1, reason: "too-long",  input: "a".repeat(InviteCode.LENGTH + 1) },
-])(`a $length-character password fails with "$reason"`, ({ input, reason }) =>
+    { length: InviteCode.length - 1, reason: "too-short", input: "a".repeat(InviteCode.length - 1) },
+    { length: InviteCode.length + 1, reason: "too-long",  input: "a".repeat(InviteCode.length + 1) },
+])("a $length-character password fails with \"$reason\"", ({ input, reason }) =>
 {
     const result = InviteCode.parse(input)
 
@@ -26,7 +26,7 @@ it.each([
     { description: "an excluded letter (O)", input: "0000000O" },
     { description: "an excluded letter (U)", input: "U0000000" },
     { description: "a symbol",               input: "0000@000" },
-])(`a code with $description fails with "illegal-character"`, ({ input }) =>
+])("a code with $description fails with \"illegal-character\"", ({ input }) =>
 {
     const result = NewPassword.parse(input)
 
@@ -50,7 +50,7 @@ it("a code with surrounding whitespace is accepted", () =>
 })
 
 
-it(`a code with a space inside fails with "illegal-character"`, () =>
+it("a code with a space inside fails with \"illegal-character\"", () =>
 {
     const result = InviteCode.parse(`${VALID_CODE.substring(0, 4)} ${VALID_CODE.substring(4)}`)
 
@@ -70,7 +70,7 @@ it.each([
 })
 
 
-it(`a valid code is returned uppercase, without dashes or whitespace`, () =>
+it("a valid code is returned uppercase, without dashes or whitespace", () =>
 {
     const input    = "kaW0-Test"
     const expected = "KAW0TEST"

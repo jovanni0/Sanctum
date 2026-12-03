@@ -1,11 +1,11 @@
 <script lang="ts">
     import type { PageProps }  from "./$types"
     import      { onMount }    from "svelte"
+    import      { navigation } from "#lib/composition-root.ts"
     import      AppPage        from "#lib/components/app-page.svelte"
     import      Button         from "@sanctum/ui/components/button.svelte"
     import      DiscoveryRadar from "#lib/elements/discovery-radar.svelte"
     import      ListItem       from "@sanctum/ui/components/list-item.svelte"
-    import {navigation} from "#lib/composition-root.ts";
 
 
     let { data }: PageProps = $props()
@@ -26,11 +26,11 @@
     /**
      *  Set the session to the selected server.
      */
-    async function pickServer(id: string)
+    async function pickServer(id: string): Promise<void>
     {
         const server = discovery.servers.find(server => server.id === id)
 
-        if (!server)
+        if (server === undefined)
         {
             // log error
             return
@@ -143,7 +143,7 @@
                         <ListItem
                             value   = { server.name }
                             caption = { server.address }
-                            onclick = { () => pickServer(server.id) }
+                            onclick = { () => { void pickServer(server.id) } }
                         />
                     {/each}
                 </server-list>

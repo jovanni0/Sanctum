@@ -3,13 +3,13 @@
     import type { SignupStatus} from "#lib/features/authentication/signup-manager.svelte.ts"
     import      { onMount }     from "svelte"
     import      { Dev }         from "#lib/dev/dev.ts"
+    import      { navigation }  from "#lib/composition-root.ts"
     import      AppPage         from "#lib/components/app-page.svelte"
     import      Button          from "@sanctum/ui/components/button.svelte"
     import      Logo            from "@sanctum/ui/brand/logo.svelte"
     import      TextInput       from "@sanctum/ui/components/text-input.svelte"
     import      Snackbar        from "@sanctum/ui/components/snackbar.svelte"
     import      Topbar          from "@sanctum/ui/components/topbar.svelte"
-    import {navigation} from "#lib/composition-root.ts";
 
 
 
@@ -29,7 +29,7 @@
     const password_error        = $derived(passwordErrorMessage(manager.status))
     const snackbar_message      = $derived(statusToSnackbar(manager.status, server_name))
     const is_loading            = $derived(manager.status.kind === "checking")
-    const can_continue          = $derived(invite_code && username && password)
+    const can_continue          = $derived(invite_code !== "" && username !== "" && password !== "")
 
 
 
@@ -45,6 +45,7 @@
                 case "too-short":         return "Too short: invite codes have 8 characters."
                 case "too-long":          return "Too long: invite codes have 8 characters."
                 case "invalid-character": return "Use only letters and digits (no I, L, O, U)."
+                case "none":              return ""
             }
         }
 
@@ -69,14 +70,12 @@
                 case "too-short":         return "Use at least 3 characters."
                 case "too-long":          return "Use at most 32 characters."
                 case "illegal-character": return "Use only letters, digits and _ + ' . -"
+                case "none":              return ""
             }
         }
 
-        switch (status.kind)
-        {
-            case "username-taken":   return "This username is already taken."
-            case "username-invalid": return "The server doesn't accept this username."
-        }
+        if (status.kind === "username-taken")   return "This username is already taken."
+        if (status.kind === "username-invalid") return "The server doesn't accept this username."
 
         return ""
     }
@@ -93,6 +92,7 @@
             {
                 case "too-short":         return "Use at least 8 characters."
                 case "too-long":          return "Use at most 128 characters."
+                case "none":              return ""
             }
         }
 
@@ -132,7 +132,7 @@
     /**
      *  Validates credentials and navigates away.
      */
-    async function checkCredentials()
+    async function checkCredentials(): Promise<void>
     {
         await manager.check(invite_code, username, password)
 
