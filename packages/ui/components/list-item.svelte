@@ -1,6 +1,7 @@
 <script lang="ts">
     import { Feedback } from "../feedback"
     import ChevronRight from "../icons/chevron-right.svelte"
+    import {Ripple} from "../ripple/ripple";
 
 
     let {
@@ -35,6 +36,7 @@
 <button
     class   = {[ class_name ]}
     onclick = { handleClick }
+    {@attach Ripple.attach()}
 >
     <p class = "value">{ value }</p>
     <p class = "caption">{ caption }</p>

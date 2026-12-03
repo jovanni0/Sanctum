@@ -1,0 +1,65 @@
+/*
+ *  Android-style touch ripple, driven by `Ripple.attach()` (./ripple.ts).
+ *  The attachment adds `ripple-host` to the element and appends one `span.ripple` per press.
+ */
+
+
+
+.ripple-host
+{
+    position:  relative;
+    overflow:  hidden;
+    isolation: isolate;
+}
+
+
+/*
+ *  The span's own style is the final state (full size, centered on the host); the animations describe how it gets
+ *  there. `z-index: -1` inside the isolated host paints it above the host's background but below its content.
+ */
+.ripple-host > span.ripple
+{
+    --final-position-x: calc(-50% + var(--ripple-center-offset-x, 0px));
+    --final-position-y: calc(-50% + var(--ripple-center-offset-y, 0px));
+
+    position:         absolute;
+    left:             var(--ripple-x, 50%);
+    top:              var(--ripple-y, 50%);
+    width:            var(--ripple-size, 0px);
+    height:           var(--ripple-size, 0px);
+    border-radius:    50%;
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+    pointer-events:   none;
+    z-index:          -1;
+    transform:        translate(var(--final-position-x), var(--final-position-y));
+    animation:        ripple-grow 225ms ease-out forwards;
+
+    &[data-grown][data-released]
+    {
+        animation: ripple-fade 150ms linear forwards;
+    }
+}
+
+
+
+@keyframes ripple-grow
+{
+    from
+    {
+        transform: translate(-50%, -50%) scale(0.3);
+    }
+}
+
+
+@keyframes ripple-fade
+{
+    from
+    {
+        opacity: 1;
+    }
+
+    to
+    {
+        opacity: 0;
+    }
+}

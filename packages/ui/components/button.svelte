@@ -2,6 +2,7 @@
     import type { Snippet }   from "svelte"
     import      LoadingCircle from "../icons/loader-circle.svelte"
     import      { Feedback }  from "../feedback"
+    import      { Ripple }    from "../ripple/ripple"
 
 
 
@@ -65,6 +66,7 @@
     class         = {[ emphasis, size, state, class_name ]}
     href          = { link }
     onclick       = { handleClick }
+    {@attach Ripple.attach()}
 >
     <content-wrapper class:loading = { state === "loading" }>
         {@render children?.()}
@@ -91,15 +93,18 @@
         border-radius:   var(--radius-pill);
         font:            var(--typography-label-md);
 
-        content-wrapper.loading
+        content-wrapper
         {
-            display:    block;
-            visibility: hidden;
+            &.loading
+            {
+                display:    block;
+                visibility: hidden;
+            }
         }
 
         :global(svg.loading-circle)
         {
-            position: absolute;
+            position:  absolute;
             animation: spin 1.2s linear infinite;
         }
 
