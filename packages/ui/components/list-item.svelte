@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { Feedback } from "../feedback"
     import ChevronRight from "../icons/chevron-right.svelte"
 
 
@@ -13,13 +14,27 @@
         class?:   string
         onclick?: () => void
     } = $props()
+
+
+    const feedback = Feedback.use()
+
+
+
+    /**
+     *  Triggers the feedback before calling the click function.
+     */
+    function handleClick(): void
+    {
+        feedback("press")
+        onclick?.()
+    }
 </script>
 
 
 
 <button
-    class = {[ class_name ]}
-    {onclick}
+    class   = {[ class_name ]}
+    onclick = { handleClick }
 >
     <p class = "value">{ value }</p>
     <p class = "caption">{ caption }</p>

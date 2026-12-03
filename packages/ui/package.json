@@ -16,7 +16,8 @@
             "svelte":  "./brand/*.svelte",
             "default": "./brand/*.svelte"
         },
-        "./styles/*.css": "./styles/*.css"
+        "./styles/*.css": "./styles/*.css",
+        "./feedback.ts": "./feedback.ts"
     },
     "peerDependencies": {
         "svelte": "catalog:"

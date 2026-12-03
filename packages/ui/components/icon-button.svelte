@@ -1,6 +1,8 @@
 <script lang="ts">
     import type { Snippet }   from "svelte"
+    import      { Feedback }  from "../feedback"
     import      LoadingCircle from "../icons/loader-circle.svelte"
+
 
 
     let {
@@ -27,7 +29,28 @@
     const role     = $derived(element === "button" ? "button" : "link")
     const disabled = $derived(element === "button" && state !== "default")
     const link     = $derived(element === "a" && state === "default" ? href : undefined)
-    const onClick  = $derived(element === "button" ? onclick : undefined)
+
+    const feedback = Feedback.use()
+
+
+
+    /**
+     *  Triggers the feedback before calling the click function.
+     */
+    function handleClick(): void
+    {
+        if (state !== "default")
+        {
+            return
+        }
+
+        feedback("press")
+
+        if (element === "button")
+        {
+            onclick?.()
+        }
+    }
 </script>
 
 
@@ -41,7 +64,7 @@
     disabled      = { disabled }
     class         = {[ emphasis, size, state, class_name ]}
     href          = { link }
-    onclick       = { onClick }
+    onclick       = { handleClick }
 >
     <content-wrapper class:loading = { state === "loading" }>
         {@render children?.()}

@@ -8,6 +8,8 @@
     import      { navigation }      from "#lib/composition-root.ts"
     import      { onMount }         from "svelte"
     import      { App as CapApp }   from "@capacitor/app"
+    import      { Feedback }       from "@sanctum/ui/feedback.ts"
+    import      { NativeFeedback } from "#lib/core/feedback/native-feedback.ts"
 	import      favicon             from "#lib/assets/favicon.svg"
     import      "@sanctum/ui/styles/index.css"
 
@@ -21,6 +23,20 @@
      *  Register navigation handler.
      */
     afterNavigate(event => navigation.onNavigated(event))
+
+
+    /**
+     *  Register feedback handlers for buttons.
+     */
+    Feedback.provide(kind =>
+    {
+        switch (kind)
+        {
+            case "press":   void NativeFeedback.press();             break
+            case "confirm": void NativeFeedback.haptic("confirm");   break
+            case "reject":  void NativeFeedback.haptic("reject");    break
+        }
+    })
 
 
     /**
