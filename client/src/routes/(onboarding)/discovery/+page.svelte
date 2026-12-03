@@ -5,6 +5,7 @@
     import      Button         from "@sanctum/ui/components/button.svelte"
     import      DiscoveryRadar from "#lib/elements/discovery-radar.svelte"
     import      ListItem       from "@sanctum/ui/components/list-item.svelte"
+    import {navigation} from "#lib/composition-root.ts";
 
 
     let { data }: PageProps = $props()
@@ -25,7 +26,7 @@
     /**
      *  Set the session to the selected server.
      */
-    function pickServer(id: string)
+    async function pickServer(id: string)
     {
         const server = discovery.servers.find(server => server.id === id)
 
@@ -35,10 +36,12 @@
             return
         }
 
-        void session_manager.connect({
+        await session_manager.connect({
             base_url: server.address,
             name: server.name
         })
+
+        void navigation.goTo("/login")
     }
 
 
@@ -70,7 +73,7 @@
 
             <Button
                 emphasis = "brand"
-                href     = "/server-address"
+                onclick  = { () => void navigation.goTo("/server-address", true )}
             >
                 Enter address manually
             </Button>
@@ -90,7 +93,7 @@
 
             <Button
                 emphasis = "brand"
-                href     = "/server-address"
+                onclick  = { () => void navigation.goTo("/server-address", true )}
             >
                 Enter address manually
             </Button>
@@ -112,7 +115,7 @@
 
             <Button
                 emphasis = "brand"
-                href     = "/server-address"
+                onclick  = { () => void navigation.goTo("/server-address", true )}
             >
                 Enter address manually
             </Button>
@@ -157,7 +160,7 @@
 
             <Button
                 emphasis = "brand"
-                href     = "/server-address"
+                onclick  = { () => void navigation.goTo("/server-address", true )}
             >
                 Enter address manually
             </Button>

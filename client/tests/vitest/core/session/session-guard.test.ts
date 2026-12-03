@@ -24,7 +24,7 @@ const ROUTE = {
 
 
 /**
- *  Every combination of the given routes and triggers, as it.each rows.
+ *  Every combination of the given routes and triggers, as `it.each` rows.
  */
 function rows(routes: readonly string[]): [string, GuardTrigger][]
 {
@@ -60,14 +60,14 @@ describe("guardRedirect: no session", () =>
 
 describe("guardRedirect: connected to a server", () =>
 {
-    it.each(rows([ROUTE.login, ROUTE.signup]))
+    it.each(rows([ROUTE.server_address, ROUTE.discovery, ROUTE.login, ROUTE.signup]))
     ("%s is allowed (%s)", (route, trigger) =>
     {
         expect(guardRedirect(route, "connected", trigger)).toBeNull()
     })
 
 
-    it.each(rows([ROUTE.welcome, ROUTE.server_address, ROUTE.discovery, ROUTE.home]))
+    it.each(rows([ROUTE.welcome, ROUTE.home]))
     ("%s goes to /login (%s)", (route, trigger) =>
     {
         expect(guardRedirect(route, "connected", trigger)).toBe("/login")

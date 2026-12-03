@@ -1,6 +1,6 @@
 import type { LayoutLoad }      from "./$types"
 import      { session_manager } from "#lib/composition-root.ts"
-import      { redirect }        from "@sveltejs/kit"
+import      { navigation }      from "#lib/composition-root.ts"
 import      { guardRedirect }   from "#lib/core/session/session-guard.ts"
 import      { Dev }             from "#lib/dev/dev.ts"
 
@@ -25,6 +25,6 @@ export const load: LayoutLoad = ({ route, url }) =>
 
     if (target !== null)
     {
-        redirect(307, target)
+        void navigation.resetTo(target)
     }
 }

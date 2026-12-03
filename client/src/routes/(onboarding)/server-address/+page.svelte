@@ -2,7 +2,7 @@
     import type { PageProps }       from "./$types"
     import type { AddressStatus }   from "#lib/features/server-address/server-address.svelte.ts"
     import      { onMount }         from "svelte"
-    import      { session_manager } from "#lib/composition-root.ts"
+    import {navigation, session_manager} from "#lib/composition-root.ts"
     import      { goto }            from "$app/navigation"
     import      { Dev }             from "#lib/dev/dev.ts"
     import      AppPage             from "#lib/components/app-page.svelte"
@@ -41,6 +41,7 @@
         if (!is_gallery && checker.status.kind === "success")
         {
             await session_manager.connect(checker.status.server)
+            void navigation.goTo("/login")
         }
     }
 
@@ -62,6 +63,7 @@
         }
 
         await session_manager.connect(checker.status.server)
+        void navigation.goTo("/login")
     }
 
 
@@ -169,7 +171,7 @@
         {#if has_discovery}
             <Button
                 emphasis = "brand"
-                href     = "/discovery"
+                onclick  = { () => void navigation.goTo("/discovery", true )}
             >
                 Auto-discovery
             </Button>

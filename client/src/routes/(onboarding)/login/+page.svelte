@@ -9,6 +9,7 @@
     import      TextInput       from "@sanctum/ui/components/text-input.svelte"
     import      Snackbar        from "@sanctum/ui/components/snackbar.svelte"
     import      Topbar          from "@sanctum/ui/components/topbar.svelte"
+    import {navigation} from "#lib/composition-root.ts";
 
 
 
@@ -161,7 +162,7 @@
 
         <Button
             emphasis = "brand"
-            href     = "/signup"
+            onclick  = { () => void navigation.goTo("/signup", true )}
         >
             Sign up
         </Button>

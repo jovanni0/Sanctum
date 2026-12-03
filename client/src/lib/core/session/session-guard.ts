@@ -10,7 +10,7 @@ export type GuardTrigger = "navigation" | "session-change"
 
 const ALLOWED: Record<Exclude<SessionKind, "authenticated">, readonly string[]> = {
     none:      ["/(onboarding)/welcome", "/(onboarding)/server-address", "/(onboarding)/discovery"],
-    connected: ["/(onboarding)/login", "/(onboarding)/signup"],
+    connected: ["/(onboarding)/server-address", "/(onboarding)/discovery", "/(onboarding)/login", "/(onboarding)/signup"],
 }
 
 const DEFAULT_ROUTE: Record<GuardTrigger, Record<SessionKind, string>> = {
