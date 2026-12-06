@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { SvelteMap } from "svelte/reactivity"
     import Logo          from "@sanctum/ui/brand/logo.svelte"
 
 
@@ -32,7 +31,8 @@
     const MIN_SPAWN_DIAMETER   = 30
     const MAX_SPAWN_DIAMETER   = 85
 
-    const dot_positions = new SvelteMap<string, DotInfo>()
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity
+    const dot_positions = new Map<string, DotInfo>()
 
     const dots: DotInfo[] = $derived(servers.map(server => assignDotPosition(server)))
 
