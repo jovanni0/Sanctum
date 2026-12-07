@@ -5,13 +5,11 @@
     import ListItem    from "@sanctum/ui/components/list-item-2.svelte"
     import Avatar      from "@sanctum/ui/components/avatar.svelte"
     import type { PageProps } from "./$types"
+    import {Session} from "#lib/core/session/session.ts";
 
     let { data }: PageProps = $props()
 
-    const session = $derived(data.session)
-
-    const username    = $derived(session.current.kind === "authenticated" ? session.current.user.username : "")
-    const server_name = $derived(session.current.kind === "authenticated" ? session.current.server.name : "")
+    const session = $derived(Session.requireAuthenticated(data.session.current))
 </script>
 
 
@@ -27,13 +25,11 @@
     <ListSection>
         <ListItem
             title   = "Account"
-            caption = "@{ username } • { server_name }"
+            caption = "@{ session.user.username } • { session.server.name }"
             href    = "/settings/account"
         >
             {#snippet leadingSlot()}
-                <Avatar
-                    name ={ username }
-                />
+                <Avatar name ={ session.user.display_name } />
             {/snippet}
         </ListItem>
     </ListSection>
