@@ -2,6 +2,7 @@
     import type { Snippet }  from "svelte"
     import      ChevronRight from "../icons/chevron-right.svelte"
     import      { Ripple }   from "../ripple/ripple"
+    import      { Feedback } from "../feedback"
 
 
 
@@ -25,6 +26,23 @@
     const element     = $derived(href !== undefined ? "a" : onclick !== undefined ? "button" : "list-item")
     const has_caption = $derived(caption !== undefined && caption !== "")
     const has_action  = $derived(element !== "list-item")
+
+    const feedback = Feedback.use()
+
+
+
+    /**
+     *  Triggers the feedback before calling the click function.
+     */
+    function handleClick(): void
+    {
+        feedback("press")
+
+        if (element === "button")
+        {
+            onclick?.()
+        }
+    }
 </script>
 
 
@@ -37,7 +55,7 @@
     class:has_caption = { has_caption }
     class:has_action  = { has_action }
     class             = {[ emphasis ]}
-    onclick           = { onclick }
+    onclick           = { handleClick }
     {@attach has_action ? Ripple.attach() : undefined}
 >
     {#if leadingSlot !== undefined}
