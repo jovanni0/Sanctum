@@ -1,11 +1,13 @@
 <script lang="ts">
-    import AppPage from "#lib/components/app-page.svelte"
-    import Topbar from "@sanctum/ui/components/topbar.svelte"
-    import Avatar from "@sanctum/ui/components/avatar.svelte"
-    import {navigation} from "#lib/composition-root.ts";
-    import type { PageProps } from "./$types"
-    import ListSection from "@sanctum/ui/components/list-section.svelte"
-    import ListItem    from "@sanctum/ui/components/list-item-2.svelte"
+    import type { PageProps }  from "./$types"
+    import      { navigation } from "#lib/composition-root.ts"
+    import      { page }       from "$app/state"
+    import      AppPage        from "#lib/components/app-page.svelte"
+    import      Topbar         from "@sanctum/ui/components/topbar.svelte"
+    import      Avatar         from "@sanctum/ui/components/avatar.svelte"
+    import      ListSection    from "@sanctum/ui/components/list-section.svelte"
+    import      ListItem       from "@sanctum/ui/components/list-item-2.svelte"
+    import      Dialog         from "@sanctum/ui/components/dialog.svelte"
 
 
 
@@ -20,11 +22,7 @@
     const server_name  = $derived(session.current.kind === "authenticated" ? session.current.server.name : "")
     const server_url   = $derived(session.current.kind === "authenticated" ? session.current.server.base_url : "")
 
-
-    function signOut()
-    {
-
-    }
+    const is_sign_out_open = $derived(page.state.overlay === "sign-out")
 
 
     function demote()
@@ -88,7 +86,7 @@
         />
         <ListItem
             title   = "Sign out"
-            onclick = { signOut }
+            onclick = { () => { void navigation.openOverlay({ overlay: "sign-out" }) } }
         />
     </ListSection>
 
@@ -109,6 +107,18 @@
         />
     </ListSection>
 </AppPage>
+
+{#if is_sign_out_open}
+    <Dialog
+        title                 = "Sign out?"
+        message               = "You'll need your password to sign in to {server_name} again."
+        primary_action_text   = "Sign out"
+        secondary_action_text = "Cancel"
+        primaryAction         = { () => { void session.signOut() } }
+        secondaryAction       = { () => { navigation.closeOverlay() } }
+    />
+{/if}
+
 
 
 <style>
