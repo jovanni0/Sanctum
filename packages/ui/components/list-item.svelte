@@ -54,6 +54,7 @@
         border-bottom:         var(--border-width-default) solid var(--border-neutral-default);
         padding:               var(--space-03) var(--space-02);
         text-align:            start;
+        flex-shrink:           0;
 
         p.value
         {

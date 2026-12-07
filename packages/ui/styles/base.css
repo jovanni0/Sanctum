@@ -27,33 +27,54 @@ html, body
 }
 
 
-/* Reserve space both for the scrollbar itself and the space between the scrollbar and container contents. */
-::-webkit-scrollbar
+/*
+*   Scrollbars: styled on devices with a mouse, hidden on touch devices (scrolling is by swiping there).
+*   Add `.show-scrollbar` to an element that should keep one on touch devices too.
+*/
+@media (hover: hover) and (pointer: fine)
 {
-    --scrollbar-thickness: 8px;         /* 4px bar + 2px gap */
-    width:  var(--scrollbar-thickness);
-    height: var(--scrollbar-thickness);
+    /* Reserve space both for the scrollbar itself and the space between the scrollbar and container contents. */
+    ::-webkit-scrollbar
+    {
+        --scrollbar-thickness: 8px;
+        width:  var(--scrollbar-thickness);
+        height: var(--scrollbar-thickness);
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-thumb
+    {
+        border:          2px solid transparent;
+        border-radius:   var(--radius-pill);
+        background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-track
+    {
+        background-color: var(--bg-neutral-subtle);
+    }
+
+    ::-webkit-scrollbar-thumb
+    {
+        background-color: var(--bg-neutral-strong);
+    }
+
+    ::-webkit-scrollbar-corner
+    {
+        background: transparent;
+    }
 }
 
-::-webkit-scrollbar-track,
-::-webkit-scrollbar-thumb
-{
-    border:          2px solid transparent;
-    border-radius:   var(--radius-pill);
-    background-clip: padding-box;
-}
 
-::-webkit-scrollbar-track
+@media (pointer: coarse)
 {
-    background-color: var(--bg-neutral-subtle);
-}
+    *
+    {
+        scrollbar-width: none;
+    }
 
-::-webkit-scrollbar-thumb
-{
-    background-color: var(--bg-neutral-strong);
-}
-
-::-webkit-scrollbar-corner
-{
-    background: transparent;
+    .show-scrollbar
+    {
+        scrollbar-width: thin;
+    }
 }

@@ -138,7 +138,10 @@
                     class        = { are_servers_found ? "minify" : undefined }
                 />
 
-                <server-list class:collapsed = { !are_servers_found }>
+                <server-list
+                    class:collapsed = { !are_servers_found }
+                    class           = "show-scrollbar"
+                >
                     {#each servers as server (server.id)}
                         <ListItem
                             value   = { server.name }
