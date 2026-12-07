@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { LayoutProps }     from "./$types"
     import      { session_manager } from "#lib/composition-root.ts"
+    import      { snackbar_queue }  from "#lib/composition-root.ts"
     import      { afterNavigate }   from "$app/navigation"
     import      { page }            from "$app/state"
     import      { guardRedirect }   from "#lib/core/session/session-guard.ts"
@@ -8,9 +9,10 @@
     import      { navigation }      from "#lib/composition-root.ts"
     import      { onMount }         from "svelte"
     import      { App as CapApp }   from "@capacitor/app"
-    import      { Feedback }       from "@sanctum/ui/feedback.ts"
-    import      { NativeFeedback } from "#lib/core/feedback/native-feedback.ts"
+    import      { Feedback }        from "@sanctum/ui/feedback.ts"
+    import      { NativeFeedback }  from "#lib/core/feedback/native-feedback.ts"
 	import      favicon             from "#lib/assets/favicon.svg"
+    import      Snackbar            from "@sanctum/ui/components/snackbar.svelte"
     import      "@sanctum/ui/styles/index.css"
 
 
@@ -78,3 +80,10 @@
 </svelte:head>
 
 {@render children()}
+
+{#if snackbar_queue.message !== null}
+    <Snackbar
+        action_type = "none"
+        message     = { snackbar_queue.message }
+    />
+{/if}

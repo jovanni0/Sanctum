@@ -53,17 +53,22 @@
 <style>
     snack-bar
     {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        background-color: var(--bg-surface-contrast);
-        border-radius: var(--radius-control);
-        height: var(--size-control-md);
-        color: var(--text-on-strong-subtle);
-        padding: var(--space-01-05) var(--space-04);
-        box-sizing: border-box;
-        position:        fixed;
-        position-anchor: --snackbar-anchor;
+        display:             flex;
+        flex-direction:      row;
+        align-items:         center;
+        background-color:    var(--bg-surface-contrast);
+        border-radius:       var(--radius-control);
+        height:              var(--size-control-md);
+        color:               var(--text-on-strong-subtle);
+        padding:             var(--space-01-05) var(--space-04);
+        box-sizing:          border-box;
+        position:            fixed;
+        position-anchor:     --snackbar-anchor;
+        bottom:              anchor(top,   var(--space-04));
+        left:                anchor(left,  var(--space-04));
+        right:               anchor(right, var(--space-04));
+        margin-bottom:       var(--space-01);
+        position-visibility: always;
 
         &.action-text
         {

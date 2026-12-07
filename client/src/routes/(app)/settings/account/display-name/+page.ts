@@ -1,6 +1,7 @@
 import type { PageLoad }                from "./$types"
 import      { dev }                     from "$app/env"
 import      { navigation }              from "#lib/composition-root.ts"
+import      { snackbar_queue }          from "#lib/composition-root.ts"
 import      { session_manager }         from "#lib/composition-root.ts"
 import      { AccountApi }              from "#lib/features/account/account-api.ts"
 import      { SessionServerClient }     from "#lib/core/http/session-server-client.ts"
@@ -12,6 +13,7 @@ import      { Session }                 from "#lib/core/session/session.ts"
 import      { FakeAccountClient }       from "#lib/dev/fake-account-client.ts"
 import      { FAKE_ACCOUNT }            from "#lib/dev/fake-account-client.ts"
 import      { DISPLAY_NAME_SCENARIOS }  from "#lib/dev/fake-account-client.ts"
+import      { SnackbarQueue }           from "#lib/core/snackbar-queue.svelte.ts"
 
 
 
@@ -40,10 +42,11 @@ export const load: PageLoad = async ({ url }) =>
         const account_api = new AccountApi(new FakeAccountClient(scenario))
 
         return {
-            session:    session,
-            navigation: navigation,
-            manager:    new DisplayNameManager(account_api, () => scenario.online ?? true),
-            is_gallery: true,
+            session:        session,
+            navigation:     navigation,
+            snackbar_queue: snackbar_queue,
+            manager:        new DisplayNameManager(account_api, () => scenario.online ?? true),
+            is_gallery:     true,
         }
     }
 
@@ -52,9 +55,10 @@ export const load: PageLoad = async ({ url }) =>
     const account_api   = new AccountApi(server_client)
 
     return {
-        session:    session_manager,
-        navigation: navigation,
-        manager:    new DisplayNameManager(account_api, () => navigator.onLine),
-        is_gallery: false,
+        session:        session_manager,
+        navigation:     navigation,
+        snackbar_queue: snackbar_queue,
+        manager:        new DisplayNameManager(account_api, () => navigator.onLine),
+        is_gallery:     false,
     }
 }

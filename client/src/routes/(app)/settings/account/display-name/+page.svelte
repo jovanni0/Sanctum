@@ -13,10 +13,11 @@
 
     let { data }: PageProps = $props()
 
-    const session    = $derived(data.session)
-    const manager    = $derived(data.manager)
-    const navigation = $derived(data.navigation)
-    const is_gallery = $derived(data.is_gallery)
+    const session        = $derived(data.session)
+    const manager        = $derived(data.manager)
+    const navigation     = $derived(data.navigation)
+    const is_gallery     = $derived(data.is_gallery)
+    const snackbar_queue = $derived(data.snackbar_queue)
 
     // svelte-ignore state_referenced_locally
     let display_name = $state(session.current.kind === "authenticated" ? session.current.user.display_name : "")
@@ -44,6 +45,7 @@
             }
 
             await session.updateUser(manager.status.account)
+            snackbar_queue.show("Display name updated!")
             await navigation.goBack("/settings/account")
         }
     }

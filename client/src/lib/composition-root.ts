@@ -6,6 +6,7 @@ import      { goto }                      from "$app/navigation"
 import      { page }                      from "$app/state"
 import      { Navigation }                from "#lib/core/navigation.ts"
 import      { App as CapacitorApp }       from "@capacitor/app"
+import      { SnackbarQueue }             from "#lib/core/snackbar-queue.svelte.ts"
 
 
 
@@ -18,3 +19,4 @@ export const navigation = new Navigation({
     page:       page,
     history:    { back: () => { history.back() } },
 })
+export const snackbar_queue = new SnackbarQueue()
