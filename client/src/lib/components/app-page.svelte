@@ -66,7 +66,7 @@
             flex:           1;
             min-height:     0;
             overflow-y:     auto;
-            padding:        var(--space-06)
+            padding:        var(--space-06);
         }
     }
 

@@ -127,6 +127,7 @@
             disabled        = { is_loading }
             character_count = { DisplayName.length(display_name) }
             max_characters  = { DisplayName.max_length }
+            autofocus
         />
     </content-wrapper>
 
