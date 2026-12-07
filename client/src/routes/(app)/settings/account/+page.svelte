@@ -2,6 +2,8 @@
     import type { PageProps }  from "./$types"
     import      { navigation } from "#lib/composition-root.ts"
     import      { page }       from "$app/state"
+    import      { Dates }      from "#lib/core/dates.ts"
+    import      { Session }    from "#lib/core/session/session.ts"
     import      AppPage        from "#lib/components/app-page.svelte"
     import      Topbar         from "@sanctum/ui/components/topbar.svelte"
     import      Avatar         from "@sanctum/ui/components/avatar.svelte"
@@ -13,14 +15,15 @@
 
     let { data }: PageProps = $props()
 
-    const session = $derived(data.session)
+    const session_manager = $derived(data.session)
+    const session         = $derived(Session.requireAuthenticated(data.session.current))
 
-    const display_name = $derived(session.current.kind === "authenticated" ? session.current.user.display_name : "")
-    const username     = $derived(session.current.kind === "authenticated" ? session.current.user.username : "")
-    const role         = $derived(session.current.kind === "authenticated" ? session.current.user.role : "")
-    const joined_at    = $derived(session.current.kind === "authenticated" ? session.current.user.created_at : "")
-    const server_name  = $derived(session.current.kind === "authenticated" ? session.current.server.name : "")
-    const server_url   = $derived(session.current.kind === "authenticated" ? session.current.server.base_url : "")
+    const display_name = $derived(session.user.display_name)
+    const username     = $derived(session.user.username)
+    const role         = $derived(session.user.role)
+    const joined_at    = $derived(session.user.created_at)
+    const server_name  = $derived(session.server.name)
+    const server_url   = $derived(session.server.base_url)
 
     const is_sign_out_open = $derived(page.state.overlay === "sign-out")
 
@@ -68,14 +71,14 @@
         />
         <ListItem
             title   = "Joined"
-            caption = { joined_at }
+            caption = { Dates.toDmyFormat(joined_at) }
         />
     </ListSection>
 
     <ListSection label = "Security">
         <ListItem
             title   = "Password"
-            caption = "Last changed ..."
+            caption = "Last changed { Dates.timeAgo(session.user.password_changed_at) }"
         />
     </ListSection>
 
@@ -114,7 +117,7 @@
         message               = "You'll need your password to sign in to {server_name} again."
         primary_action_text   = "Sign out"
         secondary_action_text = "Cancel"
-        primaryAction         = { () => { void session.signOut() } }
+        primaryAction         = { () => { void session_manager.signOut() } }
         secondaryAction       = { () => { navigation.closeOverlay() } }
     />
 {/if}

@@ -56,6 +56,20 @@ export const Session = {
 
 
     /**
+     *  The authenticated session. Throws when it isn't: only read it inside an `(app)` page.
+     */
+    requireAuthenticated(session: Session): Session.Authenticated
+    {
+        if (session.kind !== "authenticated")
+        {
+            throw new NotAuthenticatedError()
+        }
+
+        return session
+    },
+
+
+    /**
      *  Checks if the provided object is structurally a valid `ServerInfo` object.
      */
     isServerInfo: Guard.object<Session.ServerInfo>({
@@ -98,3 +112,8 @@ export const Session = {
     is: (value: unknown): value is Session =>
         Guard.oneOf(Session.isNoneSession, Session.isConnectedSession, Session.isAuthenticatedSession)(value),
 }
+
+
+
+export class NotAuthenticatedError extends Error
+{ }
