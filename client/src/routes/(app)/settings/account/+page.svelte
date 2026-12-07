@@ -35,7 +35,7 @@
 
 
 
-<AppPage>
+<AppPage class = "account">
     {#snippet header()}
         <Topbar
             title   = "Account"

@@ -56,7 +56,7 @@
 
 
 
-<AppPage>
+<AppPage class = "discovery">
     {#if !has_permissions}
         <content-wrapper>
             <h1 class = "title"  >Local network access is off</h1>
@@ -171,7 +171,7 @@
 
 
 <style>
-    :global(app-body)
+    :global(app-body.discovery)
     {
         text-align: center;
         justify-content: center;

@@ -117,7 +117,7 @@
 
 
 
-<AppPage>
+<AppPage class = "login">
     {#snippet header()}
         <Topbar
             title   = { server_name }
@@ -179,7 +179,7 @@
 
 
 <style>
-    :global(app-body)
+    :global(app-body.login)
     {
         text-align: center;
         justify-content: center;
@@ -225,11 +225,6 @@
         display:        flex;
         flex-direction: column;
         gap:            var(--space-02);
-
-        :global(button.snackbar-anchor)
-        {
-            anchor-name: --snackbar-anchor;
-        }
     }
 
     :global(snack-bar)

@@ -204,7 +204,7 @@
 
 
 
-<AppPage>
+<AppPage class = "signup">
     {#snippet header()}
         <Topbar
             title   = { server_name }
@@ -283,7 +283,7 @@
 
 
 <style>
-    :global(app-body)
+    :global(app-body.signup)
     {
         text-align: center;
         justify-content: center;

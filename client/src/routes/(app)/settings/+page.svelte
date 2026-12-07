@@ -16,7 +16,7 @@
 
 
 
-<AppPage>
+<AppPage class = "settings">
     {#snippet header()}
         <Topbar
             title   = "Settings"
