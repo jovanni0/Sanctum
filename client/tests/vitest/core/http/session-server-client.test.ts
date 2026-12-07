@@ -86,6 +86,7 @@ const Doubles =
                 signIn:     vi.fn(),
                 signOut:    signOut,
                 disconnect: vi.fn(),
+                updateUser: vi.fn()
             },
         }
     },

@@ -20,16 +20,18 @@
     const session_manager = $derived(data.session)
     const is_gallery      = $derived(data.is_gallery)
 
-    let invite_code: string = $state("")
-    let username:    string = $state("")
-    let password:    string = $state("")
+    let invite_code:  string = $state("")
+    let display_name: string = $state("")
+    let username:     string = $state("")
+    let password:     string = $state("")
 
     const invite_error          = $derived(inviteErrorMessage(manager.status))
+    const display_name_error    = $derived(displayNameErrorMessage(manager.status))
     const username_error        = $derived(usernameErrorMessage(manager.status))
     const password_error        = $derived(passwordErrorMessage(manager.status))
     const snackbar_message      = $derived(statusToSnackbar(manager.status, server_name))
     const is_loading            = $derived(manager.status.kind === "checking")
-    const can_continue          = $derived(invite_code !== "" && username !== "" && password !== "")
+    const can_continue          = $derived(invite_code !== "" && display_name.trim() !== "" && username !== "" && password !== "")
 
 
 
@@ -59,6 +61,28 @@
 
 
     /**
+     *  Converts the `SignupStatus` to an error message to be displayed under the display name field.
+     */
+    function displayNameErrorMessage(status: SignupStatus): string
+    {
+        if (status.kind === "invalid-credentials")
+        {
+            switch (status.display_name_error)
+            {
+                case "empty":             return "Enter the name others will see."
+                case "too-long":          return "Use at most 32 characters."
+                case "illegal-character": return "Don't use control characters."
+                case "none":              return ""
+            }
+        }
+
+        if (status.kind === "display-name-invalid") return "The server doesn't accept this name."
+
+        return ""
+    }
+
+
+    /**
      *  Converts the `SignupStatus` to an error message to be displayed under the username field.
      */
     function usernameErrorMessage(status: SignupStatus): string
@@ -69,7 +93,7 @@
             {
                 case "too-short":         return "Use at least 3 characters."
                 case "too-long":          return "Use at most 32 characters."
-                case "illegal-character": return "Use only letters, digits and _ + ' . -"
+                case "illegal-character": return "Use only lowercase letters, digits and _"
                 case "none":              return ""
             }
         }
@@ -123,6 +147,7 @@
             case "invalid-credentials":
             case "invite-invalid":
             case "username-invalid":
+            case "display-name-invalid":
             case "password-invalid":
             case "username-taken":      return ""
         }
@@ -134,7 +159,7 @@
      */
     async function checkCredentials(): Promise<void>
     {
-        await manager.check(invite_code, username, password)
+        await manager.check(invite_code, username, display_name, password)
 
         if (!is_gallery && manager.status.kind === "success")
         {
@@ -150,7 +175,7 @@
     {
         if (is_gallery && manager.status.kind === "success")
         {
-            Dev.showPopover(`Signed up as ${manager.status.account.username}, ${manager.status.account.role}`)
+            Dev.showPopover(`Signed up as ${manager.status.account.display_name} (@${manager.status.account.username}), ${manager.status.account.role}`)
         }
     })
 
@@ -162,14 +187,16 @@
     {
         if (is_gallery)
         {
-            const params          = new URLSearchParams(location.search)
-            const preset_invite   = params.get("invite")
-            const preset_username = params.get("username")
-            const preset_password = params.get("password")
+            const params              = new URLSearchParams(location.search)
+            const preset_invite       = params.get("invite")
+            const preset_display_name = params.get("display_name")
+            const preset_username     = params.get("username")
+            const preset_password     = params.get("password")
 
-            if (preset_invite !== null)   invite_code = preset_invite
-            if (preset_username !== null) username = preset_username
-            if (preset_password !== null) password = preset_password
+            if (preset_invite !== null)       invite_code  = preset_invite
+            if (preset_display_name !== null) display_name = preset_display_name
+            if (preset_username !== null)     username     = preset_username
+            if (preset_password !== null)     password     = preset_password
             if (params.has("submit"))     void checkCredentials()
         }
     })
@@ -201,16 +228,29 @@
                 disabled    = { is_loading }
             />
             <TextInput
-                label       = "Username"
-                bind:value  = { username }
-                error       = { username_error }
-                disabled    = { is_loading }
+                label        = "Display name"
+                bind:value   = { display_name }
+                error        = { display_name_error }
+                disabled     = { is_loading }
+                autocomplete = "name"
+            />
+            <!-- usernames are lowercase: lowercase as the user types instead of rejecting capitals -->
+            <TextInput
+                label          = "Username"
+                bind:value     = { () => username, (value: string) => { username = value.toLowerCase() } }
+                error          = { username_error }
+                disabled       = { is_loading }
+                autocomplete   = "username"
+                autocapitalize = "off"
+                spellcheck     = { false }
             />
             <TextInput
-                label       = "Password"
-                bind:value  = { password }
-                error       = { password_error }
-                disabled    = { is_loading }
+                label        = "Password"
+                type         = "password"
+                bind:value   = { password }
+                error        = { password_error }
+                disabled     = { is_loading }
+                autocomplete = "new-password"
             />
         </form-wrapper>
     </content-wrapper>

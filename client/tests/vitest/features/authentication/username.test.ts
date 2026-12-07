@@ -34,11 +34,9 @@ it("an empty username fails with \"too-short\"", () =>
 })
 
 
-it.each([
-    "_", "+", "'", ".", "-"
-])("a username with allowed symbol %s is accepted", (symbol) =>
+it("a username with \"_\" is accepted", () =>
 {
-    const result = Username.parse(`test${symbol}`)
+    const result = Username.parse("test_1")
 
     expect(result.kind).toBe("valid")
 })
@@ -46,6 +44,11 @@ it.each([
 
 it.each([
     { description: "a disallowed symbol", value: "@" },
+    { description: "a plus",              value: "+" },
+    { description: "an apostrophe",       value: "'" },
+    { description: "a dot",               value: "." },
+    { description: "a hyphen",            value: "-" },
+    { description: "an uppercase letter", value: "A" },
     { description: "a non-ASCII letter",  value: "é" },
     { description: "an emoji",            value: "😀" },
     { description: "whitespace",          value: " " },
@@ -65,9 +68,9 @@ it("a username that is both too short and has an illegal character fails with \"
 })
 
 
-it("a valid username is returned unchanged, including its case", () =>
+it("a valid username is returned unchanged", () =>
 {
-    const input  = "TeSt"
+    const input  = "test_01"
     const result = Username.parse(input)
 
     expect(result).toEqual({ kind: "valid", value: input })

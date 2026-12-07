@@ -2,9 +2,7 @@ package dev.jovanni0.sanctum.server.account
 
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
-import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 
@@ -48,6 +46,7 @@ class UsernameTests
     @ParameterizedTest
     @ValueSource(strings = [
         "use(r", "u)sr", "*user", "@user", "user,user", "us/er", "#user", "us!r", "usăr",
+        "user-1", "user.user", "user+1", "o'user",
         "оsar",        // chirilic char
         "us\uD83D\uDE00" // smile emoji, takes up 2 chars
     ])
@@ -60,8 +59,8 @@ class UsernameTests
 
 
     @ParameterizedTest
-    @ValueSource(strings = ["user", "user01", "user_1", "user-1", "user.user", "user+1", "o'user"])
-    fun `letters, digits, underscore, dot, hyphen, plus and apostrophe are accepted`(username: String)
+    @ValueSource(strings = ["user", "user01", "user_1", "_user", "123"])
+    fun `lowercase letters, digits and underscore are accepted`(username: String)
     {
         val result = Username.parseOrNull(username)
 
@@ -70,12 +69,11 @@ class UsernameTests
 
 
     @ParameterizedTest
-    @ValueSource(strings = ["user", "User", "UsEr", "USER"])
-    fun `the username keeps its original letter case`(username: String)
+    @ValueSource(strings = ["User", "UsEr", "USER"])
+    fun `a username with uppercase letters is rejected`(username: String)
     {
         val result = Username.parseOrNull(username)
 
-        assertNotNull(result)
-        assertEquals(username, result.value)
+        assertNull(result)
     }
 }

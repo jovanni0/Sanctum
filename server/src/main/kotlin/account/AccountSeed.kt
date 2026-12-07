@@ -13,7 +13,8 @@ fun Application.seedAdminAccount(
     account_service: AccountService,
 )
 {
-    val admin_username = Username.parseOrNull("admin") ?: error("seed username is invalid")
+    val admin_username     = Username.parseOrNull("admin")            ?: error("seed username is invalid")
+    val admin_display_name = DisplayName.parseOrNull("Administrator") ?: error("seed display name is invalid")
 
     runBlocking()
     {
@@ -28,7 +29,7 @@ fun Application.seedAdminAccount(
 
         check(!is_name_taken) { "cannot seed admin: username '${admin_username.value}' is taken by a non-admin account" }
 
-        account_service.createAccount(admin_username, password, AccountRole.ADMIN)
+        account_service.createAccount(admin_username, admin_display_name, password, AccountRole.ADMIN)
 
         log.warn("no admin account found, created 'admin' from SEED_ADMIN_PASSWORD")
     }

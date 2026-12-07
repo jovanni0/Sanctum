@@ -7,10 +7,18 @@ import kotlin.uuid.Uuid
 
 @Serializable
 data class AccountResponse(
-    val id:         Uuid,
-    val username:   String,
-    val role:       AccountRole,
-    val created_at: String
+    val id:                  Uuid,
+    val username:            String,
+    val display_name:        String,
+    val role:                AccountRole,
+    val password_changed_at: String,
+    val created_at:          String
+)
+
+
+@Serializable
+data class DisplayNameUpdateRequest(
+    val display_name: String
 )
 
 
@@ -18,9 +26,11 @@ data class AccountResponse(
 fun AccountRow.toAccountResponse(): AccountResponse
 {
     return AccountResponse(
-        id         = this.id,
-        username   = this.username,
-        role       = this.role,
-        created_at = this.created_at.toString()
+        id                  = this.id,
+        username            = this.username,
+        display_name        = this.display_name,
+        role                = this.role,
+        password_changed_at = this.password_changed_at.toString(),
+        created_at          = this.created_at.toString()
     )
 }

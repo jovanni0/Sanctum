@@ -7,10 +7,12 @@ import      { AccountRole }     from "#lib/features/account/account-dtos.ts"
 
 
 const ACCOUNT = {
-    id:         "00000000-0000-0000-0000-000000000001",
-    username:   "reader",
-    role:       "USER",
-    created_at: "2026-01-01T00:00:00Z",
+    id:                  "00000000-0000-0000-0000-000000000001",
+    username:            "reader",
+    display_name:        "Reader",
+    role:                "USER",
+    password_changed_at: "2026-01-01T00:00:00Z",
+    created_at:          "2026-01-01T00:00:00Z",
 }
 
 
@@ -45,7 +47,7 @@ describe("AccountResponse.is", () =>
     })
 
 
-    it.each(["id", "username", "role", "created_at"])("rejects an account without %s", (field) =>
+    it.each(["id", "username", "display_name", "role", "password_changed_at", "created_at"])("rejects an account without %s", (field) =>
     {
         const without_field = Object.fromEntries(Object.entries(ACCOUNT).filter(([key]) => key !== field))
 

@@ -25,7 +25,10 @@ class InviteInvalidException
     : RequestException(HttpStatusCode.BadRequest, ErrorCode.INVITE_INVALID, "invite code is invalid, expired or used")
 
 class UsernameInvalidException
-    : RequestException(HttpStatusCode.BadRequest, ErrorCode.USERNAME_INVALID, "username not between 3-32 characters, contains leading/trailing whitespaces and contains other characters then `[a-z][A-Z][0-9]-_'+.`")
+    : RequestException(HttpStatusCode.BadRequest, ErrorCode.USERNAME_INVALID, "username is not 3-32 characters of `[a-z][0-9]_`")
+
+class DisplayNameInvalidException
+    : RequestException(HttpStatusCode.BadRequest, ErrorCode.DISPLAY_NAME_INVALID, "display name is empty, longer than 32 characters or contains control characters")
 
 class PasswordInvalidException
     : RequestException(HttpStatusCode.BadRequest, ErrorCode.PASSWORD_INVALID, "password is not between 8-128 characters")

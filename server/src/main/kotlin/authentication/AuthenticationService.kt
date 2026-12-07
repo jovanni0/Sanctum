@@ -3,9 +3,11 @@ package dev.jovanni0.sanctum.server.authentication
 import dev.jovanni0.sanctum.server.account.AccountRepository
 import dev.jovanni0.sanctum.server.account.AccountRole
 import dev.jovanni0.sanctum.server.account.AccountService
+import dev.jovanni0.sanctum.server.account.DisplayName
 import dev.jovanni0.sanctum.server.account.Username
 import dev.jovanni0.sanctum.server.database.sharedTransaction
 import dev.jovanni0.sanctum.server.error.CredentialsInvalidException
+import dev.jovanni0.sanctum.server.error.DisplayNameInvalidException
 import dev.jovanni0.sanctum.server.error.InviteInvalidException
 import dev.jovanni0.sanctum.server.error.PasswordInvalidException
 import dev.jovanni0.sanctum.server.error.UsernameInvalidException
@@ -51,7 +53,8 @@ class AuthenticationService(
             throw CredentialsInvalidException()
         }
 
-        val username_p = Username.parseOrNull(username)
+        // usernames are stored lowercase; login accepts any case
+        val username_p = Username.parseOrNull(username.lowercase())
         // Don't reveal information about possible valid usernames by returning early.
         val account = username_p?.let {
             sharedTransaction { account_repo.findByUsername(username_p) }
@@ -82,11 +85,12 @@ class AuthenticationService(
     /**
      *  Create the user and return a token.
      */
-    suspend fun signup(invite: String, username: String, password: String): String
+    suspend fun signup(invite: String, username: String, display_name: String, password: String): String
     {
-        val invite_code = InviteCode.parseOrNull(invite) ?: throw InviteInvalidException()
-        val username_p  = Username.parseOrNull(username) ?: throw UsernameInvalidException()
-        val now         = Instant.now(clock)
+        val invite_code    = InviteCode.parseOrNull(invite)         ?: throw InviteInvalidException()
+        val username_p     = Username.parseOrNull(username)         ?: throw UsernameInvalidException()
+        val display_name_p = DisplayName.parseOrNull(display_name)  ?: throw DisplayNameInvalidException()
+        val now            = Instant.now(clock)
 
         if (password.length !in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH)
         {
@@ -105,7 +109,7 @@ class AuthenticationService(
 
         val account = try
         {
-            account_service.createAccount(username_p, password, AccountRole.USER)
+            account_service.createAccount(username_p, display_name_p, password, AccountRole.USER)
             { account_id ->
 
                 if (!invite_repo.claim(invite_code, account_id, now))

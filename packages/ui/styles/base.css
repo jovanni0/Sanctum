@@ -18,6 +18,15 @@ html, body
 }
 
 
+/*
+*   For positioning the `Snackbar` component relative to another component.
+*/
+.snackbar-anchor
+{
+    anchor-name: --snackbar-anchor;
+}
+
+
 /* Reserve space both for the scrollbar itself and the space between the scrollbar and container contents. */
 ::-webkit-scrollbar
 {

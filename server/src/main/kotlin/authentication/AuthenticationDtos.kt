@@ -19,9 +19,10 @@ data class LoginResponse(
 
 @Serializable
 data class SignupRequest(
-    val invite_code: String,
-    val username:    String,
-    val password:    String,
+    val invite_code:  String,
+    val username:     String,
+    val display_name: String,
+    val password:     String,
 )
 
 

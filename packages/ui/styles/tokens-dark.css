@@ -11,13 +11,13 @@
   --text-danger-default: #e88f82; /** Error messages. */
   --text-danger-subtle: #99726c; /** Secondary error text. */
   --text-success-default: #9ac596; /** Success messages */
-  --text-neutral-faint: #726e68; /** Placeholders and disabled text. Not for content (about 3:1). */
-  --text-neutral-subtle: #afaaa3; /** Secondary text, captions, metadata. */
-  --text-neutral-default: #e7e2db; /** Body text and headings. */
+  --text-on-strong-brand: #9ac596;
   --text-on-strong-faint: #afaaa3;
   --text-on-strong-subtle: #ddd8d1; /** Secondary text on strong fills and on bg.surface.accent. */
   --text-on-strong-default: #f6f3ee; /** Text on any *.strong fill and on bg.surface.accent. */
-  --text-on-strong-brand: #9ac596;
+  --text-neutral-faint: #726e68; /** Placeholders and disabled text. Not for content (about 3:1). */
+  --text-neutral-subtle: #afaaa3; /** Secondary text, captions, metadata. */
+  --text-neutral-default: #e7e2db; /** Body text and headings. */
   --text-warning-default: #fbd480;
   --text-info-default: #97bae8;
   --bg-success-subtle: #232f22; /** Success message background */
@@ -28,18 +28,24 @@
   --bg-warning-default: #4e3a08;
   --bg-warning-subtle: #382904;
   --bg-brand-subtle: #232f22; /** Brand tint: active nav pill, selected states. */
+  --bg-brand-subtle-pressed: #2e442d;
   --bg-brand-strong: #4b7048; /** Primary buttons and other interactive elements that need to pop. Text on it: text.on-strong.* */
   --bg-brand-default: #2e442d;
   --bg-brand-strong-pressed: #42633f; /** Pressed state of bg.brand.strong */
   --bg-brand-disabled: rgba(66, 99, 63, 0.4); /** Disabled primary button. */
-  --bg-brand-subtle-pressed: #2e442d;
   --bg-info-subtle: #202c3b;
   --bg-info-default: #293e59;
+  --bg-tone-slate: #3f5d85; /** Decorative categorical colour (avatars, tags). Text on it: text.neutral.default */
+  --bg-tone-plum: #74466f; /** Decorative categorical colour (avatars, tags). Text on it: text.neutral.default */
+  --bg-tone-olive: #5e6a2c; /** Decorative categorical colour (avatars, tags). Text on it: text.neutral.default */
+  --bg-tone-clay: #9a4f32; /** Decorative categorical colour (avatars, tags). Text on it: text.neutral.default */
+  --bg-tone-teal: #2e6a65; /** Decorative categorical colour (avatars, tags). Text on it: text.neutral.default */
+  --bg-tone-ochre: #805e1e; /** Decorative categorical colour (avatars, tags). Text on it: text.neutral.default */
   --bg-surface-footer: #211e18;
+  --bg-surface-contrast: #403d38;
   --bg-surface-raised: #211e18; /** Cards, header, dialogs: one layer above the page. */
   --bg-surface-page: #16130f; /** Page background. */
   --bg-surface-accent: #382815; /** Brown section bands and the contact panel. Text on it: text.on-strong.* */
-  --bg-surface-contrast: #403d38;
   --bg-danger-subtle: #3b2521; /** Error message background. */
   --bg-danger-strong: #8f5148; /** Destructive buttons. Text on it: text.on-strong.* */
   --bg-danger-default: #602b24;

@@ -4,6 +4,13 @@
     import TextInput  from "@sanctum/ui/components/text-input.svelte"
     import ChevronRight from "@sanctum/ui/icons/chevron-right.svelte"
     import Snackbar     from "@sanctum/ui/components/snackbar.svelte"
+    import ListItem     from "@sanctum/ui/components/list-item-2.svelte"
+
+
+    function test(): void
+    {
+        console.log("test")
+    }
 
 
     const BUTTON_EMPHASIS      = ["filled", "brand"] as const
@@ -15,6 +22,10 @@
     const CONTENTS     = ["empty", "filled"] as const
 
     const SNACKBAR_ACTION = ["none", "text", "dismiss"] as const
+
+    const LIST_CAPTION  = ["Caption", undefined] as const
+    const LIST_EMPHASIS = ["plain", "danger"] as const
+    const LIST_ACTION   = [test, undefined] as const
 </script>
 
 
@@ -115,6 +126,42 @@
                 action_text = "Button"
             />
         {/each}
+    </section>
+
+    <section>
+        <h2>List Item</h2>
+        <table>
+            <thead>
+            <tr>
+                <th></th>
+                {#each LIST_ACTION as action (action)}
+                    {#each LIST_CAPTION as caption (caption)}
+                        <th>{ action } / { caption }</th>
+                    {/each}
+                {/each}
+            </tr>
+            </thead>
+            <tbody>
+            {#each LIST_CAPTION as caption (caption)}
+                {#each LIST_ACTION as action (action)}
+                    <tr>
+                        <th>{ caption } / { action }</th>
+                        {#each LIST_EMPHASIS as emphasis (emphasis)}
+                            <td>
+                                <ListItem
+                                    title = "Title"
+                                    {caption}
+                                    {emphasis}
+                                    href = { undefined }
+                                    onclick = { action }
+                                ></ListItem>
+                            </td>
+                        {/each}
+                    </tr>
+                {/each}
+            {/each}
+            </tbody>
+        </table>
     </section>
 </page-wrapper>
 

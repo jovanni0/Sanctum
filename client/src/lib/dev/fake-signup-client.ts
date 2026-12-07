@@ -22,13 +22,14 @@ export interface SignupScenario
         | "invite-invalid"
         | "username-taken"
         | "username-invalid"    // the server's rules reject what the client allowed
+        | "display-name-invalid"
         | "password-invalid"
         | "unreachable"
         | "timeout"
         | "server-error"
         | "not-json"
     account?: "ok" | "unauthorized" | "unreachable"     // GET /accounts/me after a successful signup
-    inputs?:  { invite?: string, username?: string, password?: string }  // what the gallery types; see SIGNUP_DEFAULT_INPUTS
+    inputs?:  { invite?: string, display_name?: string, username?: string, password?: string }  // what the gallery types; see SIGNUP_DEFAULT_INPUTS
     submit?:  boolean                                   // whether the gallery submits the form; defaults to true
 }
 
@@ -40,7 +41,7 @@ export const FAKE_TAKEN_USERNAMES = ["reader", "admin"]
 /**
  *  What the gallery types into the form, unless a scenario overrides it. Valid, and not a taken username.
  */
-export const SIGNUP_DEFAULT_INPUTS = { invite: "7K3M-9QXZ", username: "new-reader", password: "password123" }
+export const SIGNUP_DEFAULT_INPUTS = { invite: "7K3M-9QXZ", display_name: "New Reader", username: "new_reader", password: "password123" }
 
 export const SIGNUP_SCENARIOS: SignupScenario[] = [
     { slug: "idle",                   name: "idle: nothing submitted",                        delay_ms: 0,    signup: "check", submit: false },
@@ -54,14 +55,18 @@ export const SIGNUP_SCENARIOS: SignupScenario[] = [
     { slug: "username-too-short",     name: "username: too-short",                            delay_ms: 0, signup: "check", inputs: { username: "ab" } },
     { slug: "username-too-long",      name: "username: too-long",                             delay_ms: 0, signup: "check", inputs: { username: "a".repeat(33) } },
     { slug: "username-bad-character", name: "username: illegal-character",                    delay_ms: 0, signup: "check", inputs: { username: "re@der" } },
+    { slug: "display-name-empty",     name: "display name: empty",                            delay_ms: 0, signup: "check", inputs: { display_name: "   " } },
+    { slug: "display-name-too-long",  name: "display name: too-long",                         delay_ms: 0, signup: "check", inputs: { display_name: "n".repeat(33) } },
+    { slug: "display-name-control",   name: "display name: illegal-character",                delay_ms: 0, signup: "check", inputs: { display_name: "New\u0007Reader" } },
     { slug: "password-too-short",     name: "password: too-short",                            delay_ms: 0, signup: "check", inputs: { password: "short" } },
     { slug: "password-too-long",      name: "password: too-long",                             delay_ms: 0, signup: "check", inputs: { password: "p".repeat(129) } },
-    { slug: "all-fields-invalid",     name: "all three fields invalid at once",               delay_ms: 0, signup: "check", inputs: { invite: "7K3M", username: "re@der", password: "short" } },
+    { slug: "all-fields-invalid",     name: "all four fields invalid at once",                delay_ms: 0, signup: "check", inputs: { invite: "7K3M", display_name: "", username: "re@der", password: "short" } },
 
     // server answers
     { slug: "invite-invalid",         name: "invite-invalid: rejected by the server",         delay_ms: 600,  signup: "invite-invalid" },
     { slug: "username-taken",         name: "username-taken: already exists",                 delay_ms: 600,  signup: "check", inputs: { username: "reader" } },
     { slug: "username-invalid",       name: "username-invalid: server rejects it",            delay_ms: 600,  signup: "username-invalid" },
+    { slug: "display-name-invalid",   name: "display-name-invalid: server rejects it",        delay_ms: 600,  signup: "display-name-invalid" },
     { slug: "password-invalid",       name: "password-invalid: server rejects it",            delay_ms: 600,  signup: "password-invalid" },
     { slug: "unreachable",            name: "unreachable: server down",                       delay_ms: 300,  signup: "unreachable" },
     { slug: "timeout",                name: "timeout: no answer",                             delay_ms: 0,    signup: "timeout" },
@@ -80,7 +85,8 @@ export class FakeSignupClient implements HttpClient
 {
     private readonly scenario: SignupScenario
 
-    private created_username = "new-reader"
+    private created_username     = "new_reader"
+    private created_display_name = "New Reader"
 
 
 
@@ -140,14 +146,16 @@ export class FakeSignupClient implements HttpClient
     {
         if (!Fake.isRecord(body)
             || typeof body["invite_code"] !== "string"
-            || typeof body["username"]    !== "string"
-            || typeof body["password"]    !== "string")
+            || typeof body["username"]     !== "string"
+            || typeof body["display_name"] !== "string"
+            || typeof body["password"]     !== "string")
         {
-            throw new ApiError("REQUEST_MALFORMED", 400, "Expected invite_code, username and password as strings")
+            throw new ApiError("REQUEST_MALFORMED", 400, "Expected invite_code, username, display_name and password as strings")
         }
 
-        const invite   = body["invite_code"]
-        const username = body["username"]
+        const invite       = body["invite_code"]
+        const username     = body["username"]
+        const display_name = body["display_name"]
 
         switch (this.scenario.signup)
         {
@@ -162,12 +170,14 @@ export class FakeSignupClient implements HttpClient
                     throw new ApiError("USERNAME_TAKEN", 409, "Username is already taken")
                 }
 
-                this.created_username = username
+                this.created_username     = username
+                this.created_display_name = display_name
                 return { token: "fake-token" }
 
             case "invite-invalid":   throw new ApiError("INVITE_INVALID",   400, "Invite does not exist, is expired or has been used")
             case "username-taken":   throw new ApiError("USERNAME_TAKEN",   409, "Username is already taken")
-            case "username-invalid": throw new ApiError("USERNAME_INVALID", 400, "Username is not valid")
+            case "username-invalid":     throw new ApiError("USERNAME_INVALID",     400, "Username is not valid")
+            case "display-name-invalid": throw new ApiError("DISPLAY_NAME_INVALID", 400, "Display name is not valid")
             case "password-invalid": throw new ApiError("PASSWORD_INVALID", 400, "Password is not valid")
             case "unreachable":      throw new NetworkError("Could not reach the server")
             case "server-error":     throw new ApiError("INTERNAL", 500, "Internal server error")
@@ -186,10 +196,12 @@ export class FakeSignupClient implements HttpClient
         {
             case "ok":
                 return {
-                    id:         "00000000-0000-0000-0000-000000000002",
-                    username:   this.created_username,
-                    role:       "USER",
-                    created_at: new Date().toISOString(),
+                    id:                  "00000000-0000-0000-0000-000000000002",
+                    username:            this.created_username,
+                    display_name:        this.created_display_name,
+                    role:                "USER",
+                    password_changed_at: new Date().toISOString(),
+                    created_at:          new Date().toISOString(),
                 }
 
             case "unauthorized": throw new ApiError("UNAUTHORIZED", 401, "Token is invalid")

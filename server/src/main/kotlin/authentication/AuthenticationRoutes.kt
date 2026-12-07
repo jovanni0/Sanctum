@@ -26,7 +26,7 @@ fun Route.authenticationRoutes(
     {
         val request = call.receive<SignupRequest>()
 
-        val result = authentication_service.signup(request.invite_code, request.username, request.password)
+        val result = authentication_service.signup(request.invite_code, request.username, request.display_name, request.password)
 
         call.respond(HttpStatusCode.Created, SignupResponse(result))
     }

@@ -1,2 +1,12 @@
 GET {{base_url}}/accounts/me
 Authorization: Bearer {{auth_token}}
+
+
+### update display name
+PATCH {{base_url}}/accounts/me/display-name
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+    "display_name": "John Doe"
+}

@@ -12,16 +12,22 @@
         label,
         error,
         warning,
+        caption,
+        character_count,
+        max_characters,
         is_invalid   = false,
         is_mandatory = false,
         ...rest
     }: Omit<HTMLInputAttributes, "value"> & {
-        label:         string
-        value:         string
-        error?:        string | undefined
-        warning?:      string | undefined
-        is_invalid?:   boolean
-        is_mandatory?: boolean
+        label:            string
+        value:            string
+        error?:           string | undefined
+        warning?:         string | undefined
+        caption?:         string | undefined
+        character_count?: number | undefined
+        max_characters?:  number | undefined
+        is_invalid?:      boolean
+        is_mandatory?:    boolean
     } = $props()
 
 
@@ -31,9 +37,12 @@
     // (e.g. the username field when the message is shown under the password)
     const has_error   = $derived(is_invalid || (error !== undefined && error !== ""))
     const has_warning = $derived(!has_error && warning !== undefined && warning !== "")
-    const message     = $derived(has_error ? (error ?? "") : has_warning ? (warning ?? "") : "")
+    const has_caption = $derived(!has_warning && caption !== undefined && caption !== "")
+    const message     = $derived(has_error ? (error ?? "") : has_warning ? (warning ?? "") : has_caption ? (caption ?? "") : "")
     const is_password = $derived(type === "password")
     const input_type  = $derived(is_password && is_revealed ? "text" : type)
+    const has_counter = $derived(character_count !== undefined && max_characters !== undefined)
+    const is_over     = $derived(has_counter && (character_count ?? 0) > (max_characters ?? 0))
 </script>
 
 
@@ -72,11 +81,23 @@
         {/if}
     </fieldset>
 
-    <p
-        class         = "message"
-        class:error   = { has_error }
-        class:warning = { has_warning }
-    >{ message }</p>
+    <field-footer>
+        <p
+            class         = "message"
+            class:error   = { has_error }
+            class:warning = { has_warning }
+            class:caption = { has_caption }
+        >{ message }</p>
+
+        {#if has_counter}
+            <p
+                class       = "counter"
+                class:error = { is_over }
+            >
+                { character_count }/{ max_characters }
+            </p>
+        {/if}
+    </field-footer>
 </text-input>
 
 
@@ -172,20 +193,32 @@
             }
         }
 
-        p.message
+        field-footer
         {
-            font:         var(--typography-caption);
-            padding-left: var(--space-04);
-            min-height:   1lh;
+            display:               grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            column-gap:            var(--space-04);
+            padding:               0 var(--space-04);
+            font:                  var(--typography-caption);
+            min-height:            1lh;
 
-            &.error
+            p.counter
             {
-                color: var(--text-danger-default);
+                color:                var(--text-neutral-subtle);
+                font-variant-numeric: tabular-nums;
             }
 
-            &.warning
+            p.message
             {
-                color: var(--text-warning-default);
+                &.error
+                {
+                    color: var(--text-danger-default);
+                }
+
+                &.warning
+                {
+                    color: var(--text-warning-default);
+                }
             }
         }
     }

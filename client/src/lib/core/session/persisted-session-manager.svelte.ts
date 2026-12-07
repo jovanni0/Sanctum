@@ -62,6 +62,20 @@ export class PersistedSessionManager implements SessionManager
 
 
     /**
+     *  Updates the user data for the current session. Requires the session to be authenticated.
+     */
+    public async updateUser(user: AccountResponse): Promise<void>
+    {
+        if (this.current.kind !== "authenticated")
+        {
+            throw new Error("Cannot update user without being authenticated.")
+        }
+
+        await this.setSession(Session.authenticated(this.current.server, this.current.token, user))
+    }
+
+
+    /**
      *  Removes `token` and `user` info from the session if the session is authenticated.
      */
     public async signOut(): Promise<void>

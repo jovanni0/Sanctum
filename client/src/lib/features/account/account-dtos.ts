@@ -14,18 +14,28 @@ export const AccountRole =
 
 export interface AccountResponse
 {
-    id:         string,
-    username:   string,
-    role:       AccountRole,
-    created_at: string
+    id:                  string,
+    username:            string,
+    display_name:        string,
+    role:                AccountRole,
+    password_changed_at: string,
+    created_at:          string
 }
 
 export const AccountResponse =
 {
     is: Guard.object<AccountResponse>({
-        id:         Guard.string,
-        username:   Guard.string,
-        role:       AccountRole.is,
-        created_at: Guard.string
+        id:                  Guard.string,
+        username:            Guard.string,
+        display_name:        Guard.string,
+        role:                AccountRole.is,
+        password_changed_at: Guard.string,
+        created_at:          Guard.string
     })
+}
+
+
+export interface DisplayNameUpdateRequest
+{
+    display_name: string
 }

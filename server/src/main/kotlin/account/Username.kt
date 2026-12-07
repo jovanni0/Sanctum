@@ -7,7 +7,7 @@ value class Username private constructor(val value: String)
 {
     companion object
     {
-        private const val REGEX      = """^[a-zA-Z0-9_+'.-]+$"""
+        private const val REGEX      = """^[a-z0-9_]+$"""
         private const val MIN_LENGTH = 3
         private const val MAX_LENGTH = 32
 
@@ -16,7 +16,8 @@ value class Username private constructor(val value: String)
 
 
         /**
-         *  Checks the username has a valid format.
+         *  Checks the username has a valid format: 3-32 lowercase letters, digits or `_`. Does not change the case:
+         *  callers that accept any case (login) lowercase first.
          */
         fun parseOrNull(raw: String): Username?
         {

@@ -66,7 +66,8 @@ class SchemaOpsMigrationTests
         private fun createAccountWithEmptySchema(account_id: Uuid)
         {
             transaction {
-                exec(""" INSERT INTO account (id, username, password_hash) VALUES ('$account_id', '$account_id', 'hash') """)
+                val username = account_id.toHexString()     // 32 lowercase hex digits: a valid username
+                exec(""" INSERT INTO account (id, username, display_name, password_hash) VALUES ('$account_id', '$username', '$username', 'hash') """)
                 exec(""" CREATE SCHEMA "${account_id.asSanctumSchemaName()}" """)
             }
         }

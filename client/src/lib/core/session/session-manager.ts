@@ -13,4 +13,5 @@ export interface SessionManager
     signIn(token: string, user: AccountResponse): Promise<void>
     signOut(): Promise<void>
     disconnect(): Promise<void>
+    updateUser(user: AccountResponse): Promise<void>
 }

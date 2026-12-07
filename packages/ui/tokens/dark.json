@@ -43,6 +43,28 @@
         "$description": "Success messages"
       }
     },
+    "on-strong": {
+      "brand": {
+        "$value": "{color.green.300}",
+        "$type": "color",
+        "$description": ""
+      },
+      "faint": {
+        "$value": "{color.neutral.350}",
+        "$type": "color",
+        "$description": ""
+      },
+      "subtle": {
+        "$value": "{color.neutral.150}",
+        "$type": "color",
+        "$description": "Secondary text on strong fills and on bg.surface.accent."
+      },
+      "default": {
+        "$value": "{color.neutral.50}",
+        "$type": "color",
+        "$description": "Text on any *.strong fill and on bg.surface.accent."
+      }
+    },
     "neutral": {
       "faint": {
         "$value": "{color.neutral.550}",
@@ -58,28 +80,6 @@
         "$value": "{color.neutral.100}",
         "$type": "color",
         "$description": "Body text and headings."
-      }
-    },
-    "on-strong": {
-      "faint": {
-        "$value": "{color.neutral.350}",
-        "$type": "color",
-        "$description": ""
-      },
-      "subtle": {
-        "$value": "{color.neutral.150}",
-        "$type": "color",
-        "$description": "Secondary text on strong fills and on bg.surface.accent."
-      },
-      "default": {
-        "$value": "{color.neutral.50}",
-        "$type": "color",
-        "$description": "Text on any *.strong fill and on bg.surface.accent."
-      },
-      "brand": {
-        "$value": "{color.green.300}",
-        "$type": "color",
-        "$description": ""
       }
     },
     "warning": {
@@ -145,6 +145,11 @@
         "$type": "color",
         "$description": "Brand tint: active nav pill, selected states."
       },
+      "subtle-pressed": {
+        "$value": "{color.green.900}",
+        "$type": "color",
+        "$description": ""
+      },
       "strong": {
         "$value": "{color.green.600}",
         "$type": "color",
@@ -164,11 +169,6 @@
         "$value": "{color.alpha.brand.40}",
         "$type": "color",
         "$description": "Disabled primary button."
-      },
-      "subtle-pressed": {
-        "$value": "{color.green.900}",
-        "$type": "color",
-        "$description": ""
       }
     },
     "info": {
@@ -183,9 +183,46 @@
         "$description": ""
       }
     },
+    "tone": {
+      "slate": {
+        "$value": "{color.slate.700}",
+        "$type": "color",
+        "$description": "Decorative categorical colour (avatars, tags). Text on it: text.neutral.default"
+      },
+      "plum": {
+        "$value": "{color.plum.700}",
+        "$type": "color",
+        "$description": "Decorative categorical colour (avatars, tags). Text on it: text.neutral.default"
+      },
+      "olive": {
+        "$value": "{color.olive.700}",
+        "$type": "color",
+        "$description": "Decorative categorical colour (avatars, tags). Text on it: text.neutral.default"
+      },
+      "clay": {
+        "$value": "{color.clay.700}",
+        "$type": "color",
+        "$description": "Decorative categorical colour (avatars, tags). Text on it: text.neutral.default"
+      },
+      "teal": {
+        "$value": "{color.teal.700}",
+        "$type": "color",
+        "$description": "Decorative categorical colour (avatars, tags). Text on it: text.neutral.default"
+      },
+      "ochre": {
+        "$value": "{color.ochre.700}",
+        "$type": "color",
+        "$description": "Decorative categorical colour (avatars, tags). Text on it: text.neutral.default"
+      }
+    },
     "surface": {
       "footer": {
         "$value": "{color.neutral.975}",
+        "$type": "color",
+        "$description": ""
+      },
+      "contrast": {
+        "$value": "{color.neutral.900}",
         "$type": "color",
         "$description": ""
       },
@@ -203,11 +240,6 @@
         "$value": "{color.brown.950}",
         "$type": "color",
         "$description": "Brown section bands and the contact panel. Text on it: text.on-strong.*"
-      },
-      "contrast": {
-        "$value": "{color.neutral.900}",
-        "$type": "color",
-        "$description": ""
       }
     },
     "danger": {

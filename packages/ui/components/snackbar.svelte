@@ -8,11 +8,13 @@
         message,
         action_type,
         action_text,
+        class: class_name,
         onclick,
     }: {
         message:      string
         action_type:  "none" | "text" | "dismiss"
         action_text?: string
+        class?:       string
         onclick?:     () => void
     } = $props()
 </script>
@@ -22,6 +24,7 @@
 <snack-bar
     class:action-text    = { action_type === "text" }
     class:action-dismiss = { action_type === "dismiss" }
+    class                = {[ class_name ]}
 >
     <p class = "message">{ message }</p>
 

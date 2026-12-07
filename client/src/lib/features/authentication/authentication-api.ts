@@ -6,6 +6,7 @@ import      { ApiError }        from "#lib/core/http/api-error.ts"
 import      { NetworkError }    from "#lib/core/http/api-error.ts"
 import      { TimeoutError }    from "#lib/core/http/api-error.ts"
 import      { Username }        from "#lib/features/authentication/username.ts"
+import      { DisplayName }     from "#lib/features/authentication/display-name.ts"
 import      { InviteCode }      from "#lib/features/authentication/invite-code.ts"
 import      { NewPassword }     from "#lib/features/authentication/new-password.ts"
 
@@ -23,6 +24,7 @@ export type SignupOutcome =
     | { kind: "success", token: string }
     | { kind: "invite-invalid" }
     | { kind: "username-invalid" }
+    | { kind: "display-name-invalid" }
     | { kind: "password-invalid" }
     | { kind: "username-taken" }
     | { kind: "unreachable" }
@@ -95,7 +97,12 @@ export class AuthenticationApi
     /**
      *  Sends a `POST /auth/signup` request to the server with a timeout of `TIMEOUT`.
      */
-    public async signup(invite_code: InviteCode.Valid, username: Username.Valid, password: NewPassword.Valid): Promise<SignupOutcome>
+    public async signup(
+        invite_code:  InviteCode.Valid,
+        username:     Username.Valid,
+        display_name: DisplayName.Valid,
+        password:     NewPassword.Valid
+    ): Promise<SignupOutcome>
     {
         try
         {
@@ -105,7 +112,12 @@ export class AuthenticationApi
                 SignupResponse.is,
                 {
                     method:     "POST",
-                    body:       { invite_code: invite_code.value, username: username.value, password: password.value },
+                    body:       {
+                        invite_code:  invite_code.value,
+                        username:     username.value,
+                        display_name: display_name.value,
+                        password:     password.value,
+                    },
                     timeout_ms: this.TIMEOUT,
                 }
             )
@@ -117,7 +129,8 @@ export class AuthenticationApi
             if (error instanceof ApiError)
             {
                 if (error.code === "INVITE_INVALID")   return { kind: "invite-invalid" }
-                if (error.code === "USERNAME_INVALID") return { kind: "username-invalid" }
+                if (error.code === "USERNAME_INVALID")     return { kind: "username-invalid" }
+                if (error.code === "DISPLAY_NAME_INVALID") return { kind: "display-name-invalid" }
                 if (error.code === "PASSWORD_INVALID") return { kind: "password-invalid" }
                 if (error.code === "USERNAME_TAKEN")   return { kind: "username-taken" }
             }

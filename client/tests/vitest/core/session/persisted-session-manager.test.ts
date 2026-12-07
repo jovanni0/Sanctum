@@ -11,7 +11,7 @@ import      { vi }                      from "vitest"
 
 const SERVER  = { base_url: "http://10.0.0.5:7490", name: "NAS" }
 const TOKEN   = "token"
-const ACCOUNT = { id: "1", username: "1", role: "USER", created_at: "1"} as AccountResponse
+const ACCOUNT = { id: "1", username: "1", display_name: "1", role: "USER", password_changed_at: "1", created_at: "1"} as AccountResponse
 
 const SESSION_NONE          = Session.none()
 const SESSION_CONNECTED     = Session.connected(SERVER)

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import {session_manager} from "#lib/composition-root.ts"
+    import {navigation, session_manager} from "#lib/composition-root.ts"
     import Button from "@sanctum/ui/components/button.svelte"
 
 
@@ -10,6 +10,11 @@
     {
         void session_manager.signOut()
     }
+
+    $effect(() =>
+    {
+        navigation.goTo("/settings", true)
+    })
 </script>
 
 

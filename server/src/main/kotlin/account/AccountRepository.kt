@@ -8,6 +8,9 @@ import org.jetbrains.exposed.v1.jdbc.insertReturning
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.updateReturning
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
 import kotlin.uuid.Uuid
 
 
@@ -56,15 +59,24 @@ class AccountRepository
     /**
      *  Creates a new account.
      */
-    fun insert(id: Uuid, username: Username, password_hash: String, role: AccountRole): AccountRow
+    fun insert(
+        id:            Uuid,
+        username:      Username,
+        display_name:  DisplayName,
+        password_hash: String,
+        role:          AccountRole,
+        now:           Instant,
+    ): AccountRow
     {
         return AccountTable
             .insertReturning {
-                it[AccountTable.id]            = id
-                it[AccountTable.username]      = username.value
-                it[AccountTable.password_hash] = password_hash
-                it[AccountTable.role]          = role
-                it[AccountTable.token_version] = 1
+                it[AccountTable.id]                  = id
+                it[AccountTable.username]            = username.value
+                it[AccountTable.display_name]        = display_name.value
+                it[AccountTable.password_hash]       = password_hash
+                it[AccountTable.password_changed_at] = OffsetDateTime.ofInstant(now, ZoneOffset.UTC)
+                it[AccountTable.role]                = role
+                it[AccountTable.token_version]       = 1
             }
             .single()
             .toAccountRow()
@@ -73,20 +85,26 @@ class AccountRepository
 
     /**
      *  Update account data.
+     *  `password_changed_at` is separate from `password_hash` on purpose: re-hashing on login (a new hashing
+     *  algorithm or cost) replaces the hash without the user changing their password.
      */
     fun update(
-        id:            Uuid,
-        username:      FieldUpdate<Username>    = FieldUpdate.Keep,
-        password_hash: FieldUpdate<String>      = FieldUpdate.Keep,
-        role:          FieldUpdate<AccountRole> = FieldUpdate.Keep,
-        token_version: FieldUpdate<Int>         = FieldUpdate.Keep
+        id:                  Uuid,
+        username:            FieldUpdate<Username>    = FieldUpdate.Keep,
+        display_name:        FieldUpdate<DisplayName> = FieldUpdate.Keep,
+        password_hash:       FieldUpdate<String>      = FieldUpdate.Keep,
+        password_changed_at: FieldUpdate<Instant>     = FieldUpdate.Keep,
+        role:                FieldUpdate<AccountRole> = FieldUpdate.Keep,
+        token_version:       FieldUpdate<Int>         = FieldUpdate.Keep
     ): AccountRow?
     {
         return AccountTable
             .updateReturning(where = { AccountTable.id eq id})
             {
                 it.updateIfPresent(AccountTable.username, username.map { name -> name.value })
+                it.updateIfPresent(AccountTable.display_name, display_name.map { name -> name.value })
                 it.updateIfPresent(AccountTable.password_hash, password_hash)
+                it.updateIfPresent(AccountTable.password_changed_at, password_changed_at.map { time -> OffsetDateTime.ofInstant(time, ZoneOffset.UTC) })
                 it.updateIfPresent(AccountTable.role, role)
                 it.updateIfPresent(AccountTable.token_version, token_version)
             }

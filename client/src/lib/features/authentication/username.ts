@@ -34,11 +34,12 @@ export const Username =
     max_length: 32,
 
     /**
-     *  Parses the provided string and returns a `Username` object.
+     *  Parses the provided string and returns a `Username` object: 3-32 lowercase letters, digits or `_`.
+     *  Does not change the case: the signup field lowercases as the user types.
      */
     parse(raw: string): Username
     {
-        if (!/^[a-zA-Z0-9_+'.-]*$/.test(raw))        return { kind: "invalid", reason: "illegal-character" }
+        if (!/^[a-z0-9_]*$/.test(raw))        return { kind: "invalid", reason: "illegal-character" }
         if (raw.length < Username.min_length) return { kind: "invalid", reason: "too-short" }
         if (raw.length > Username.max_length) return { kind: "invalid", reason: "too-long" }
 

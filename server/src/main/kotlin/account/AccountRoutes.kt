@@ -4,9 +4,11 @@ import dev.jovanni0.sanctum.server.authentication.AccountPrincipal
 import dev.jovanni0.sanctum.server.error.UnauthorizedException
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.principal
+import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
+import io.ktor.server.routing.patch
 
 
 
@@ -21,6 +23,17 @@ fun Route.accountRoutes(
         // The only way a token was resolved to a valid principle but no account was found
         // after that is if the account was deleted in the meantime.
         val result = account_service.findById(account_id) ?: throw UnauthorizedException()
+
+        call.respond(result.toAccountResponse())
+    }
+
+
+    patch("/accounts/me/display-name")
+    {
+        val account_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
+        val request    = call.receive<DisplayNameUpdateRequest>()
+
+        val result = account_service.updateDisplayName(account_id, request.display_name)
 
         call.respond(result.toAccountResponse())
     }

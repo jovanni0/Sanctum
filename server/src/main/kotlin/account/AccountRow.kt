@@ -7,12 +7,14 @@ import kotlin.uuid.Uuid
 
 
 data class AccountRow(
-    val id:            Uuid,
-    val username:      String,
-    val password_hash: String,
-    val role:          AccountRole,
-    val token_version: Int,
-    val created_at:    Instant,
+    val id:                  Uuid,
+    val username:            String,
+    val display_name:        String,
+    val password_hash:       String,
+    val password_changed_at: Instant,
+    val role:                AccountRole,
+    val token_version:       Int,
+    val created_at:          Instant,
 )
 
 
@@ -27,12 +29,14 @@ data class AccountTokenInfo(
 fun ResultRow.toAccountRow(): AccountRow
 {
     return AccountRow(
-        id            = this[AccountTable.id],
-        username      = this[AccountTable.username],
-        password_hash = this[AccountTable.password_hash],
-        role          = this[AccountTable.role],
-        token_version = this[AccountTable.token_version],
-        created_at    = this[AccountTable.created_at].toInstant(),
+        id                  = this[AccountTable.id],
+        username            = this[AccountTable.username],
+        display_name        = this[AccountTable.display_name],
+        password_hash       = this[AccountTable.password_hash],
+        password_changed_at = this[AccountTable.password_changed_at].toInstant(),
+        role                = this[AccountTable.role],
+        token_version       = this[AccountTable.token_version],
+        created_at          = this[AccountTable.created_at].toInstant(),
     )
 }
 

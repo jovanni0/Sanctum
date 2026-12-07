@@ -8,6 +8,12 @@
   --radius-surface: 16px; /** Cards and raised panels */
   --radius-badge: 4px; /** Small badges and tags */
   --radius-pill: 9999px; /** Pills, chips, round buttons */
+  --size-icon-lg: 24px;
+  --size-icon-sm: 16px;
+  --size-icon-md: 20px;
+  --size-control-md: 48px; /** Default buttons and inputs */
+  --size-control-sm: 36px; /** Compact buttons and inputs */
+  --size-touch-target: 48px; /** Minimum tappable area (48 x 48) */
   --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
@@ -23,12 +29,6 @@
   --space-04: 16px;
   --space-01: 4px;
   --space-08: 32px;
-  --size-icon-lg: 24px;
-  --size-icon-sm: 16px;
-  --size-icon-md: 20px;
-  --size-control-md: 48px; /** Default buttons and inputs */
-  --size-control-sm: 36px; /** Compact buttons and inputs */
-  --size-touch-target: 48px; /** Minimum tappable area (48 x 48) */
   --border-width-focus: 2px; /** Focus rings */
   --border-width-default: 1px;
   --typography-label-sm: 500 14px/1.2 Manrope; /** Pills, small buttons */
@@ -58,13 +58,13 @@
   --text-danger-default: #842e25; /** Error messages. */
   --text-danger-subtle: #99726c; /** Secondary error text. */
   --text-success-default: #385837; /** Success messages */
-  --text-neutral-faint: #98938c; /** Placeholders and disabled text. Not for content (about 3:1). */
-  --text-neutral-subtle: #68645e; /** Secondary text, captions, metadata. */
-  --text-neutral-default: #2f2b24; /** Body text and headings. */
+  --text-on-strong-brand: #9ac596;
   --text-on-strong-faint: #afaaa3;
   --text-on-strong-subtle: #ddd8d1; /** Secondary text on strong fills and on bg.surface.accent. */
   --text-on-strong-default: #f6f3ee; /** Text on any *.strong fill and on bg.surface.accent. */
-  --text-on-strong-brand: #9ac596;
+  --text-neutral-faint: #98938c; /** Placeholders and disabled text. Not for content (about 3:1). */
+  --text-neutral-subtle: #68645e; /** Secondary text, captions, metadata. */
+  --text-neutral-default: #2f2b24; /** Body text and headings. */
   --text-warning-default: #705510;
   --text-info-default: #365b89;
   --bg-success-subtle: #d9e8d7; /** Success message background */
@@ -75,18 +75,24 @@
   --bg-warning-default: #f2cc79;
   --bg-warning-subtle: #f6ead0;
   --bg-brand-subtle: #d9e8d7; /** Brand tint: active nav pill, selected states. */
+  --bg-brand-subtle-pressed: #cbe0c9;
   --bg-brand-strong: #42633f; /** Primary buttons and other interactive elements that need to pop. Text on it: text.on-strong.* */
   --bg-brand-default: #cbe0c9;
   --bg-brand-strong-pressed: #385837; /** Pressed state of bg.brand.strong */
   --bg-brand-disabled: rgba(66, 99, 63, 0.4); /** Disabled primary button. */
-  --bg-brand-subtle-pressed: #cbe0c9;
   --bg-info-subtle: #d5e4f8;
   --bg-info-default: #bcd3f2;
+  --bg-tone-slate: #9fb4d1; /** Decorative categorical colour (avatars, tags). Text on it: text.neutral.default */
+  --bg-tone-plum: #c9a6c5; /** Decorative categorical colour (avatars, tags). Text on it: text.neutral.default */
+  --bg-tone-olive: #c7d19f; /** Decorative categorical colour (avatars, tags). Text on it: text.neutral.default */
+  --bg-tone-clay: #d8aa97; /** Decorative categorical colour (avatars, tags). Text on it: text.neutral.default */
+  --bg-tone-teal: #a1cecb; /** Decorative categorical colour (avatars, tags). Text on it: text.neutral.default */
+  --bg-tone-ochre: #dbc294; /** Decorative categorical colour (avatars, tags). Text on it: text.neutral.default */
   --bg-surface-footer: #2f2b24;
+  --bg-surface-contrast: #403d38;
   --bg-surface-raised: #fdfbf7; /** Cards, header, dialogs: one layer above the page. */
   --bg-surface-page: #f6f3ee; /** Page background. */
   --bg-surface-accent: #5b4226; /** Brown section bands and the contact panel. Text on it: text.on-strong.* */
-  --bg-surface-contrast: #403d38;
   --bg-danger-subtle: #f3ddd9; /** Error message background. */
   --bg-danger-strong: #8a4036; /** Destructive buttons. Text on it: text.on-strong.* */
   --bg-danger-default: #f1c5be;

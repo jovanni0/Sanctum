@@ -11,13 +11,16 @@ import      { SignupManager }     from "#lib/features/authentication/signup-mana
 
 
 const INVITE   = "7K3M9QXZ"
-const USERNAME = "reader"
+const USERNAME     = "reader"
+const DISPLAY_NAME = "Reader"
 const PASSWORD = "password123"
 const ACCOUNT: AccountResponse = {
-    id:         "00000000-0000-0000-0000-000000000002",
-    username:   USERNAME,
-    role:       "USER",
-    created_at: "2026-01-01T00:00:00Z",
+    id:                  "00000000-0000-0000-0000-000000000002",
+    username:            USERNAME,
+    display_name:        "Reader",
+    role:                "USER",
+    password_changed_at: "2026-01-01T00:00:00Z",
+    created_at:          "2026-01-01T00:00:00Z",
 }
 
 const Mock =
@@ -48,9 +51,9 @@ describe("local validation", () =>
     {
         const { manager } = Mock.setup()
 
-        await manager.check("7K3M", USERNAME, PASSWORD)
+        await manager.check("7K3M", USERNAME, DISPLAY_NAME, PASSWORD)
 
-        expect(manager.status).toEqual({ kind: "invalid-credentials", invite_error: "too-short", username_error: "none", password_error: "none" })
+        expect(manager.status).toEqual({ kind: "invalid-credentials", invite_error: "too-short", username_error: "none", display_name_error: "none", password_error: "none" })
     })
 
 
@@ -58,9 +61,9 @@ describe("local validation", () =>
     {
         const { manager } = Mock.setup()
 
-        await manager.check(INVITE, "re@der", PASSWORD)
+        await manager.check(INVITE, "re@der", DISPLAY_NAME, PASSWORD)
 
-        expect(manager.status).toEqual({ kind: "invalid-credentials", invite_error: "none", username_error: "illegal-character", password_error: "none" })
+        expect(manager.status).toEqual({ kind: "invalid-credentials", invite_error: "none", username_error: "illegal-character", display_name_error: "none", password_error: "none" })
     })
 
 
@@ -68,9 +71,31 @@ describe("local validation", () =>
     {
         const { manager } = Mock.setup()
 
-        await manager.check(INVITE, USERNAME, "short")
+        await manager.check(INVITE, USERNAME, DISPLAY_NAME, "short")
 
-        expect(manager.status).toEqual({ kind: "invalid-credentials", invite_error: "none", username_error: "none", password_error: "too-short" })
+        expect(manager.status).toEqual({ kind: "invalid-credentials", invite_error: "none", username_error: "none", display_name_error: "none", password_error: "too-short" })
+    })
+
+
+    it("a bad display name sets \"invalid-credentials\" with the display name reason", async () =>
+    {
+        const { manager } = Mock.setup()
+
+        await manager.check(INVITE, USERNAME, "   ", PASSWORD)
+
+        expect(manager.status).toEqual({ kind: "invalid-credentials", invite_error: "none", username_error: "none", display_name_error: "empty", password_error: "none" })
+    })
+
+
+    it("the display name is sent normalized", async () =>
+    {
+        const { manager, signup, account } = Mock.setup()
+        signup.mockResolvedValue({ kind: "success", token: "token" })
+        account.mockResolvedValue({ kind: "success", account: ACCOUNT })
+
+        await manager.check(INVITE, USERNAME, "  Big   Bad John ", PASSWORD)
+
+        expect(signup).toHaveBeenCalledWith(expect.anything(), expect.anything(), { kind: "valid", value: "Big Bad John" }, expect.anything())
     })
 
 
@@ -78,9 +103,9 @@ describe("local validation", () =>
     {
         const { manager } = Mock.setup()
 
-        await manager.check("7K3M", "re@der", "short")
+        await manager.check("7K3M", "re@der", DISPLAY_NAME, "short")
 
-        expect(manager.status).toEqual({ kind: "invalid-credentials", invite_error: "too-short", username_error: "illegal-character", password_error: "too-short" })
+        expect(manager.status).toEqual({ kind: "invalid-credentials", invite_error: "too-short", username_error: "illegal-character", display_name_error: "none", password_error: "too-short" })
     })
 
 
@@ -88,7 +113,7 @@ describe("local validation", () =>
     {
         const { manager, signup, account } = Mock.setup()
 
-        await manager.check("7K3M", USERNAME, PASSWORD)
+        await manager.check("7K3M", USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(signup).not.toHaveBeenCalled()
         expect(account).not.toHaveBeenCalled()
@@ -99,7 +124,7 @@ describe("local validation", () =>
     {
         const { manager } = Mock.setup(false)
 
-        await manager.check("7K3M", USERNAME, PASSWORD)
+        await manager.check("7K3M", USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(manager.status.kind).toBe("invalid-credentials")
     })
@@ -109,7 +134,7 @@ describe("local validation", () =>
     {
         const { manager, signup } = Mock.setup(false)
 
-        await manager.check(INVITE, USERNAME, PASSWORD)
+        await manager.check(INVITE, USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(manager.status).toEqual({ kind: "no-internet" })
         expect(signup).not.toHaveBeenCalled()
@@ -122,11 +147,12 @@ describe("local validation", () =>
         signup.mockResolvedValue({ kind: "success", token: "token" })
         account.mockResolvedValue({ kind: "success", account: ACCOUNT })
 
-        await manager.check(" 7k3m-9qxz ", USERNAME, PASSWORD)
+        await manager.check(" 7k3m-9qxz ", USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(signup).toHaveBeenCalledWith(
             { kind: "valid", value: INVITE },
             { kind: "valid", value: USERNAME },
+            { kind: "valid", value: DISPLAY_NAME },
             { kind: "valid", value: PASSWORD },
         )
     })
@@ -143,7 +169,7 @@ describe("requests", () =>
         signup.mockReturnValue(pending.promise)
         account.mockResolvedValue({ kind: "success", account: ACCOUNT })
 
-        const checking = manager.check(INVITE, USERNAME, PASSWORD)
+        const checking = manager.check(INVITE, USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(manager.status.kind).toBe("checking")
 
@@ -158,7 +184,7 @@ describe("requests", () =>
         signup.mockResolvedValue({ kind: "success", token: "token-from-signup" })
         account.mockResolvedValue({ kind: "success", account: ACCOUNT })
 
-        await manager.check(INVITE, USERNAME, PASSWORD)
+        await manager.check(INVITE, USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(account).toHaveBeenCalledWith("token-from-signup")
     })
@@ -170,7 +196,7 @@ describe("requests", () =>
         signup.mockResolvedValue({ kind: "success", token: "token" })
         account.mockResolvedValue({ kind: "success", account: ACCOUNT })
 
-        await manager.check(INVITE, USERNAME, PASSWORD)
+        await manager.check(INVITE, USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(manager.status).toEqual({ kind: "success", token: "token", account: ACCOUNT })
     })
@@ -181,7 +207,7 @@ describe("requests", () =>
         const { manager, signup, account } = Mock.setup()
         signup.mockResolvedValue({ kind: "username-taken" })
 
-        await manager.check(INVITE, USERNAME, PASSWORD)
+        await manager.check(INVITE, USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(account).not.toHaveBeenCalled()
     })
@@ -200,7 +226,7 @@ describe("requests", () =>
         const { manager, signup } = Mock.setup()
         signup.mockResolvedValue({ kind })
 
-        await manager.check(INVITE, USERNAME, PASSWORD)
+        await manager.check(INVITE, USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(manager.status).toEqual({ kind })
     })
@@ -216,7 +242,7 @@ describe("requests", () =>
         signup.mockResolvedValue({ kind: "success", token: "token" })
         account.mockResolvedValue({ kind })
 
-        await manager.check(INVITE, USERNAME, PASSWORD)
+        await manager.check(INVITE, USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(manager.status).toEqual({ kind })
     })
@@ -231,8 +257,8 @@ describe("requests", () =>
             .mockResolvedValueOnce({ kind: "success", token: "second-token" })
         account.mockResolvedValue({ kind: "success", account: ACCOUNT })
 
-        const first_check = manager.check(INVITE, "first", PASSWORD)
-        await manager.check(INVITE, "second", PASSWORD)
+        const first_check = manager.check(INVITE, "first", DISPLAY_NAME, PASSWORD)
+        await manager.check(INVITE, "second", DISPLAY_NAME, PASSWORD)
 
         first.resolve({ kind: "timeout" })
         await first_check

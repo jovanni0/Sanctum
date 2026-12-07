@@ -8,6 +8,7 @@ import      { AuthenticationApi }       from "#lib/features/authentication/authe
 import      { InviteCode }              from "#lib/features/authentication/invite-code.ts"
 import      { NewPassword }             from "#lib/features/authentication/new-password.ts"
 import      { Username }                from "#lib/features/authentication/username.ts"
+import      { DisplayName }             from "#lib/features/authentication/display-name.ts"
 import      { ApiError }                from "#lib/core/http/api-error.ts"
 import      { NetworkError }            from "#lib/core/http/api-error.ts"
 import      { TimeoutError }            from "#lib/core/http/api-error.ts"
@@ -55,12 +56,15 @@ const BASE_URL = "http://10.10.10.10:7490"
 const TOKEN    = "jwt-token"
 const INVITE   = Mock.valid(InviteCode.parse("7K3M9QXZ"))
 const USERNAME = Mock.valid(Username.parse("reader"))
+const DISPLAY_NAME = Mock.valid(DisplayName.parse("Reader"))
 const PASSWORD = Mock.valid(NewPassword.parse("password123"))
 const ACCOUNT: AccountResponse = {
-    id:         "00000000-0000-0000-0000-000000000001",
-    username:   "reader",
-    role:       "USER",
-    created_at: "2026-01-01T00:00:00Z",
+    id:                  "00000000-0000-0000-0000-000000000001",
+    username:            "reader",
+    display_name:        "Reader",
+    role:                "USER",
+    password_changed_at: "2026-01-01T00:00:00Z",
+    created_at:          "2026-01-01T00:00:00Z",
 }
 
 /**
@@ -135,20 +139,20 @@ describe("AuthenticationApi.signup", () =>
     {
         const http = Mock.respondingWith({ token: TOKEN })
 
-        await new AuthenticationApi(http, BASE_URL).signup(INVITE, USERNAME, PASSWORD)
+        await new AuthenticationApi(http, BASE_URL).signup(INVITE, USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(http.json).toHaveBeenCalledWith(BASE_URL, "/auth/signup", SignupResponse.is, expect.objectContaining({ method: "POST", timeout_ms: 10_000 }))
     })
 
 
-    it("the body is exactly { invite_code, username, password } as plain strings", async () =>
+    it("the body is exactly { invite_code, username, display_name, password } as plain strings", async () =>
     {
         const http = Mock.respondingWith({ token: TOKEN })
 
-        await new AuthenticationApi(http, BASE_URL).signup(INVITE, USERNAME, PASSWORD)
+        await new AuthenticationApi(http, BASE_URL).signup(INVITE, USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(http.json).toHaveBeenCalledWith(BASE_URL, "/auth/signup", SignupResponse.is, expect.objectContaining({
-            body: { invite_code: "7K3M9QXZ", username: "reader", password: "password123" },
+            body: { invite_code: "7K3M9QXZ", username: "reader", display_name: "Reader", password: "password123" },
         }))
     })
 
@@ -157,7 +161,7 @@ describe("AuthenticationApi.signup", () =>
     {
         const http = Mock.respondingWith({ token: TOKEN })
 
-        const outcome = await new AuthenticationApi(http, BASE_URL).signup(INVITE, USERNAME, PASSWORD)
+        const outcome = await new AuthenticationApi(http, BASE_URL).signup(INVITE, USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(outcome).toEqual({ kind: "success", token: TOKEN })
     })
@@ -165,14 +169,15 @@ describe("AuthenticationApi.signup", () =>
 
     it.each([
         ["INVITE_INVALID",   "invite-invalid",   400],
-        ["USERNAME_INVALID", "username-invalid", 400],
+        ["USERNAME_INVALID",     "username-invalid",     400],
+        ["DISPLAY_NAME_INVALID", "display-name-invalid", 400],
         ["PASSWORD_INVALID", "password-invalid", 400],
         ["USERNAME_TAKEN",   "username-taken",   409],
     ] as const)("a %s error returns \"%s\"", async (code, kind, status) =>
     {
         const http = Mock.failingWith(new ApiError(code, status, ""))
 
-        const outcome = await new AuthenticationApi(http, BASE_URL).signup(INVITE, USERNAME, PASSWORD)
+        const outcome = await new AuthenticationApi(http, BASE_URL).signup(INVITE, USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(outcome).toEqual({ kind })
     })
@@ -180,7 +185,7 @@ describe("AuthenticationApi.signup", () =>
 
     it.each(TRANSPORT_FAILURES)("%s returns \"%s\"", async (_name, kind, error) =>
     {
-        const outcome = await new AuthenticationApi(Mock.failingWith(error), BASE_URL).signup(INVITE, USERNAME, PASSWORD)
+        const outcome = await new AuthenticationApi(Mock.failingWith(error), BASE_URL).signup(INVITE, USERNAME, DISPLAY_NAME, PASSWORD)
 
         expect(outcome).toEqual({ kind })
     })
