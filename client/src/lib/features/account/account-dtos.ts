@@ -39,3 +39,10 @@ export interface DisplayNameUpdateRequest
 {
     display_name: string
 }
+
+
+export interface UsernameUpdateRequest
+{
+    new_username:     string,
+    current_password: string,
+}

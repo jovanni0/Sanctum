@@ -19,10 +19,12 @@ export declare namespace Username
 }
 
 
+
 /**
  *  The `Username` type.
  */
 export type Username = Username.Valid | Username.Invalid
+
 
 
 /**
@@ -32,6 +34,7 @@ export const Username =
 {
     min_length: 3,
     max_length: 32,
+
 
     /**
      *  Parses the provided string and returns a `Username` object: 3-32 lowercase letters, digits or `_`.
@@ -44,5 +47,14 @@ export const Username =
         if (raw.length > Username.max_length) return { kind: "invalid", reason: "too-long" }
 
         return { kind: "valid", value: raw }
-    }
+    },
+
+
+    /**
+     *  Counts user-perceived characters, so an emoji made of several code points counts as one.
+     */
+    length(value: string): number
+    {
+        return [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(value)].length
+    },
 }

@@ -16,6 +16,7 @@ export const ERROR_CODES = [
     "DISPLAY_NAME_INVALID",
     "USERNAME_TAKEN",
     "PASSWORD_INVALID",
+    "PASSWORD_INCORRECT",
     "INTERNAL",
 ] as const
 

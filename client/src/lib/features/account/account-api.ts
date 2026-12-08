@@ -1,7 +1,12 @@
 import {DisplayName} from "#lib/features/authentication/display-name.ts";
-import {AccountResponse, type DisplayNameUpdateRequest} from "#lib/features/account/account-dtos.ts";
+import {
+    AccountResponse,
+    type DisplayNameUpdateRequest,
+    type UsernameUpdateRequest
+} from "#lib/features/account/account-dtos.ts";
 import {ApiError, NetworkError, TimeoutError} from "#lib/core/http/api-error.ts";
 import type {ServerClient} from "#lib/core/http/server-client.ts";
+import {Username} from "#lib/features/authentication/username.ts";
 
 
 
@@ -13,12 +18,24 @@ export type UpdateDisplayNameOutcome =
     | { kind: "error" }
 
 
+export type UpdateUsernameOutcome =
+    | { kind: "success", account: AccountResponse }
+    | { kind: "username-invalid" }
+    | { kind: "username-taken" }
+    | { kind: "password-incorrect" }
+    | { kind: "unreachable" }
+    | { kind: "timeout" }
+    | { kind: "error" }
+
+
+
 
 export class AccountApi
 {
     private readonly server_client: ServerClient
 
-    public readonly timeout_ms = 2_000
+    public readonly short_timeout_ms = 2_000
+    public readonly long_timeout_ms  = 10_000
 
 
 
@@ -44,7 +61,7 @@ export class AccountApi
                 {
                     method:     "PATCH",
                     body:       { display_name: display_name.value } satisfies DisplayNameUpdateRequest,
-                    timeout_ms: this.timeout_ms
+                    timeout_ms: this.short_timeout_ms
                 }
             )
 
@@ -58,6 +75,39 @@ export class AccountApi
             }
 
             return this.transportOutcome(error, "display name update failed")
+        }
+    }
+
+
+    /**
+     *  Update the username.
+     */
+    public async updateUsername(username: Username.Valid, password: string): Promise<UpdateUsernameOutcome>
+    {
+        try
+        {
+            const response = await this.server_client.json<AccountResponse>(
+                "/accounts/me/username",
+                AccountResponse.is,
+                {
+                    method:     "PUT",
+                    body:       { new_username: username.value, current_password: password } satisfies UsernameUpdateRequest,
+                    timeout_ms: this.long_timeout_ms
+                }
+            )
+
+            return { kind: "success", account: response }
+        }
+        catch (error)
+        {
+            if (error instanceof ApiError)
+            {
+                if (error.code === "USERNAME_INVALID")   return { kind: "username-invalid" }
+                if (error.code === "USERNAME_TAKEN")     return { kind: "username-taken" }
+                if (error.code === "PASSWORD_INCORRECT") return { kind: "password-incorrect" }
+            }
+
+            return this.transportOutcome(error, "username update failed")
         }
     }
 
