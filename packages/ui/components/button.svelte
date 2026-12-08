@@ -15,7 +15,7 @@
         onclick,
         children,
     }: {
-        emphasis?: "filled" | "brand"
+        emphasis?: "filled" | "brand" | "danger"
         size?:     "md" | "sm"
         state?:    "default" | "loading" | "disabled"
         href?:     string
@@ -146,6 +146,23 @@
             {
                 cursor: default;
                 color:  var(--text-brand-disabled);
+            }
+        }
+
+        &.danger
+        {
+            background-color: var(--bg-danger-strong);
+            color:            var(--text-on-strong-default);
+
+            &.default:active
+            {
+                background-color: var(--bg-danger-strong);
+            }
+
+            &.disabled
+            {
+                cursor:           default;
+                background-color: var(--bg-danger-default);
             }
         }
 

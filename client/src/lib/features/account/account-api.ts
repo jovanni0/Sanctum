@@ -1,3 +1,4 @@
+import type { AccountDeleteRequest }     from "#lib/features/account/account-dtos.ts"
 import type { DisplayNameUpdateRequest } from "#lib/features/account/account-dtos.ts"
 import type { PasswordUpdateRequest}     from "#lib/features/account/account-dtos.ts"
 import type { UsernameUpdateRequest }    from "#lib/features/account/account-dtos.ts"
@@ -35,6 +36,15 @@ export type PasswordUpdateOutcome =
     | { kind: "success", account: AccountResponse, token: string }
     | { kind: "password-incorrect" }
     | { kind: "password-invalid" }
+    | { kind: "unreachable" }
+    | { kind: "timeout" }
+    | { kind: "error" }
+
+
+export type AccountDeleteOutcome =
+    | { kind: "success" }
+    | { kind: "password-incorrect" }
+    | { kind: "last-admin" }
     | { kind: "unreachable" }
     | { kind: "timeout" }
     | { kind: "error" }
@@ -152,6 +162,37 @@ export class AccountApi
             }
 
             return this.transportOutcome(error, "password update failed")
+        }
+    }
+
+
+    /**
+     *  Delete the account and it's data.
+     */
+    public async deleteAccount(current_password: string): Promise<AccountDeleteOutcome>
+    {
+        try
+        {
+            const response = await this.server_client.none(
+                "/accounts/me",
+                {
+                    method:     "DELETE",
+                    body:       { current_password } satisfies AccountDeleteRequest,
+                    timeout_ms: this.long_timeout_ms
+                }
+            )
+
+            return { kind: "success" }
+        }
+        catch (error)
+        {
+            if (error instanceof ApiError)
+            {
+                if (error.code === "PASSWORD_INCORRECT") return { kind: "password-incorrect" }
+                if (error.code === "LAST_ADMIN")         return { kind: "last-admin" }
+            }
+
+            return this.transportOutcome(error, "account deletion failed")
         }
     }
 

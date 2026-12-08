@@ -30,7 +30,7 @@ fun Route.accountRoutes(
     }
 
 
-    delete("/account/me")
+    delete("/accounts/me")
     {
         val account_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
         val request    = call.receive<AccountDeleteRequest>()

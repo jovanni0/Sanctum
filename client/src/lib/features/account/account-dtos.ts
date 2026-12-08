@@ -68,3 +68,9 @@ export const PasswordUpdateResponse =
         account: AccountResponse.is
     })
 }
+
+
+export interface AccountDeleteRequest
+{
+    current_password: string
+}
