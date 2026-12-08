@@ -7,6 +7,10 @@ import      { page }                      from "$app/state"
 import      { Navigation }                from "#lib/core/navigation.ts"
 import      { App as CapacitorApp }       from "@capacitor/app"
 import      { SnackbarQueue }             from "#lib/core/snackbar-queue.svelte.ts"
+import      { AccountSync }               from "#lib/features/account/account-sync.ts"
+import      { AccountApi }                from "#lib/features/account/account-api.ts"
+import      { SessionServerClient }       from "#lib/core/http/session-server-client.ts"
+import      { OpenHttpClient }            from "#lib/core/http/open-http-client.ts"
 
 
 
@@ -20,3 +24,15 @@ export const navigation = new Navigation({
     history:    { back: () => { history.back() } },
 })
 export const snackbar_queue = new SnackbarQueue()
+
+
+let account_sync: AccountSync | null = null
+const http_client   = new OpenHttpClient()
+const server_client = new SessionServerClient(http_client, session_manager, () => { void account_sync?.refresh() })
+const account_api   = new AccountApi(server_client)
+account_sync = new AccountSync(session_manager, account_api)
+
+export {
+    account_sync,
+    server_client,
+}

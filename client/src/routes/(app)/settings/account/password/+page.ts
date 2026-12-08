@@ -3,10 +3,9 @@ import      { dev }                     from "$app/env"
 import      { session_manager }         from "#lib/composition-root.ts"
 import      { navigation }              from "#lib/composition-root.ts"
 import      { snackbar_queue }          from "#lib/composition-root.ts"
+import      { server_client }           from "#lib/composition-root.ts"
 import      { PasswordManager }         from "#lib/features/account/password-manager.svelte.ts"
 import      { AccountApi }              from "#lib/features/account/account-api.ts"
-import      { SessionServerClient }     from "#lib/core/http/session-server-client.ts"
-import      { OpenHttpClient }          from "#lib/core/http/open-http-client.ts"
 import      { MemorySessionStorage }    from "#lib/core/session/memory-session-storage.ts"
 import      { PersistedSessionManager } from "#lib/core/session/persisted-session-manager.svelte.ts"
 import      { Session }                 from "#lib/core/session/session.ts"
@@ -49,8 +48,6 @@ export const load: PageLoad = async ({ url }) =>
         }
     }
 
-    const http_client   = new OpenHttpClient()
-    const server_client = new SessionServerClient(http_client, session_manager)
     const account_api   = new AccountApi(server_client)
 
     return {

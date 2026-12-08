@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { LayoutProps }     from "./$types"
-    import      { session_manager } from "#lib/composition-root.ts"
+    import {account_sync, session_manager} from "#lib/composition-root.ts"
     import      { snackbar_queue }  from "#lib/composition-root.ts"
     import      { afterNavigate }   from "$app/navigation"
     import      { page }            from "$app/state"
@@ -70,6 +70,17 @@
         const listener = CapApp.addListener("backButton", () => void navigation.onNativeBack())
 
         return () => void listener.then(handle => handle.remove())
+    })
+
+
+    /**
+     *  Register handler for refreshing the account data.
+     */
+    onMount(() =>
+    {
+        void account_sync.refresh()
+
+        CapApp.addListener("resume", () => void account_sync.refresh())
     })
 </script>
 

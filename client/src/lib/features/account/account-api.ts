@@ -3,6 +3,7 @@ import type { DisplayNameUpdateRequest } from "#lib/features/account/account-dto
 import type { PasswordUpdateRequest}     from "#lib/features/account/account-dtos.ts"
 import type { UsernameUpdateRequest }    from "#lib/features/account/account-dtos.ts"
 import type { ServerClient}              from "#lib/core/http/server-client.ts"
+import type { AccountOutcome }           from "#lib/features/authentication/authentication-api.ts"
 import type { NewPassword}               from "#lib/features/authentication/new-password.ts"
 import      { DisplayName}               from "#lib/features/authentication/display-name.ts"
 import      { AccountResponse }          from "#lib/features/account/account-dtos.ts"
@@ -75,6 +76,22 @@ export class AccountApi
     public constructor(server_client: ServerClient)
     {
         this.server_client = server_client
+    }
+
+
+
+    public async account(): Promise<AccountOutcome>
+    {
+        try
+        {
+            const account = await this.server_client.json<AccountResponse>("/accounts/me", AccountResponse.is)
+
+            return { kind: "success", account }
+        }
+        catch (error)
+        {
+            return this.transportOutcome(error, "account fetch failed")
+        }
     }
 
 
