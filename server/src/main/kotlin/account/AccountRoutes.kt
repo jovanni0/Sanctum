@@ -2,7 +2,6 @@ package dev.jovanni0.sanctum.server.account
 
 import dev.jovanni0.sanctum.server.authentication.AccountPrincipal
 import dev.jovanni0.sanctum.server.error.UnauthorizedException
-import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.principal
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
@@ -48,5 +47,16 @@ fun Route.accountRoutes(
         val result = account_service.updateUsername(account_id, request.new_username, request.current_password)
 
         call.respond(result.toAccountResponse())
+    }
+
+
+    put("/accounts/me/password")
+    {
+        val account_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
+        val request    = call.receive<PasswordUpdateRequest>()
+
+        val result = account_service.updatePassword(account_id, request.current_password, request.new_password)
+
+        call.respond(result.toPasswordUpdateResponse())
     }
 }

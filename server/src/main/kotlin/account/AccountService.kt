@@ -1,5 +1,8 @@
 package dev.jovanni0.sanctum.server.account
 
+import dev.jovanni0.sanctum.server.authentication.AuthenticationService.Companion.MAX_PASSWORD_LENGTH
+import dev.jovanni0.sanctum.server.authentication.AuthenticationService.Companion.MIN_PASSWORD_LENGTH
+import dev.jovanni0.sanctum.server.authentication.JwtService
 import dev.jovanni0.sanctum.server.authentication.PasswordHasher
 import dev.jovanni0.sanctum.server.authentication.PasswordState
 import dev.jovanni0.sanctum.server.database.SchemaOps
@@ -7,6 +10,7 @@ import dev.jovanni0.sanctum.server.database.UniqueViolation
 import dev.jovanni0.sanctum.server.database.sharedTransaction
 import dev.jovanni0.sanctum.server.error.DisplayNameInvalidException
 import dev.jovanni0.sanctum.server.error.PasswordIncorrectException
+import dev.jovanni0.sanctum.server.error.PasswordInvalidException
 import dev.jovanni0.sanctum.server.error.UnauthorizedException
 import dev.jovanni0.sanctum.server.error.UsernameInvalidException
 import dev.jovanni0.sanctum.server.error.UsernameTakenException
@@ -22,10 +26,27 @@ import kotlin.uuid.Uuid
 
 
 
+data class PasswordChangedResult(
+    val token:   String,
+    val account: AccountRow
+)
+{
+    fun toPasswordUpdateResponse(): PasswordUpdatedResponse
+    {
+        return PasswordUpdatedResponse(
+            token   = this.token,
+            account = this.account.toAccountResponse()
+        )
+    }
+}
+
+
+
 class AccountService(
     private val account_repo: AccountRepository,
     private val schema_ops:   SchemaOps,
     private val clock:        Clock,
+    private val jwt_service:  JwtService,
 )
 {
     /**
@@ -140,6 +161,65 @@ class AccountService(
 
             throw exception
         }
+    }
+
+
+    /**
+     *  Update the account's password.
+     *  If the new password length is not between `MIN_PASSWORD_LENGTH` and `MAX_PASSWORD_LENGTH` throws `PasswordInvalidException`
+     *  If the account is not found throws `UnauthorizedException`.
+     *  If the current password does not match throws `PasswordIncorrectException`.
+     */
+    suspend fun updatePassword(account_id: Uuid, current_password: String, new_password: String): PasswordChangedResult
+    {
+        // too long to be a real password: refuse before spending time hashing it
+        if (current_password.length > MAX_PASSWORD_LENGTH)
+        {
+            throw PasswordIncorrectException()
+        }
+
+        if (new_password.length !in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH)
+        {
+            throw PasswordInvalidException()
+        }
+
+        val account = sharedTransaction { account_repo.findById(account_id) } ?: throw UnauthorizedException()
+
+        val password_state = withContext(Dispatchers.Default)
+        {
+            PasswordHasher.checkHash(current_password, account.password_hash)
+        }
+
+        if (password_state is PasswordState.Rejected)
+        {
+            throw PasswordIncorrectException()
+        }
+
+        if (new_password == current_password)
+        {
+            throw PasswordInvalidException()
+        }
+
+        val new_hash = withContext(Dispatchers.Default)
+        {
+            PasswordHasher.hash(new_password)
+        }
+
+        val updated = sharedTransaction()
+        {
+            account_repo.update(
+                account_id,
+                password_hash       = FieldUpdate.Replace(new_hash),
+                password_changed_at = FieldUpdate.Replace(Instant.now(clock)),
+                token_version       = FieldUpdate.Replace(account.token_version + 1)
+            )
+        }
+            ?: throw UnauthorizedException()
+
+        return PasswordChangedResult(
+            account = updated,
+            token   = jwt_service.createToken(updated.id, updated.token_version)
+        )
     }
 
 

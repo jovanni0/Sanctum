@@ -29,6 +29,20 @@ data class UsernameUpdateRequest(
 )
 
 
+@Serializable
+data class PasswordUpdateRequest(
+    val current_password: String,
+    val new_password:     String,
+)
+
+
+@Serializable
+data class PasswordUpdatedResponse(
+    val token:   String,
+    val account: AccountResponse
+)
+
+
 
 fun AccountRow.toAccountResponse(): AccountResponse
 {

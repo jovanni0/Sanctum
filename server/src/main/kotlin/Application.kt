@@ -45,7 +45,7 @@ fun Application.module(config: ServerConfig)
 
     val jwt_service     = JwtService(config.auth)
     val schema_ops      = SchemaOps(data_source, migration_location)
-    val account_service = AccountService(account_repo, schema_ops, clock)
+    val account_service = AccountService(account_repo, schema_ops, clock, jwt_service)
     val auth_service    = AuthenticationService(account_repo, invite_repo, jwt_service, account_service, clock)
     val invite_service  = InviteService(clock, invite_repo)
 
