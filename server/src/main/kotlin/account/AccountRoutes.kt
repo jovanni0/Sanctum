@@ -1,6 +1,7 @@
 package dev.jovanni0.sanctum.server.account
 
 import dev.jovanni0.sanctum.server.authentication.AccountPrincipal
+import dev.jovanni0.sanctum.server.authorization.requireRole
 import dev.jovanni0.sanctum.server.error.UnauthorizedException
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.principal
@@ -10,6 +11,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.patch
+import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 
 
@@ -72,5 +74,18 @@ fun Route.accountRoutes(
         val result = account_service.updatePassword(account_id, request.current_password, request.new_password)
 
         call.respond(result.toPasswordUpdateResponse())
+    }
+
+
+    requireRole(AccountRole.ADMIN)
+    {
+        post("/accounts/me/demote")
+        {
+            val account_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
+
+            val result = account_service.demoteAccount(account_id)
+
+            call.respond(result.toAccountResponse())
+        }
     }
 }

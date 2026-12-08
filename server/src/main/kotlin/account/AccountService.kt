@@ -228,6 +228,7 @@ class AccountService(
      *  If the new password length is not between `MIN_PASSWORD_LENGTH` and `MAX_PASSWORD_LENGTH` throws `PasswordInvalidException`
      *  If the account is not found throws `UnauthorizedException`.
      *  If the current password does not match throws `PasswordIncorrectException`.
+     *  If the account is the last admin throws `LastAdminException`.
      */
     suspend fun deleteAccount(account_id: Uuid, current_password: String)
     {
@@ -259,6 +260,27 @@ class AccountService(
 
             account_repo.delete(account_id)
             schema_ops.dropTenantSchema(this, account_id)
+        }
+    }
+
+
+    /**
+     *  Demote the account to USER.
+     *  If the account is the last admin throws `LastAdminException`.
+     */
+    suspend fun demoteAccount(account_id: Uuid): AccountRow
+    {
+        return sharedTransaction()
+        {
+            val admin_ids = account_repo.lockAdminIds()
+
+            if (admin_ids == listOf(account_id))
+            {
+                throw LastAdminException(account_id)
+            }
+
+            account_repo.update(account_id, role = FieldUpdate.Replace(AccountRole.USER))
+                ?: throw UnauthorizedException()
         }
     }
 
