@@ -43,6 +43,28 @@ export interface DisplayNameUpdateRequest
 
 export interface UsernameUpdateRequest
 {
-    new_username:     string,
-    current_password: string,
+    new_username:     string
+    current_password: string
+}
+
+
+export interface PasswordUpdateRequest
+{
+    current_password: string
+    new_password:     string
+}
+
+
+export interface PasswordUpdateResponse
+{
+    token:   string
+    account: AccountResponse
+}
+
+export const PasswordUpdateResponse =
+{
+    is: Guard.object<PasswordUpdateResponse>({
+        token:   Guard.string,
+        account: AccountResponse.is
+    })
 }

@@ -1,12 +1,15 @@
-import {DisplayName} from "#lib/features/authentication/display-name.ts";
-import {
-    AccountResponse,
-    type DisplayNameUpdateRequest,
-    type UsernameUpdateRequest
-} from "#lib/features/account/account-dtos.ts";
-import {ApiError, NetworkError, TimeoutError} from "#lib/core/http/api-error.ts";
-import type {ServerClient} from "#lib/core/http/server-client.ts";
-import {Username} from "#lib/features/authentication/username.ts";
+import type { DisplayNameUpdateRequest } from "#lib/features/account/account-dtos.ts"
+import type { PasswordUpdateRequest}     from "#lib/features/account/account-dtos.ts"
+import type { UsernameUpdateRequest }    from "#lib/features/account/account-dtos.ts"
+import type { ServerClient}              from "#lib/core/http/server-client.ts"
+import type { NewPassword}               from "#lib/features/authentication/new-password.ts"
+import      { DisplayName}               from "#lib/features/authentication/display-name.ts"
+import      { AccountResponse }          from "#lib/features/account/account-dtos.ts"
+import      { PasswordUpdateResponse }   from "#lib/features/account/account-dtos.ts"
+import      { ApiError }                 from "#lib/core/http/api-error.ts"
+import      { NetworkError }             from "#lib/core/http/api-error.ts"
+import      { TimeoutError }             from "#lib/core/http/api-error.ts"
+import      { Username }                 from "#lib/features/authentication/username.ts"
 
 
 
@@ -23,6 +26,15 @@ export type UpdateUsernameOutcome =
     | { kind: "username-invalid" }
     | { kind: "username-taken" }
     | { kind: "password-incorrect" }
+    | { kind: "unreachable" }
+    | { kind: "timeout" }
+    | { kind: "error" }
+
+
+export type PasswordUpdateOutcome =
+    | { kind: "success", account: AccountResponse, token: string }
+    | { kind: "password-incorrect" }
+    | { kind: "password-invalid" }
     | { kind: "unreachable" }
     | { kind: "timeout" }
     | { kind: "error" }
@@ -108,6 +120,38 @@ export class AccountApi
             }
 
             return this.transportOutcome(error, "username update failed")
+        }
+    }
+
+
+    /**
+     *  Update the password.
+     */
+    public async updatePassword(current_password: string, new_password: NewPassword.Valid): Promise<PasswordUpdateOutcome>
+    {
+        try
+        {
+            const response = await this.server_client.json<PasswordUpdateResponse>(
+                "/accounts/me/password",
+                PasswordUpdateResponse.is,
+                {
+                    method:     "PUT",
+                    body:       { current_password, new_password: new_password.value } satisfies PasswordUpdateRequest,
+                    timeout_ms: this.long_timeout_ms
+                }
+            )
+
+            return { kind: "success", ...response }
+        }
+        catch (error)
+        {
+            if (error instanceof ApiError)
+            {
+                if (error.code === "PASSWORD_INCORRECT") return { kind: "password-incorrect" }
+                if (error.code === "PASSWORD_INVALID")   return { kind: "password-invalid" }
+            }
+
+            return this.transportOutcome(error, "password update failed")
         }
     }
 

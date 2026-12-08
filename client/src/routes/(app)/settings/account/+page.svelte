@@ -79,6 +79,7 @@
         <ListItem
             title   = "Password"
             caption = "Last changed { Dates.timeAgo(session.user.password_changed_at) }"
+            href    = "/settings/account/password"
         />
     </ListSection>
 
