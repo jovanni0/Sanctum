@@ -1,6 +1,7 @@
 package dev.jovanni0.sanctum.server.error
 
 import io.ktor.http.HttpStatusCode
+import kotlin.uuid.Uuid
 
 
 
@@ -38,6 +39,9 @@ class PasswordIncorrectException
 
 class UsernameTakenException(username: String)
     : RequestException(HttpStatusCode.Conflict, ErrorCode.USERNAME_TAKEN, "username '$username' is taken")
+
+class LastAdminException(id: Uuid)
+    : RequestException(HttpStatusCode.Conflict, ErrorCode.LAST_ADMIN, "user '$id' is the last admin.")
 
 
 

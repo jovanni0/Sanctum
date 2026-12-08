@@ -9,6 +9,7 @@ import dev.jovanni0.sanctum.server.database.SchemaOps
 import dev.jovanni0.sanctum.server.database.UniqueViolation
 import dev.jovanni0.sanctum.server.database.sharedTransaction
 import dev.jovanni0.sanctum.server.error.DisplayNameInvalidException
+import dev.jovanni0.sanctum.server.error.LastAdminException
 import dev.jovanni0.sanctum.server.error.PasswordIncorrectException
 import dev.jovanni0.sanctum.server.error.PasswordInvalidException
 import dev.jovanni0.sanctum.server.error.UnauthorizedException
@@ -220,6 +221,45 @@ class AccountService(
             account = updated,
             token   = jwt_service.createToken(updated.id, updated.token_version)
         )
+    }
+
+    /**
+     *  Delete the account.
+     *  If the new password length is not between `MIN_PASSWORD_LENGTH` and `MAX_PASSWORD_LENGTH` throws `PasswordInvalidException`
+     *  If the account is not found throws `UnauthorizedException`.
+     *  If the current password does not match throws `PasswordIncorrectException`.
+     */
+    suspend fun deleteAccount(account_id: Uuid, current_password: String)
+    {
+        if (current_password.length > MAX_PASSWORD_LENGTH)
+        {
+            throw PasswordIncorrectException()
+        }
+
+        val account = sharedTransaction { account_repo.findById(account_id) } ?: throw UnauthorizedException()
+
+        val password_state = withContext(Dispatchers.Default)
+        {
+            PasswordHasher.checkHash(current_password, account.password_hash)
+        }
+
+        if (password_state is PasswordState.Rejected)
+        {
+            throw PasswordIncorrectException()
+        }
+
+        sharedTransaction()
+        {
+            val admin_ids = account_repo.lockAdminIds()
+
+            if (admin_ids == listOf(account_id))
+            {
+                throw LastAdminException(account_id)
+            }
+
+            account_repo.delete(account_id)
+            schema_ops.dropTenantSchema(this, account_id)
+        }
     }
 
 

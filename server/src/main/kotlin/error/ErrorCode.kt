@@ -15,5 +15,6 @@ enum class ErrorCode
     USERNAME_TAKEN,        // 409: user with that name already exists
     PASSWORD_INVALID,      // 400: password is not between 8-128 characters
     PASSWORD_INCORRECT,    // 403: the password does not match the one in the DB, used for confirming destructive actions
+    LAST_ADMIN,            // 403: the account is the last admin on the server and cannot be deleted until another admin exists
     INTERNAL
 }

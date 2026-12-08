@@ -43,6 +43,12 @@ data class PasswordUpdatedResponse(
 )
 
 
+@Serializable
+data class AccountDeleteRequest(
+    val current_password: String,
+)
+
+
 
 fun AccountRow.toAccountResponse(): AccountResponse
 {

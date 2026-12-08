@@ -4,6 +4,7 @@ import dev.jovanni0.sanctum.server.account.AccountTable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.flywaydb.core.Flyway
+import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import javax.sql.DataSource
@@ -77,6 +78,15 @@ class SchemaOps(
         {
             transaction { exec(""" DROP SCHEMA IF EXISTS "$schema_name" CASCADE """) }
         }
+    }
+
+
+    /**
+     *  Drops the account's schema as part of the current transaction: it is only gone if the transaction commits.
+     */
+    fun dropTenantSchema(transaction: JdbcTransaction, account_id: Uuid)
+    {
+        transaction.exec(""" DROP SCHEMA IF EXISTS "${account_id.asSanctumSchemaName()}" CASCADE """)
     }
 }
 

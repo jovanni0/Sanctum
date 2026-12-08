@@ -4,6 +4,7 @@ import dev.jovanni0.sanctum.server.database.updateIfPresent
 import dev.jovanni0.sanctum.server.serialization.FieldUpdate
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.lowerCase
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertReturning
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -114,6 +115,15 @@ class AccountRepository
 
 
     /**
+     *  Delete the account.
+     */
+    fun delete(id: Uuid)
+    {
+        AccountTable.deleteWhere { AccountTable.id eq id }
+    }
+
+
+    /**
      *  Checks if there are any ADMIN accounts in the database.
      *  Returns `true` if there is at least one, else `false`.
      */
@@ -124,6 +134,20 @@ class AccountRepository
             .where { AccountTable.role eq AccountRole.ADMIN }
             .empty()
             .not()
+    }
+
+
+    /**
+     *  Locks the admin accounts until the transaction ends and returns their IDs.
+     *  Transactions that remove an admin then run one after another, so two of them can't each remove "the other" admin.
+     */
+    fun lockAdminIds(): List<Uuid>
+    {
+        return AccountTable
+            .select(AccountTable.id)
+            .where { AccountTable.role eq AccountRole.ADMIN }
+            .forUpdate()
+            .map { row -> row[AccountTable.id] }
     }
 
 

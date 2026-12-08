@@ -2,10 +2,12 @@ package dev.jovanni0.sanctum.server.account
 
 import dev.jovanni0.sanctum.server.authentication.AccountPrincipal
 import dev.jovanni0.sanctum.server.error.UnauthorizedException
+import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.principal
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.patch
 import io.ktor.server.routing.put
@@ -26,6 +28,18 @@ fun Route.accountRoutes(
 
         call.respond(result.toAccountResponse())
     }
+
+
+    delete("/account/me")
+    {
+        val account_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
+        val request    = call.receive<AccountDeleteRequest>()
+
+        account_service.deleteAccount(account_id, request.current_password)
+
+        call.respond(HttpStatusCode.NoContent)
+    }
+
 
 
     patch("/accounts/me/display-name")
