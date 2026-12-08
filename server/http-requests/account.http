@@ -10,3 +10,110 @@ Authorization: Bearer {{auth_token}}
 {
     "display_name": "John Doe"
 }
+
+
+### change username: success
+PUT {{base_url}}/accounts/me/username
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+    "new_username": "admin_renamed",
+    "current_password": "password"
+}
+
+
+### change username: back to the original (also success)
+PUT {{base_url}}/accounts/me/username
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+    "new_username": "admin",
+    "current_password": "password"
+}
+
+
+### change username: same as the current one → 200, unchanged
+PUT {{base_url}}/accounts/me/username
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+    "new_username": "admin",
+    "current_password": "password"
+}
+
+
+### change username: wrong password → 403 PASSWORD_INCORRECT
+PUT {{base_url}}/accounts/me/username
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+    "new_username": "admin_renamed",
+    "current_password": "wrong-password"
+}
+
+
+### change username: taken by another account → 409 USERNAME_TAKEN
+PUT {{base_url}}/accounts/me/username
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+    "new_username": "john",
+    "current_password": "password"
+}
+
+
+### change username: invalid characters → 400 USERNAME_INVALID
+PUT {{base_url}}/accounts/me/username
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+    "new_username": "Admin-Renamed",
+    "current_password": "password"
+}
+
+
+### change username: too short → 400 USERNAME_INVALID
+PUT {{base_url}}/accounts/me/username
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+    "new_username": "ab",
+    "current_password": "password"
+}
+
+
+### change username: no token → 401 UNAUTHORIZED
+PUT {{base_url}}/accounts/me/username
+Content-Type: application/json
+
+{
+    "new_username": "admin_renamed",
+    "current_password": "password"
+}
+
+
+### change username: missing field → 400 REQUEST_MALFORMED
+PUT {{base_url}}/accounts/me/username
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+    "new_username": "admin_renamed"
+}
+
+
+### after a rename, logging in with the new name works (case-insensitive)
+POST {{base_url}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "ADMIN",
+    "password": "password"
+}

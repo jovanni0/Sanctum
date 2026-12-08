@@ -14,5 +14,6 @@ enum class ErrorCode
     DISPLAY_NAME_INVALID,  // 400: display name is empty, longer than 32 characters or contains control characters
     USERNAME_TAKEN,        // 409: user with that name already exists
     PASSWORD_INVALID,      // 400: password is not between 8-128 characters
+    PASSWORD_INCORRECT,    // 403: the password does not match the one in the DB, used for confirming destructive actions
     INTERNAL
 }

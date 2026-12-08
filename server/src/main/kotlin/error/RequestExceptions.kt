@@ -33,6 +33,9 @@ class DisplayNameInvalidException
 class PasswordInvalidException
     : RequestException(HttpStatusCode.BadRequest, ErrorCode.PASSWORD_INVALID, "password is not between 8-128 characters")
 
+class PasswordIncorrectException
+    : RequestException(HttpStatusCode.Forbidden, ErrorCode.PASSWORD_INCORRECT, "password does not match")
+
 class UsernameTakenException(username: String)
     : RequestException(HttpStatusCode.Conflict, ErrorCode.USERNAME_TAKEN, "username '$username' is taken")
 

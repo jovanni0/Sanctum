@@ -22,6 +22,13 @@ data class DisplayNameUpdateRequest(
 )
 
 
+@Serializable
+data class UsernameUpdateRequest(
+    val new_username:     String,
+    val current_password: String,
+)
+
+
 
 fun AccountRow.toAccountResponse(): AccountResponse
 {

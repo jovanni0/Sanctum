@@ -9,6 +9,7 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.patch
+import io.ktor.server.routing.put
 
 
 
@@ -34,6 +35,17 @@ fun Route.accountRoutes(
         val request    = call.receive<DisplayNameUpdateRequest>()
 
         val result = account_service.updateDisplayName(account_id, request.display_name)
+
+        call.respond(result.toAccountResponse())
+    }
+
+
+    put("/accounts/me/username")
+    {
+        val account_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
+        val request    = call.receive<UsernameUpdateRequest>()
+
+        val result = account_service.updateUsername(account_id, request.new_username, request.current_password)
 
         call.respond(result.toAccountResponse())
     }
