@@ -50,6 +50,14 @@ export type AccountDeleteOutcome =
     | { kind: "error" }
 
 
+export type AccountDemoteOutcome =
+    | { kind: "success", account: AccountResponse }
+    | { kind: "last-admin" }
+    | { kind: "unreachable" }
+    | { kind: "timeout" }
+    | { kind: "error" }
+
+
 
 
 export class AccountApi
@@ -173,7 +181,7 @@ export class AccountApi
     {
         try
         {
-            const response = await this.server_client.none(
+            await this.server_client.none(
                 "/accounts/me",
                 {
                     method:     "DELETE",
@@ -193,6 +201,36 @@ export class AccountApi
             }
 
             return this.transportOutcome(error, "account deletion failed")
+        }
+    }
+
+
+    /**
+     *  Demote account to USER.
+     */
+    public async demoteAccount(): Promise<AccountDemoteOutcome>
+    {
+        try
+        {
+            const response = await this.server_client.json<AccountResponse>(
+                "/accounts/me/demote",
+                AccountResponse.is,
+                {
+                    method:     "POST",
+                    timeout_ms: this.short_timeout_ms
+                }
+            )
+
+            return { kind: "success", account: response }
+        }
+        catch (error)
+        {
+            if (error instanceof ApiError)
+            {
+                if (error.code === "LAST_ADMIN") return { kind: "last-admin" }
+            }
+
+            return this.transportOutcome(error, "account demotion failed")
         }
     }
 
