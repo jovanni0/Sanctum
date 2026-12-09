@@ -1,9 +1,15 @@
 package dev.jovanni0.sanctum.server.invite
 
+import dev.jovanni0.sanctum.server.account.AccountTable
+import org.jetbrains.exposed.v1.core.JoinType
+import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
+import org.jetbrains.exposed.v1.core.isNotNull
+import org.jetbrains.exposed.v1.jdbc.Query
 import org.jetbrains.exposed.v1.jdbc.insertReturning
+import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
@@ -15,6 +21,23 @@ import kotlin.uuid.Uuid
 
 class InviteRepository
 {
+    fun findDetailsByCode(code: InviteCode, now: Instant): InviteDetailsRow?
+    {
+        return detailsQuery()
+            .where { InviteTable.code eq code.value }
+            .map { row -> row.toInviteDetailsRow(now) }
+            .firstOrNull()
+    }
+
+
+    fun findAllDetails(now: Instant): List<InviteDetailsRow>
+    {
+        return detailsQuery()
+            .orderBy(InviteTable.expires_at, SortOrder.DESC)
+            .map { row -> row.toInviteDetailsRow(now) }
+    }
+
+
     /**
      *  Insert a new code into the database.
      */
@@ -44,7 +67,8 @@ class InviteRepository
                 (InviteTable.code eq code.value) and
                 (InviteTable.expires_at greater now_as_offset) and
                 (InviteTable.used_by eq null) and
-                (InviteTable.used_at eq null)
+                (InviteTable.used_at eq null) and
+                (InviteTable.revoked_at eq null)
             }
         )
         {
@@ -53,6 +77,49 @@ class InviteRepository
         }
 
         return updated_count == 1
+    }
+
+
+    /**
+     *  Revokes the given code.
+     *  If the code is used, expired or revoked it does nothing.
+     */
+    fun revoke(code: InviteCode, now: Instant): Unit
+    {
+        val now_as_offset = OffsetDateTime.ofInstant(now, ZoneOffset.UTC)
+
+        InviteTable.update(
+            where = {
+                (InviteTable.code eq code.value) and
+                (InviteTable.used_at eq null) and
+                (InviteTable.revoked_at eq null) and
+                (InviteTable.expires_at greater now_as_offset)
+            }
+        )
+        {
+            it[InviteTable.revoked_at] = now_as_offset
+        }
+    }
+
+
+    /**
+     *  Restores the given.
+     *  If the code is not revoked or expired it does nothing.
+     */
+    fun restore(code: InviteCode, now: Instant): Unit
+    {
+        val now_as_offset = OffsetDateTime.ofInstant(now, ZoneOffset.UTC)
+
+        InviteTable.update(
+            where = {
+                (InviteTable.code eq code.value) and
+                (InviteTable.revoked_at.isNotNull()) and
+                (InviteTable.expires_at greater now_as_offset)
+            }
+        )
+        {
+            it[InviteTable.revoked_at] = null
+        }
     }
 
 
@@ -70,9 +137,21 @@ class InviteRepository
                 (InviteTable.code eq code.value) and
                 (InviteTable.expires_at greater now_as_offset) and
                 (InviteTable.used_by eq null) and
-                (InviteTable.used_at eq null)
+                (InviteTable.used_at eq null) and
+                (InviteTable.revoked_at eq null)
             }
             .empty()
             .not()
+    }
+
+
+    /**
+     *  Invites left-joined with the account that used them: the columns `toInviteDetailsRow` reads.
+     */
+    private fun detailsQuery(): Query
+    {
+        return InviteTable
+            .join(AccountTable, JoinType.LEFT, InviteTable.used_by, AccountTable.id)
+            .select(InviteTable.code, InviteTable.expires_at, InviteTable.used_at, InviteTable.revoked_at, AccountTable.username)
     }
 }

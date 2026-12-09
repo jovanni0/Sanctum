@@ -13,6 +13,7 @@ object InviteTable : Table("invite")
     val created_at = timestampWithTimeZone("created_at").databaseGenerated()
     val expires_at = timestampWithTimeZone("expires_at")
     val used_at    = timestampWithTimeZone("used_at").nullable()
+    val revoked_at = timestampWithTimeZone("revoked_at").nullable()
 
     override val primaryKey = PrimaryKey(code)
 }

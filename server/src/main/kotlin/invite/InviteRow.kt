@@ -22,7 +22,7 @@ fun ResultRow.toInviteRow(): InviteRow
     val raw_code = this[InviteTable.code]
 
     return InviteRow(
-        code       = InviteCode.parseOrNull(raw_code) ?: error("invite code in database has an invalid format"),
+        code       = InviteCode.fromStored(raw_code),
         created_by = this[InviteTable.created_by],
         used_by    = this[InviteTable.used_by],
         created_at = this[InviteTable.created_at].toInstant(),

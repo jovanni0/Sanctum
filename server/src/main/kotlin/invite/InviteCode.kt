@@ -44,5 +44,14 @@ value class InviteCode private constructor(val value: String)
 
             return InviteCode(code)
         }
+
+
+        /**
+         *  A code read back from the database. It was validated when stored, so an invalid one is a bug, not user input.
+         */
+        fun fromStored(raw: String): InviteCode
+        {
+            return parseOrNull(raw) ?: error("invite code in the database has an invalid format: '$raw'")
+        }
     }
 }

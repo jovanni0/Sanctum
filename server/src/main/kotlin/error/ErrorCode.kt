@@ -10,6 +10,8 @@ enum class ErrorCode
     CREDENTIALS_INVALID,   // 401
     FORBIDDEN,             // 403: not enough permissions
     INVITE_INVALID,        // 400: invite does not exist, is expired or has been used
+    INVITE_NOT_FOUND,
+    INVITE_NOT_PENDING,
     USERNAME_INVALID,      // 400: username is not 3-32 characters of `[a-z][0-9]_`
     DISPLAY_NAME_INVALID,  // 400: display name is empty, longer than 32 characters or contains control characters
     USERNAME_TAKEN,        // 409: user with that name already exists

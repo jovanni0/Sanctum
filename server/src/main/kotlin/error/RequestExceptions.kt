@@ -1,5 +1,6 @@
 package dev.jovanni0.sanctum.server.error
 
+import dev.jovanni0.sanctum.server.invite.InviteCode
 import io.ktor.http.HttpStatusCode
 import kotlin.uuid.Uuid
 
@@ -24,6 +25,12 @@ class UnauthorizedException
 
 class InviteInvalidException
     : RequestException(HttpStatusCode.BadRequest, ErrorCode.INVITE_INVALID, "invite code is invalid, expired or used")
+
+class InviteNotFoundException
+    : RequestException(HttpStatusCode.NotFound, ErrorCode.INVITE_NOT_FOUND, "invite code does not exist")
+
+class InviteNotPendingException
+    : RequestException(HttpStatusCode.Conflict, ErrorCode.INVITE_NOT_PENDING, "invite code is not pending")
 
 class UsernameInvalidException
     : RequestException(HttpStatusCode.BadRequest, ErrorCode.USERNAME_INVALID, "username is not 3-32 characters of `[a-z][0-9]_`")
