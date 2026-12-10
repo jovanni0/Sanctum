@@ -93,8 +93,11 @@
 {@render children()}
 
 {#if snackbar_queue.message !== null}
+    {@const item = snackbar_queue.message}
     <Snackbar
-        action_type = "none"
-        message     = { snackbar_queue.message }
+        action_type = { item.action }
+        message     = { item.message }
+        action_text = { item.action === "text" ? item.action_text : undefined }
+        onclick     = { item.action !== "none" ? item.onAction : undefined }
     />
 {/if}

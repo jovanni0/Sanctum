@@ -13,9 +13,9 @@
     }: {
         message:      string
         action_type:  "none" | "text" | "dismiss"
-        action_text?: string
+        action_text?: string | undefined
         class?:       string
-        onclick?:     () => void
+        onclick?:     (() => void) | undefined
     } = $props()
 </script>
 

@@ -34,18 +34,18 @@
         </ListItem>
     </ListSection>
 
-    <ListSection label = "Administration">
-        <ListItem
-            title   = "Invites"
-            caption = "2 pending"
-            href    = "/settings/invites"
-        />
-        <ListItem
-            title   = "Users"
-            caption = "5 active • 1 suspended"
-            href    = "/settings/users"
-        />
-    </ListSection>
+    {#if session.user.role === "ADMIN"}
+        <ListSection label = "Administration">
+            <ListItem
+                title   = "Invites"
+                href    = "/settings/invites"
+            />
+            <ListItem
+                title   = "Users"
+                href    = "/settings/users"
+            />
+        </ListSection>
+    {/if}
 </AppPage>
 
 

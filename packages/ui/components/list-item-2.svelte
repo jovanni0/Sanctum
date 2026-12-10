@@ -36,6 +36,11 @@
      */
     function handleClick(): void
     {
+        if (!has_action)
+        {
+            return
+        }
+
         feedback("press")
 
         if (element === "button")

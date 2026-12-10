@@ -19,15 +19,12 @@ export const Dates =
 
 
     /**
-     *  Measures the time interval from a past date to the present and returns the duration is the largest unit smaller
-     *  than the interval itself.
+     *  Measures the time interval between two dates and returns the duration
+     *  using the largest unit smaller than the interval itself.
      */
-    timeAgo(raw: string, now = new Date()): string
+    timeDifference(diff: number): string
     {
-        const date = new Date(raw)
-
-        const diff    = now.getTime() - date.getTime()
-        const seconds = Math.floor(diff / 1000)
+        const seconds = Math.floor(Math.abs(diff) / 1000)
 
         const intervals = [
             { limit: 60,       divisor: 1,        unit: "second" },
@@ -47,6 +44,34 @@ export const Dates =
 
         const value = Math.floor(seconds / interval.divisor)
 
-        return `${value} ${interval.unit}${value !== 1 ? "s" : ""} ago`
+        return `${value} ${interval.unit}${value !== 1 ? "s" : ""}`
+    },
+
+
+    /**
+     *  Measures the time interval from a past date to the present.
+     */
+    timeAgo(raw: string, now = new Date()): string
+    {
+        const date = new Date(raw)
+        const diff = now.getTime() - date.getTime()
+
+        return diff < 0
+            ? `in ${this.timeDifference(diff)}`
+            : `${this.timeDifference(diff)} ago`
+    },
+
+
+    /**
+     *  Measures the time interval from the present to a future date.
+     */
+    timeUntil(raw: string, now = new Date()): string
+    {
+        const date = new Date(raw)
+        const diff = date.getTime() - now.getTime()
+
+        return diff < 0
+            ? `${this.timeDifference(diff)} ago`
+            : `in ${this.timeDifference(diff)}`
     }
 }
