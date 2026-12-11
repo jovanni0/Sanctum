@@ -196,13 +196,14 @@ export class FakeSignupClient implements HttpClient
         {
             case "ok":
                 return {
-                    id:                  "00000000-0000-0000-0000-000000000002",
-                    username:            this.created_username,
-                    display_name:        this.created_display_name,
-                    role:                "USER",
-                    password_changed_at: new Date().toISOString(),
-                    created_at:          new Date().toISOString(),
-                    status:              "ACTIVE",
+                    id:                   "00000000-0000-0000-0000-000000000002",
+                    username:             this.created_username,
+                    display_name:         this.created_display_name,
+                    role:                 "USER",
+                    password_changed_at:  new Date().toISOString(),
+                    created_at:           new Date().toISOString(),
+                    status:               "ACTIVE",
+                    must_change_password: false,
                 }
 
             case "unauthorized": throw new ApiError("UNAUTHORIZED", 401, "Token is invalid")

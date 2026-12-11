@@ -30,13 +30,14 @@ export interface DisplayNameScenario
 
 
 export const FAKE_ACCOUNT: AccountResponse = {
-    id:                  "00000000-0000-0000-0000-000000000001",
-    username:            "johndoe",
-    display_name:        "Big Bad John",
-    role:                "ADMIN",
-    password_changed_at: "2026-09-01T00:00:00Z",
-    created_at:          "2025-05-10T00:00:00Z",
-    status:              "ACTIVE",
+    id:                   "00000000-0000-0000-0000-000000000001",
+    username:             "johndoe",
+    display_name:         "Big Bad John",
+    role:                 "ADMIN",
+    password_changed_at:  "2026-09-01T00:00:00Z",
+    created_at:           "2025-05-10T00:00:00Z",
+    status:               "ACTIVE",
+    must_change_password: false,
 }
 
 export const DISPLAY_NAME_SCENARIOS: DisplayNameScenario[] = [

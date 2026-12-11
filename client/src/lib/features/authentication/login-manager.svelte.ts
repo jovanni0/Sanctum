@@ -10,6 +10,7 @@ export type LoginStatus =
     | { kind: "no-internet" }
     | { kind: "invalid-credentials" }
     | { kind: "account-suspended" }
+    | { kind: "temporary-password-expired" }
     | { kind: "unreachable" }
     | { kind: "timeout" }
     | { kind: "error" }

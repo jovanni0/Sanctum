@@ -40,6 +40,15 @@ const server_client = new SessionServerClient(
         {
             void session_manager.updateUser({ ...current.user, status: "SUSPENDED" })
         }
+    },
+    () =>
+    {
+        const current = session_manager.current
+
+        if (current.kind === "authenticated" && !current.user.must_change_password)
+        {
+            void session_manager.updateUser({ ...current.user, must_change_password: true })
+        }
     })
 const account_api   = new AccountApi(server_client)
 account_sync = new AccountSync(session_manager, account_api)

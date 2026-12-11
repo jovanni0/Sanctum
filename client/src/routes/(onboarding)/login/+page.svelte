@@ -52,16 +52,18 @@
     {
         switch (status.kind)
         {
-            case "invalid-credentials": return "Wrong username or password."
+            case "invalid-credentials":        return "Wrong username or password."
 
             case "idle":
             case "checking":
             case "success":
             case "no-internet":
             case "account-suspended":
+            case "temporary-password-expired":
             case "unreachable":
             case "timeout":
-            case "error":               return ""
+            case "error":
+                return ""
         }
     }
 
@@ -73,16 +75,18 @@
     {
         switch (status.kind)
         {
-            case "account-suspended": return "This account is suspended. Contact the server administrator."
-            case "no-internet":       return "You're offline. Connect to a network to log in."
-            case "unreachable":       return `Can't reach ${server}. Is it running and on your network?`
-            case "timeout":           return `${server} isn't responding. Try again in a moment.`
-            case "error":             return "Something went wrong. Try again."
+            case "account-suspended":          return "This account is suspended. Contact the server administrator."
+            case "no-internet":                return "You're offline. Connect to a network to log in."
+            case "unreachable":                return `Can't reach ${server}. Is it running and on your network?`
+            case "timeout":                    return `${server} isn't responding. Try again in a moment.`
+            case "error":                      return "Something went wrong. Try again."
+            case "temporary-password-expired": return "Temporary password has expired. Ask an admin to generate another one."
 
             case "idle":
             case "checking":
             case "success":
-            case "invalid-credentials": return ""
+            case "invalid-credentials":
+                return ""
         }
     }
 

@@ -10,7 +10,7 @@ import kotlinx.coroutines.runBlocking
 fun Application.seedAdminAccount(
     password:        String,
     account_repo:    AccountRepository,
-    account_service: AccountService,
+    account_service: SelfAccountService,
 )
 {
     val admin_username     = Username.parseOrNull("admin")            ?: error("seed username is invalid")

@@ -54,7 +54,7 @@ class AccountStatusIntegrationTests
         private val account_repo    = AccountRepository()
         private val invite_repo     = InviteRepository()
         private val schema_ops      = SchemaOps(data_source, "classpath:db/migration/tenant")
-        private val account_service = AccountService(account_repo, schema_ops, clock, jwt_service)
+        private val account_service = SelfAccountService(account_repo, schema_ops, clock, jwt_service)
         private val auth_service    = AuthenticationService(account_repo, invite_repo, jwt_service, account_service, clock)
 
 

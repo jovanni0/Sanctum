@@ -68,7 +68,7 @@ class StatusAuthorizationTests
     ) = testApplication()
     {
         application {
-            configureAuthentication(REALM, jwt_service) { AccountTokenInfo(TOKEN_VERSION, role, status) }
+            configureAuthentication(REALM, jwt_service) { AccountTokenInfo(TOKEN_VERSION, role, status, false) }
             configureSerialization()
         }
         routing { testRoutes() }

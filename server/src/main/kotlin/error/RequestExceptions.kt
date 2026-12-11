@@ -53,6 +53,18 @@ class LastAdminException(id: Uuid)
 class AccountSuspendedException
     : RequestException(HttpStatusCode.Forbidden, ErrorCode.SUSPENDED, "account is suspended.")
 
+class SelfActionException
+    : RequestException(HttpStatusCode.Conflict, ErrorCode.SELF_ACTION, "self action on generic endpoint.")
+
+class AccountNotFoundException
+    : RequestException(HttpStatusCode.NotFound, ErrorCode.ACCOUNT_NOT_FOUND, "account does not exist")
+
+class TemporaryPasswordExpiredException
+    : RequestException(HttpStatusCode.Unauthorized, ErrorCode.TEMPORARY_PASSWORD_EXPIRED, "temporary password has expired")
+
+class PasswordChangeNotRequiredException
+    : RequestException(HttpStatusCode.Conflict, ErrorCode.PASSWORD_CHANGE_NOT_REQUIRED, "the account has no temporary password")
+
 
 
 enum class ParameterType(val type: String)

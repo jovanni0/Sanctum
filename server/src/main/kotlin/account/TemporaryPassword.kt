@@ -1,0 +1,26 @@
+package dev.jovanni0.sanctum.server.account
+
+import java.security.SecureRandom
+import kotlin.random.asKotlinRandom
+
+
+
+object TemporaryPassword
+{
+    private const val ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz"
+    private const val LENGTH   = 16
+
+    private val random = SecureRandom().asKotlinRandom()
+
+
+
+    /**
+     *  A random password for an account reset by an admin.
+     */
+    fun generate(): String
+    {
+        return (1..LENGTH)
+            .map { ALPHABET[random.nextInt(ALPHABET.length)] }
+            .joinToString("")
+    }
+}

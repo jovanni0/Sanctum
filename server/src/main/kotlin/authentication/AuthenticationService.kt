@@ -2,7 +2,7 @@ package dev.jovanni0.sanctum.server.authentication
 
 import dev.jovanni0.sanctum.server.account.AccountRepository
 import dev.jovanni0.sanctum.server.account.AccountRole
-import dev.jovanni0.sanctum.server.account.AccountService
+import dev.jovanni0.sanctum.server.account.SelfAccountService
 import dev.jovanni0.sanctum.server.account.AccountStatus
 import dev.jovanni0.sanctum.server.account.DisplayName
 import dev.jovanni0.sanctum.server.account.Username
@@ -12,6 +12,7 @@ import dev.jovanni0.sanctum.server.error.CredentialsInvalidException
 import dev.jovanni0.sanctum.server.error.DisplayNameInvalidException
 import dev.jovanni0.sanctum.server.error.InviteInvalidException
 import dev.jovanni0.sanctum.server.error.PasswordInvalidException
+import dev.jovanni0.sanctum.server.error.TemporaryPasswordExpiredException
 import dev.jovanni0.sanctum.server.error.UsernameInvalidException
 import dev.jovanni0.sanctum.server.error.UsernameTakenException
 import dev.jovanni0.sanctum.server.invite.InviteCode
@@ -30,7 +31,7 @@ class AuthenticationService(
     private val account_repo:    AccountRepository,
     private val invite_repo:     InviteRepository,
     private val jwt_service:     JwtService,
-    private val account_service: AccountService,
+    private val account_service: SelfAccountService,
     private val clock:           Clock,
 )
 {
@@ -84,6 +85,11 @@ class AuthenticationService(
         if (account.status == AccountStatus.SUSPENDED)
         {
             throw AccountSuspendedException()
+        }
+
+        if (account.isTemporaryPasswordExpired(Instant.now(clock)))
+        {
+            throw TemporaryPasswordExpiredException()
         }
 
         return jwt_service.createToken(account.id, account.token_version)

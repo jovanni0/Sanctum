@@ -16,6 +16,7 @@ export type LoginOutcome =
     | { kind: "success", token: string }
     | { kind: "invalid-credentials" }
     | { kind: "account-suspended" }
+    | { kind: "temporary-password-expired" }
     | { kind: "unreachable" }
     | { kind: "timeout" }
     | { kind: "error" }
@@ -88,8 +89,9 @@ export class AuthenticationApi
         {
             if (error instanceof ApiError)
             {
-                if (error.code === "CREDENTIALS_INVALID") return { kind: "invalid-credentials" }
-                if (error.code === "SUSPENDED")           return { kind: "account-suspended" }
+                if (error.code === "CREDENTIALS_INVALID")        return { kind: "invalid-credentials" }
+                if (error.code === "SUSPENDED")                  return { kind: "account-suspended" }
+                if (error.code === "TEMPORARY_PASSWORD_EXPIRED") return { kind: "temporary-password-expired" }
             }
 
             return this.transportOutcome(error, "login failed")

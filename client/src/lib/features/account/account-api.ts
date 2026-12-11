@@ -1,4 +1,4 @@
-import type { AccountDeleteRequest }     from "#lib/features/account/account-dtos.ts"
+import type {AccountDeleteRequest, PasswordUpdateAfterResetRequest} from "#lib/features/account/account-dtos.ts"
 import type { DisplayNameUpdateRequest } from "#lib/features/account/account-dtos.ts"
 import type { PasswordUpdateRequest}     from "#lib/features/account/account-dtos.ts"
 import type { UsernameUpdateRequest }    from "#lib/features/account/account-dtos.ts"
@@ -54,6 +54,15 @@ export type AccountDeleteOutcome =
 export type AccountDemoteOutcome =
     | { kind: "success", account: AccountResponse }
     | { kind: "last-admin" }
+    | { kind: "unreachable" }
+    | { kind: "timeout" }
+    | { kind: "error" }
+
+
+export type PasswordUpdateAfterResetOutcome =
+    | { kind: "success", account: AccountResponse, token: string }
+    | { kind: "password-invalid" }
+    | { kind: "password-change-not-required" }
     | { kind: "unreachable" }
     | { kind: "timeout" }
     | { kind: "error" }
@@ -189,6 +198,38 @@ export class AccountApi
             {
                 if (error.code === "PASSWORD_INCORRECT") return { kind: "password-incorrect" }
                 if (error.code === "PASSWORD_INVALID")   return { kind: "password-invalid" }
+            }
+
+            return this.transportOutcome(error, "password update failed")
+        }
+    }
+
+
+    /**
+     *  Update password after a reset.
+     */
+    public async updateResetPassword(new_password: NewPassword.Valid): Promise<PasswordUpdateAfterResetOutcome>
+    {
+        try
+        {
+            const response = await this.server_client.json<PasswordUpdateResponse>(
+                "/accounts/me/password/complete-reset",
+                PasswordUpdateResponse.is,
+                {
+                    method:     "POST",
+                    body:       { new_password: new_password.value } satisfies PasswordUpdateAfterResetRequest,
+                    timeout_ms: this.long_timeout_ms
+                }
+            )
+
+            return { kind: "success", ...response }
+        }
+        catch (error)
+        {
+            if (error instanceof ApiError)
+            {
+                if (error.code === "PASSWORD_INVALID")             return { kind: "password-invalid" }
+                if (error.code === "PASSWORD_CHANGE_NOT_REQUIRED") return { kind: "password-change-not-required" }
             }
 
             return this.transportOutcome(error, "password update failed")

@@ -23,25 +23,27 @@ export const AccountStatus =
 
 export interface AccountResponse
 {
-    id:                  string
-    username:            string
-    display_name:        string
-    role:                AccountRole
-    password_changed_at: string
-    created_at:          string
-    status:              AccountStatus
+    id:                   string
+    username:             string
+    display_name:         string
+    role:                 AccountRole
+    password_changed_at:  string
+    created_at:           string
+    status:               AccountStatus
+    must_change_password: boolean
 }
 
 export const AccountResponse =
 {
     is: Guard.object<AccountResponse>({
-        id:                  Guard.string,
-        username:            Guard.string,
-        display_name:        Guard.string,
-        role:                AccountRole.is,
-        password_changed_at: Guard.string,
-        created_at:          Guard.string,
-        status:              AccountStatus.is,
+        id:                   Guard.string,
+        username:             Guard.string,
+        display_name:         Guard.string,
+        role:                 AccountRole.is,
+        password_changed_at:  Guard.string,
+        created_at:           Guard.string,
+        status:               AccountStatus.is,
+        must_change_password: Guard.boolean,
     })
 }
 
@@ -84,4 +86,17 @@ export const PasswordUpdateResponse =
 export interface AccountDeleteRequest
 {
     current_password: string
+}
+
+
+export interface PasswordUpdateAfterResetRequest
+{
+    new_password: string
+}
+
+export const PasswordUpdateAfterResetRequest =
+{
+    is: Guard.object<PasswordUpdateAfterResetRequest>({
+        new_password: Guard.string,
+    })
 }

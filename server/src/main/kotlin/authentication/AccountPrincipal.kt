@@ -10,4 +10,5 @@ data class AccountPrincipal(
     val account_id:           Uuid,
     val role:                 AccountRole,
     val status:               AccountStatus,
+    val must_change_password: Boolean,
 )

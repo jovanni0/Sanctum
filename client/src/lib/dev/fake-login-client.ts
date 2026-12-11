@@ -129,15 +129,17 @@ export class FakeLoginClient implements HttpClient
     {
         switch (this.scenario.account ?? "ok")
         {
-            case "ok":           return {
-                id:                  "00000000-0000-0000-0000-000000000001",
-                username:            FAKE_USERNAME,
-                display_name:        "Reader",
-                role:                "USER",
-                password_changed_at: "2026-01-01T00:00:00Z",
-                created_at:          "2026-01-01T00:00:00Z",
-                status:              "ACTIVE",
-            }
+            case "ok":
+                return {
+                    id:                   "00000000-0000-0000-0000-000000000001",
+                    username:             FAKE_USERNAME,
+                    display_name:         "Reader",
+                    role:                 "USER",
+                    password_changed_at:  "2026-01-01T00:00:00Z",
+                    created_at:           "2026-01-01T00:00:00Z",
+                    status:               "ACTIVE",
+                    must_change_password: false,
+                }
             case "unauthorized": throw new ApiError("UNAUTHORIZED", 401, "Token is invalid")
             case "unreachable":  throw new NetworkError("Could not reach the server")
         }

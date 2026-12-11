@@ -11,13 +11,14 @@ import      { LoginManager }      from "#lib/features/authentication/login-manag
 
 
 const ACCOUNT: AccountResponse = {
-    id:                  "00000000-0000-0000-0000-000000000001",
-    username:            "reader",
-    display_name:        "Reader",
-    role:                "USER",
-    password_changed_at: "2026-01-01T00:00:00Z",
-    created_at:          "2026-01-01T00:00:00Z",
-    status:              "ACTIVE",
+    id:                   "00000000-0000-0000-0000-000000000001",
+    username:             "reader",
+    display_name:         "Reader",
+    role:                 "USER",
+    password_changed_at:  "2026-01-01T00:00:00Z",
+    created_at:           "2026-01-01T00:00:00Z",
+    status:               "ACTIVE",
+    must_change_password: false,
 }
 
 const Mock =
@@ -36,7 +37,11 @@ const Mock =
         const account = vi.fn<AuthenticationApi["account"]>()
         const api     = { login, account, signup: vi.fn() } as unknown as AuthenticationApi
 
-        return { manager: new LoginManager(api, () => is_online), login, account }
+        return {
+            manager: new LoginManager(api, () => is_online),
+            login,
+            account
+        }
     }
 }
 

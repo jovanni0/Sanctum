@@ -102,15 +102,9 @@ const Doubles =
 
 
     /**
-     *  The FORBIDDEN error handler.
+     *  Void function placeholder.
      */
-    onForbidden: vi.fn(),
-
-
-    /**
-     *  The SUSPENDED error handler.
-     */
-    onSuspended: vi.fn(),
+    voidFunction: vi.fn(),
 }
 
 
@@ -120,7 +114,7 @@ describe("SessionServerClient", () =>
     it("without a server, throws ServerNotConfiguredError and sends nothing", async () =>
     {
         const http   = Doubles.http()
-        const client = new SessionServerClient(http.client, Doubles.session(null, null).session, Doubles.onForbidden, Doubles.onSuspended)
+        const client = new SessionServerClient(http.client, Doubles.session(null, null).session, Doubles.voidFunction, Doubles.voidFunction, Doubles.voidFunction)
 
         await expect(client.json("/accounts/me", isAnything)).rejects.toBeInstanceOf(ServerNotConfiguredError)
         expect(http.json).not.toHaveBeenCalled()
@@ -130,7 +124,7 @@ describe("SessionServerClient", () =>
     it("json(), blob() and none() each call the same method on the HttpClient", async () =>
     {
         const http   = Doubles.http()
-        const client = new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, Doubles.onForbidden, Doubles.onSuspended)
+        const client = new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, Doubles.voidFunction, Doubles.voidFunction, Doubles.voidFunction)
 
         await client.json("/a", isAnything)
         await client.blob("/b")
@@ -146,7 +140,7 @@ describe("SessionServerClient", () =>
     {
         const http = Doubles.http()
 
-        await new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, Doubles.onForbidden, Doubles.onSuspended)
+        await new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, Doubles.voidFunction, Doubles.voidFunction, Doubles.voidFunction)
             .json("/accounts/me", isAnything)
 
         expect(http.json.mock.calls[0]?.[2]).toBe(isAnything)
@@ -157,7 +151,7 @@ describe("SessionServerClient", () =>
     {
         const http = Doubles.http()
 
-        await new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, Doubles.onForbidden, Doubles.onSuspended)
+        await new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, Doubles.voidFunction, Doubles.voidFunction, Doubles.voidFunction)
             .json("/accounts/me", isAnything)
 
         expect(http.json).toHaveBeenCalledWith(SERVER.base_url, "/accounts/me", isAnything, expect.anything())
@@ -168,7 +162,7 @@ describe("SessionServerClient", () =>
     {
         const http = Doubles.http()
 
-        await new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, Doubles.onForbidden, Doubles.onSuspended)
+        await new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, Doubles.voidFunction, Doubles.voidFunction, Doubles.voidFunction)
             .json("/books", isAnything, { method: "POST", body: { title: "Dune" }, timeout_ms: 1234 })
 
         expect(Doubles.jsonOptions(http.json)).toMatchObject({ method: "POST", body: { title: "Dune" }, timeout_ms: 1234 })
@@ -179,7 +173,7 @@ describe("SessionServerClient", () =>
     {
         const http = Doubles.http()
 
-        await new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, Doubles.onForbidden, Doubles.onSuspended)
+        await new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, Doubles.voidFunction, Doubles.voidFunction, Doubles.voidFunction)
             .json("/accounts/me", isAnything)
 
         expect(Doubles.jsonOptions(http.json).headers).toEqual({ Authorization: `Bearer ${TOKEN}` })
@@ -190,7 +184,7 @@ describe("SessionServerClient", () =>
     {
         const http = Doubles.http()
 
-        await new SessionServerClient(http.client, Doubles.session(SERVER, null).session, Doubles.onForbidden, Doubles.onSuspended)
+        await new SessionServerClient(http.client, Doubles.session(SERVER, null).session, Doubles.voidFunction, Doubles.voidFunction, Doubles.voidFunction)
             .json("/ping", isAnything)
 
         expect(Doubles.jsonOptions(http.json).headers).not.toHaveProperty("Authorization")
@@ -201,7 +195,7 @@ describe("SessionServerClient", () =>
     {
         const http = Doubles.http()
 
-        await new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, Doubles.onForbidden, Doubles.onSuspended)
+        await new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, Doubles.voidFunction, Doubles.voidFunction, Doubles.voidFunction)
             .json("/books", isAnything, { headers: { "X-Test": "1" } })
 
         expect(Doubles.jsonOptions(http.json).headers).toEqual({ "X-Test": "1", Authorization: `Bearer ${TOKEN}` })
@@ -215,7 +209,7 @@ describe("SessionServerClient", () =>
         const error   = new ApiError("UNAUTHORIZED", 401, "token expired")
         http.json.mockRejectedValue(error)
 
-        await expect(new SessionServerClient(http.client, session, Doubles.onForbidden, Doubles.onSuspended).json("/books", isAnything))
+        await expect(new SessionServerClient(http.client, session, Doubles.voidFunction, Doubles.voidFunction, Doubles.voidFunction).json("/books", isAnything))
             .rejects.toBe(error)
         expect(signOut).toHaveBeenCalledOnce()
     })
@@ -228,7 +222,7 @@ describe("SessionServerClient", () =>
         const error   = new ApiError("CREDENTIALS_INVALID", 401, "wrong password")
         http.json.mockRejectedValue(error)
 
-        await expect(new SessionServerClient(http.client, session, Doubles.onForbidden, Doubles.onSuspended).json("/accounts/me/password", isAnything))
+        await expect(new SessionServerClient(http.client, session, Doubles.voidFunction, Doubles.voidFunction, Doubles.voidFunction).json("/accounts/me/password", isAnything))
             .rejects.toBe(error)
         expect(signOut).not.toHaveBeenCalled()
     })
@@ -241,7 +235,7 @@ describe("SessionServerClient", () =>
         const error   = new NetworkError("down")
         http.json.mockRejectedValue(error)
 
-        await expect(new SessionServerClient(http.client, session, Doubles.onForbidden, Doubles.onSuspended).json("/books", isAnything))
+        await expect(new SessionServerClient(http.client, session, Doubles.voidFunction, Doubles.voidFunction, Doubles.voidFunction).json("/books", isAnything))
             .rejects.toBe(error)
         expect(signOut).not.toHaveBeenCalled()
     })
@@ -253,28 +247,32 @@ describe("SessionServerClient", () =>
         const { session, signOut } = Doubles.session(SERVER, TOKEN)
         const onForbidden          = vi.fn()
         const onSuspended          = vi.fn()
+        const onChangePassword     = vi.fn()
         const error                = new ApiError("SUSPENDED", 403, "suspended")
-        const session_client       = new SessionServerClient(http.client, session, onForbidden, onSuspended)
+        const session_client       = new SessionServerClient(http.client, session, onForbidden, onSuspended, onChangePassword)
         http.json.mockRejectedValue(error)
 
         await expect(session_client.json("/books", isAnything)).rejects.toBe(error)
         expect(onSuspended).toHaveBeenCalledOnce()
         expect(onForbidden).not.toHaveBeenCalled()
+        expect(onChangePassword).not.toHaveBeenCalled()
         expect(signOut).not.toHaveBeenCalled()
     })
 
 
-    it("a FORBIDDEN error calls onForbidden, not onSuspended", async () =>
+    it("a FORBIDDEN error calls onForbidden, not onSuspended or onChangePassword", async () =>
     {
-        const http           = Doubles.http()
-        const onForbidden    = vi.fn()
-        const onSuspended    = vi.fn()
-        const error          = new ApiError("FORBIDDEN", 403, "admins only")
-        const session_client = new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, onForbidden, onSuspended)
+        const http             = Doubles.http()
+        const onForbidden      = vi.fn()
+        const onSuspended      = vi.fn()
+        const onChangePassword = vi.fn()
+        const error            = new ApiError("FORBIDDEN", 403, "admins only")
+        const session_client   = new SessionServerClient(http.client, Doubles.session(SERVER, TOKEN).session, onForbidden, onSuspended, onChangePassword)
         http.json.mockRejectedValue(error)
 
         await expect(session_client.json("/invites", isAnything)).rejects.toBe(error)
         expect(onForbidden).toHaveBeenCalledOnce()
         expect(onSuspended).not.toHaveBeenCalled()
+        expect(onChangePassword).not.toHaveBeenCalled()
     })
 })

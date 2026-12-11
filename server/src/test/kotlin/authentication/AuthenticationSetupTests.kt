@@ -47,7 +47,7 @@ class AuthenticationSetupTests
 
     private fun getProtected(
         token: String?,
-        findTokenVersion: suspend (Uuid) -> AccountTokenInfo? = { AccountTokenInfo(TOKEN_VERSION, AccountRole.USER, AccountStatus.ACTIVE) },
+        findTokenVersion: suspend (Uuid) -> AccountTokenInfo? = { AccountTokenInfo(TOKEN_VERSION, AccountRole.USER, AccountStatus.ACTIVE, false) },
         check: suspend (HttpResponse) -> Unit,
     ) = testApplication()
     {

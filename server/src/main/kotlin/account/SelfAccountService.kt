@@ -10,6 +10,7 @@ import dev.jovanni0.sanctum.server.database.UniqueViolation
 import dev.jovanni0.sanctum.server.database.sharedTransaction
 import dev.jovanni0.sanctum.server.error.DisplayNameInvalidException
 import dev.jovanni0.sanctum.server.error.LastAdminException
+import dev.jovanni0.sanctum.server.error.PasswordChangeNotRequiredException
 import dev.jovanni0.sanctum.server.error.PasswordIncorrectException
 import dev.jovanni0.sanctum.server.error.PasswordInvalidException
 import dev.jovanni0.sanctum.server.error.UnauthorizedException
@@ -43,7 +44,7 @@ data class PasswordChangedResult(
 
 
 
-class AccountService(
+class SelfAccountService(
     private val account_repo: AccountRepository,
     private val schema_ops:   SchemaOps,
     private val clock:        Clock,
@@ -71,7 +72,17 @@ class AccountService(
         {
             return sharedTransaction()
             {
-                val account = account_repo.insert(id, username, display_name, pw_hash, role, status, Instant.now(clock))
+                val account = account_repo.insert(
+                    id,
+                    username,
+                    display_name,
+                    pw_hash,
+                    role,
+                    status,
+                    false,
+                    Instant.now(clock)
+                )
+
                 inside_transaction(id)
 
                 account
@@ -202,26 +213,7 @@ class AccountService(
             throw PasswordInvalidException()
         }
 
-        val new_hash = withContext(Dispatchers.Default)
-        {
-            PasswordHasher.hash(new_password)
-        }
-
-        val updated = sharedTransaction()
-        {
-            account_repo.update(
-                account_id,
-                password_hash       = FieldUpdate.Replace(new_hash),
-                password_changed_at = FieldUpdate.Replace(Instant.now(clock)),
-                token_version       = FieldUpdate.Replace(account.token_version + 1)
-            )
-        }
-            ?: throw UnauthorizedException()
-
-        return PasswordChangedResult(
-            account = updated,
-            token   = jwt_service.createToken(updated.id, updated.token_version)
-        )
+        return replacePassword(account, new_password)
     }
 
     /**
@@ -287,6 +279,41 @@ class AccountService(
 
 
     /**
+     *  Replaces a temporary password, set by an admin reset, with the user's own.
+     *  If the account has no temporary password throws `PasswordChangeNotRequiredException`.
+     *  If the new password is invalid or the same as the temporary one throws `PasswordInvalidException`.
+     *  If the account is not found throws `UnauthorizedException`.
+     */
+    suspend fun completePasswordReset(account_id: Uuid, new_password: String): PasswordChangedResult
+    {
+        if (new_password.length !in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH)
+        {
+            throw PasswordInvalidException()
+        }
+
+        val account = sharedTransaction { account_repo.findById(account_id) } ?: throw UnauthorizedException()
+
+        if (!account.must_change_password)
+        {
+            throw PasswordChangeNotRequiredException()
+        }
+
+        // the temporary password must not survive as the "new" one
+        val reuses_temporary = withContext(Dispatchers.Default)
+        {
+            PasswordHasher.checkHash(new_password, account.password_hash) !is PasswordState.Rejected
+        }
+
+        if (reuses_temporary)
+        {
+            throw PasswordInvalidException()
+        }
+
+        return replacePassword(account, new_password)
+    }
+
+
+    /**
      *  Find information about an account.
      */
     suspend fun findById(account_id: Uuid): AccountRow?
@@ -295,5 +322,34 @@ class AccountService(
         {
             account_repo.findById(account_id)
         }
+    }
+
+
+    /**
+     *  Completes the password reset.
+     */
+    private suspend fun replacePassword(account: AccountRow, new_password: String): PasswordChangedResult
+    {
+        val new_hash = withContext(Dispatchers.Default)
+        {
+            PasswordHasher.hash(new_password)
+        }
+
+        val updated = sharedTransaction()
+        {
+            account_repo.update(
+                account.id,
+                password_hash        = FieldUpdate.Replace(new_hash),
+                password_changed_at  = FieldUpdate.Replace(Instant.now(clock)),
+                token_version        = FieldUpdate.Replace(account.token_version + 1),
+                must_change_password = FieldUpdate.Replace(false),
+            )
+        }
+            ?: throw UnauthorizedException()
+
+        return PasswordChangedResult(
+            account = updated,
+            token   = jwt_service.createToken(updated.id, updated.token_version)
+        )
     }
 }

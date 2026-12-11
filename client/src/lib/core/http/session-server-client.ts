@@ -14,22 +14,26 @@ export type VoidFunction = () => void
 
 export class SessionServerClient implements ServerClient
 {
-    private readonly onForbidden: VoidFunction = () => { /* empty */ }
-    private readonly onSuspended: VoidFunction = () => { /* empty */ }
-    private readonly client:      HttpClient
-    private readonly session:     SessionManager
+    private readonly onForbidden:      VoidFunction = () => { /* empty */ }
+    private readonly onSuspended:      VoidFunction = () => { /* empty */ }
+    private readonly onChangePassword: VoidFunction = () => { /* empty */ }
+
+    private readonly client:  HttpClient
+    private readonly session: SessionManager
 
 
 
     /**
      *  SessionServerClient
      */
-    public constructor(client: HttpClient, session: SessionManager, onForbidden: VoidFunction, onSuspended: VoidFunction)
+    public constructor(client: HttpClient, session: SessionManager, onForbidden: VoidFunction, onSuspended: VoidFunction, onChangePassword: VoidFunction)
     {
-        this.client      = client
-        this.session     = session
-        this.onForbidden = onForbidden
-        this.onSuspended = onSuspended
+        this.client  = client
+        this.session = session
+
+        this.onForbidden      = onForbidden
+        this.onSuspended      = onSuspended
+        this.onChangePassword = onChangePassword
     }
 
 
@@ -105,9 +109,10 @@ export class SessionServerClient implements ServerClient
         {
             if (error instanceof ApiError)
             {
-                if (error.code === "UNAUTHORIZED") void this.session.signOut()
-                if (error.code === "FORBIDDEN")    void this.onForbidden()
-                if (error.code === "SUSPENDED")    void this.onSuspended()
+                if (error.code === "UNAUTHORIZED")             void this.session.signOut()
+                if (error.code === "FORBIDDEN")                void this.onForbidden()
+                if (error.code === "SUSPENDED")                void this.onSuspended()
+                if (error.code === "PASSWORD_CHANGE_REQUIRED") void this.onChangePassword()
             }
 
             throw error

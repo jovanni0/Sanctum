@@ -8,6 +8,8 @@ import { Guard } from "#lib/core/guards.ts"
 export const ERROR_CODES = [
     "UNAUTHORIZED",
     "SUSPENDED",
+    "SELF_ACTION",
+    "PASSWORD_CHANGE_REQUIRED",
     "REQUEST_MALFORMED",
     "PARAMETER_MALFORMED",
     "CREDENTIALS_INVALID",
@@ -21,6 +23,9 @@ export const ERROR_CODES = [
     "PASSWORD_INVALID",
     "PASSWORD_INCORRECT",
     "LAST_ADMIN",
+    "ACCOUNT_NOT_FOUND",
+    "TEMPORARY_PASSWORD_EXPIRED",
+    "PASSWORD_CHANGE_NOT_REQUIRED",
     "INTERNAL",
 ] as const
 
