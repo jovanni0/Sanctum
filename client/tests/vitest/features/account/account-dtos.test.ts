@@ -6,13 +6,14 @@ import      { AccountRole }     from "#lib/features/account/account-dtos.ts"
 
 
 
-const ACCOUNT = {
+const ACCOUNT: AccountResponse = {
     id:                  "00000000-0000-0000-0000-000000000001",
     username:            "reader",
     display_name:        "Reader",
     role:                "USER",
     password_changed_at: "2026-01-01T00:00:00Z",
     created_at:          "2026-01-01T00:00:00Z",
+    status:              "ACTIVE",
 }
 
 

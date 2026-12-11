@@ -65,6 +65,7 @@ const ACCOUNT: AccountResponse = {
     role:                "USER",
     password_changed_at: "2026-01-01T00:00:00Z",
     created_at:          "2026-01-01T00:00:00Z",
+    status:              "ACTIVE",
 }
 
 /**
@@ -128,6 +129,16 @@ describe("AuthenticationApi.login", () =>
         const outcome = await new AuthenticationApi(Mock.failingWith(error), BASE_URL).login("reader", "password123")
 
         expect(outcome).toEqual({ kind })
+    })
+
+
+    it("a SUSPENDED error returns \"account-suspended\"", async () =>
+    {
+        const http = Mock.failingWith(new ApiError("SUSPENDED", 403, ""))
+
+        const outcome = await new AuthenticationApi(http, BASE_URL).login("reader", "password123")
+
+        expect(outcome).toEqual({ kind: "account-suspended" })
     })
 })
 
@@ -244,5 +255,15 @@ describe("AuthenticationApi.account", () =>
         const outcome = await new AuthenticationApi(Mock.failingWith(error), BASE_URL).account(TOKEN)
 
         expect(outcome).toEqual({ kind })
+    })
+
+
+    it("a SUSPENDED error returns \"account-suspended\"", async () =>
+    {
+        const http = Mock.failingWith(new ApiError("SUSPENDED", 403, ""))
+
+        const outcome = await new AuthenticationApi(http, BASE_URL).account(TOKEN)
+
+        expect(outcome).toEqual({ kind: "account-suspended" })
     })
 })

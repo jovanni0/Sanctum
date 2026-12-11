@@ -1,5 +1,7 @@
 import type { GuardTrigger }  from "#lib/core/session/session-guard.ts"
-import type { Session }       from "#lib/core/session/session.ts"
+import type {AccountResponse} from "#lib/features/account/account-dtos.ts"
+import type {SessionManager}  from "#lib/core/session/session-manager.ts"
+import      { SessionGuard }  from "#lib/core/session/session-guard.ts"
 import      { describe }      from "vitest"
 import      { expect }        from "vitest"
 import      { it }            from "vitest"
@@ -7,8 +9,12 @@ import      { guardRedirect } from "#lib/core/session/session-guard.ts"
 
 
 
-const TRIGGERS: GuardTrigger[]    = ["navigation", "session-change"]
-const SESSIONS: Session["kind"][] = ["none", "connected", "authenticated"]
+type Access = Parameters<typeof guardRedirect>[1]
+
+
+
+const TRIGGERS: GuardTrigger[] = ["navigation", "session-change"]
+const SESSIONS: Access[]       = ["none", "connected", "authenticated", "suspended"]
 
 const DEV_ROUTES = ["/dev/components", "/dev/discovery", "/dev/login", "/dev/server-address", "/dev/signup"]
 const ROUTE = {
@@ -19,6 +25,7 @@ const ROUTE = {
     signup:         "/(onboarding)/signup",
     home:           "/(app)",
     devices:        "/devices",
+    suspended:      "/account-suspended",
 } as const
 
 
@@ -149,5 +156,89 @@ describe("guardRedirect: unknown routes (no matching page, route id null)", () =
     )("authenticated, it isn't redirected, so the 404 page shows (%s)", (trigger) =>
     {
         expect(guardRedirect(null, "authenticated", trigger)).toBeNull()
+    })
+})
+
+
+describe("guardRedirect: suspended", () =>
+{
+    it.each(
+        TRIGGERS
+    )("/account-suspended is allowed (%s)", (trigger) =>
+    {
+        expect(guardRedirect(ROUTE.suspended, "suspended", trigger)).toBeNull()
+    })
+
+
+    it.each(
+        rows([ROUTE.welcome, ROUTE.server_address, ROUTE.discovery, ROUTE.login, ROUTE.signup, ROUTE.home, ROUTE.devices])
+    )("%s goes to /account-suspended (%s)", (route, trigger) =>
+    {
+        expect(guardRedirect(route, "suspended", trigger)).toBe("/account-suspended")
+    })
+
+
+    it.each(
+        TRIGGERS
+    )("an unknown route goes to /account-suspended (%s)", (trigger) =>
+    {
+        expect(guardRedirect(null, "suspended", trigger)).toBe("/account-suspended")
+    })
+
+
+    it.each(
+        TRIGGERS
+    )("an active user on /account-suspended goes to / (%s)", (trigger) =>
+    {
+        expect(guardRedirect(ROUTE.suspended, "authenticated", trigger)).toBe("/")
+    })
+})
+
+
+
+describe("SessionGuard.access", () =>
+{
+    const SERVER = { base_url: "http://10.10.10.10:7490", name: "NAS" }
+    const USER: AccountResponse = {
+        id:                  "00000000-0000-0000-0000-000000000001",
+        username:            "reader",
+        display_name:        "Reader",
+        role:                "USER",
+        password_changed_at: "2026-01-01T00:00:00Z",
+        created_at:          "2026-01-01T00:00:00Z",
+        status:              "ACTIVE",
+    }
+
+    /**
+     *  Converts the session object into a session manager object.
+     */
+    function sessionAsManager(current: SessionManager["current"]): SessionManager
+    {
+        return { current } as unknown as SessionManager
+    }
+
+
+    it("an authenticated, suspended user is \"suspended\"", () =>
+    {
+        const session = sessionAsManager({ kind: "authenticated", server: SERVER, token: "t", user: { ...USER, status: "SUSPENDED" } })
+
+        expect(SessionGuard.access(session)).toBe("suspended")
+    })
+
+
+    it("an authenticated, active user is \"authenticated\"", () =>
+    {
+        const session = sessionAsManager({ kind: "authenticated", server: SERVER, token: "t", user: USER })
+
+        expect(SessionGuard.access(session)).toBe("authenticated")
+    })
+
+
+    it.each([
+        { kind: "none" },
+        { kind: "connected", server: SERVER },
+    ] as const)("a \"$kind\" session keeps its kind", (current) =>
+    {
+        expect(SessionGuard.access(sessionAsManager(current))).toBe(current.kind)
     })
 })

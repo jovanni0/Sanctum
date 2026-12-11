@@ -17,6 +17,7 @@ const ACCOUNT: AccountResponse = {
     role:                "USER",
     password_changed_at: "2026-01-01T00:00:00Z",
     created_at:          "2026-01-01T00:00:00Z",
+    status:              "ACTIVE",
 }
 
 const Mock =
@@ -110,10 +111,13 @@ it("a successful login and account request set \"success\" with the token and ac
 })
 
 
-it("a failed login doesn't request the account", async () =>
+it.each([
+    "invalid-credentials",
+    "account-suspended",
+] as const)("a failed login with \"%s\" doesn't request the account", async (kind) =>
 {
     const { manager, login, account } = Mock.setup()
-    login.mockResolvedValue({ kind: "invalid-credentials" })
+    login.mockResolvedValue({ kind })
 
     await manager.check("reader", "wrong")
 
@@ -123,6 +127,7 @@ it("a failed login doesn't request the account", async () =>
 
 it.each([
     "invalid-credentials",
+    "account-suspended",
     "unreachable",
     "timeout",
     "error",
@@ -138,6 +143,7 @@ it.each([
 
 
 it.each([
+    "account-suspended",
     "unreachable",
     "timeout",
     "error",

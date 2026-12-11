@@ -1,6 +1,7 @@
 package dev.jovanni0.sanctum.server.authentication
 
 import dev.jovanni0.sanctum.server.account.AccountRole
+import dev.jovanni0.sanctum.server.account.AccountStatus
 import dev.jovanni0.sanctum.server.account.AccountTokenInfo
 import dev.jovanni0.sanctum.server.authentication.AuthenticationTestFixtures.REALM
 import dev.jovanni0.sanctum.server.authentication.AuthenticationTestFixtures.TOKEN_VERSION
@@ -46,7 +47,7 @@ class AuthenticationSetupTests
 
     private fun getProtected(
         token: String?,
-        findTokenVersion: suspend (Uuid) -> AccountTokenInfo? = { AccountTokenInfo(TOKEN_VERSION, AccountRole.USER) },
+        findTokenVersion: suspend (Uuid) -> AccountTokenInfo? = { AccountTokenInfo(TOKEN_VERSION, AccountRole.USER, AccountStatus.ACTIVE) },
         check: suspend (HttpResponse) -> Unit,
     ) = testApplication()
     {
