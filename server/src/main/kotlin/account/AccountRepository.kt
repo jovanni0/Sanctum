@@ -2,6 +2,7 @@ package dev.jovanni0.sanctum.server.account
 
 import dev.jovanni0.sanctum.server.database.updateIfPresent
 import dev.jovanni0.sanctum.server.serialization.FieldUpdate
+import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
@@ -54,6 +55,18 @@ class AccountRepository
             .where { AccountTable.id eq id }
             .map { row -> row.toAccountRow() }
             .singleOrNull()
+    }
+
+
+    /**
+     *  Finds all accounts in the table.
+     */
+    fun findAll(): List<AccountRow>
+    {
+        return AccountTable
+            .selectAll()
+            .orderBy(AccountTable.display_name, SortOrder.ASC)
+            .map { row -> row.toAccountRow() }
     }
 
 

@@ -1,15 +1,16 @@
 <script lang="ts">
-    import type { PageProps }  from "./$types"
-    import      { navigation } from "#lib/composition-root.ts"
-    import      { page }       from "$app/state"
-    import      { Dates }      from "#lib/core/dates.ts"
-    import      { Session }    from "#lib/core/session/session.ts"
-    import      AppPage        from "#lib/components/app-page.svelte"
-    import      Topbar         from "@sanctum/ui/components/topbar.svelte"
-    import      Avatar         from "@sanctum/ui/components/avatar.svelte"
-    import      ListSection    from "@sanctum/ui/components/list-section.svelte"
-    import      ListItem       from "@sanctum/ui/components/list-item-2.svelte"
-    import      Dialog         from "@sanctum/ui/components/dialog.svelte"
+    import type { PageProps }   from "./$types"
+    import      { navigation }  from "#lib/composition-root.ts"
+    import      { page }        from "$app/state"
+    import      { Dates }       from "#lib/core/dates.ts"
+    import      { Session }     from "#lib/core/session/session.ts"
+    import      { AccountRole } from "#lib/features/account/account-dtos.ts"
+    import      AppPage         from "#lib/components/app-page.svelte"
+    import      Topbar          from "@sanctum/ui/components/topbar.svelte"
+    import      Avatar          from "@sanctum/ui/components/avatar.svelte"
+    import      ListSection     from "@sanctum/ui/components/list-section.svelte"
+    import      ListItem        from "@sanctum/ui/components/list-item-2.svelte"
+    import      Dialog          from "@sanctum/ui/components/dialog.svelte"
 
 
 
@@ -99,7 +100,7 @@
         />
         <ListItem
             title   = "Role"
-            caption = { role }
+            caption = { AccountRole.forDisplay(role) }
         />
         <ListItem
             title   = "Joined"

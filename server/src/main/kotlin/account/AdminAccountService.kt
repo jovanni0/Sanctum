@@ -55,4 +55,16 @@ class AdminAccountService(
             expires_at         = updated.temporaryPasswordExpiresAt() ?: error("a reset account must have a temporary password"),
         )
     }
+
+
+    /**
+     *  Retrieves all accounts on the server.
+     */
+    suspend fun getAllAccounts(): List<AccountRow>
+    {
+        return sharedTransaction()
+        {
+            account_repo.findAll()
+        }
+    }
 }

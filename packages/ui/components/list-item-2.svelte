@@ -16,7 +16,7 @@
     }: {
         title:         string,
         caption?:      string | undefined
-        emphasis?:     "plain" | "danger"
+        emphasis?:     "plain" | "danger" | "muted"
         href?:         string | undefined
         onclick?:      (() => void) | undefined
         leadingSlot?: Snippet | undefined
@@ -100,6 +100,19 @@
         &.danger
         {
             color: var(--text-danger-default);
+        }
+
+        &.muted
+        {
+            p.title
+            {
+                color: var(--text-neutral-subtle);
+            }
+
+            p.caption
+            {
+                color: var(--text-neutral-faint);
+            }
         }
 
         &:not(:has(> .caption))

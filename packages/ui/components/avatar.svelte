@@ -5,25 +5,29 @@
 
     let {
         name,
-        size = 40,
+        size     = 40,
+        is_muted = false,
         class: class_name
     }: {
-        name:   string
-        size?:  number
-        class?: string | undefined
+        name:      string
+        size?:     number
+        is_muted?: boolean
+        class?:    string | undefined
     } = $props()
 
 
-    const initials = $derived(Avatar.initials(name))
-    const tone     = $derived(Avatar.tone(name))
+    const initials   = $derived(Avatar.initials(name))
+    const tone       = $derived(Avatar.tone(name))
+    const background = $derived(is_muted ? "var(--bg-neutral-subtle)" : `var(--bg-tone-${tone})`)
 </script>
 
 
 
 <avatar-circle
-    style       = "--avatar-size: {size}px; background-color: var(--bg-tone-{tone});"
+    style       = "--avatar-size: {size}px; background-color: { background };"
     aria-hidden = "true"
     class       = {[ class_name ]}
+    class:muted = { is_muted }
 >
     { initials }
 </avatar-circle>
@@ -43,5 +47,10 @@
         font-size:       calc(var(--avatar-size) * 0.4);
         line-height:     1;
         user-select:     none;
+
+        &.muted
+        {
+            color:           var(--text-neutral-subtle);
+        }
     }
 </style>

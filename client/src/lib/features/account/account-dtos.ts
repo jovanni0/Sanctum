@@ -7,7 +7,20 @@ export type AccountRole = typeof ACCOUNT_ROLES[number]
 
 export const AccountRole =
 {
-    is: Guard.values(ACCOUNT_ROLES)
+    is: Guard.values(ACCOUNT_ROLES),
+
+
+    /**
+     *  Format the role for display.
+     */
+    forDisplay(role: AccountRole): string
+    {
+        switch (role)
+        {
+            case "ADMIN": return "Admin"
+            case "USER":  return "User"
+        }
+    }
 }
 
 
@@ -44,7 +57,11 @@ export const AccountResponse =
         created_at:           Guard.string,
         status:               AccountStatus.is,
         must_change_password: Guard.boolean,
-    })
+    }),
+
+
+    isList: (value: unknown): value is AccountResponse[] =>
+        Guard.arrayOf(AccountResponse.is)(value),
 }
 
 
