@@ -42,7 +42,7 @@ fun Application.configureAuthentication(realm: String, jwt_service: JwtService, 
                     return@validate null
                 }
 
-                AccountPrincipal(account_id, token_info.role)
+                AccountPrincipal(account_id, token_info.role, token_info.status)
             }
 
             challenge { _, _ ->

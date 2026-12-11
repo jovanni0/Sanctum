@@ -7,6 +7,7 @@ import { Guard } from "#lib/core/guards.ts"
  */
 export const ERROR_CODES = [
     "UNAUTHORIZED",
+    "SUSPENDED",
     "REQUEST_MALFORMED",
     "PARAMETER_MALFORMED",
     "CREDENTIALS_INVALID",

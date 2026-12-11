@@ -28,11 +28,24 @@ export const snackbar_queue = new SnackbarQueue()
 
 let account_sync: AccountSync | null = null
 const http_client   = new OpenHttpClient()
-const server_client = new SessionServerClient(http_client, session_manager, () => { void account_sync?.refresh() })
+const server_client = new SessionServerClient(
+    http_client,
+    session_manager,
+    () => { void account_sync?.refresh() },
+    () =>
+    {
+        const current = session_manager.current
+
+        if (current.kind === "authenticated" && current.user.status !== "SUSPENDED")
+        {
+            void session_manager.updateUser({ ...current.user, status: "SUSPENDED" })
+        }
+    })
 const account_api   = new AccountApi(server_client)
 account_sync = new AccountSync(session_manager, account_api)
 
 export {
     account_sync,
     server_client,
+    account_api,
 }

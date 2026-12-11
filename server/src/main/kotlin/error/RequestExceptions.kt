@@ -50,6 +50,9 @@ class UsernameTakenException(username: String)
 class LastAdminException(id: Uuid)
     : RequestException(HttpStatusCode.Conflict, ErrorCode.LAST_ADMIN, "user '$id' is the last admin.")
 
+class AccountSuspendedException
+    : RequestException(HttpStatusCode.Forbidden, ErrorCode.SUSPENDED, "account is suspended.")
+
 
 
 enum class ParameterType(val type: String)

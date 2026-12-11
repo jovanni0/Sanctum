@@ -9,6 +9,7 @@ export type LoginStatus =
     | { kind: "success", token: string, account: AccountResponse }
     | { kind: "no-internet" }
     | { kind: "invalid-credentials" }
+    | { kind: "account-suspended" }
     | { kind: "unreachable" }
     | { kind: "timeout" }
     | { kind: "error" }

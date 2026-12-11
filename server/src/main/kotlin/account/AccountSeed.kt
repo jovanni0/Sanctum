@@ -29,7 +29,7 @@ fun Application.seedAdminAccount(
 
         check(!is_name_taken) { "cannot seed admin: username '${admin_username.value}' is taken by a non-admin account" }
 
-        account_service.createAccount(admin_username, admin_display_name, password, AccountRole.ADMIN)
+        account_service.createAccount(admin_username, admin_display_name, password, AccountRole.ADMIN, AccountStatus.ACTIVE)
 
         log.warn("no admin account found, created 'admin' from SEED_ADMIN_PASSWORD")
     }

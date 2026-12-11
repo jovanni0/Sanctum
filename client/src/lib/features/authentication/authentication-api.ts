@@ -15,6 +15,7 @@ import      { NewPassword }     from "#lib/features/authentication/new-password.
 export type LoginOutcome =
     | { kind: "success", token: string }
     | { kind: "invalid-credentials" }
+    | { kind: "account-suspended" }
     | { kind: "unreachable" }
     | { kind: "timeout" }
     | { kind: "error" }
@@ -34,6 +35,7 @@ export type SignupOutcome =
 
 export type AccountOutcome =
     | { kind: "success", account: AccountResponse }
+    | { kind: "account-suspended" }
     | { kind: "unreachable" }
     | { kind: "timeout" }
     | { kind: "error" }
@@ -84,9 +86,10 @@ export class AuthenticationApi
         }
         catch (error)
         {
-            if (error instanceof ApiError && error.code === "CREDENTIALS_INVALID")
+            if (error instanceof ApiError)
             {
-                return { kind: "invalid-credentials" }
+                if (error.code === "CREDENTIALS_INVALID") return { kind: "invalid-credentials" }
+                if (error.code === "SUSPENDED")           return { kind: "account-suspended" }
             }
 
             return this.transportOutcome(error, "login failed")
@@ -160,6 +163,11 @@ export class AuthenticationApi
         }
         catch (error)
         {
+            if (error instanceof ApiError && error.code === "SUSPENDED")
+            {
+                return { kind: "account-suspended" }
+            }
+
             return this.transportOutcome(error, "account fetch failed")
         }
     }

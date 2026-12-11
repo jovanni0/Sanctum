@@ -5,6 +5,7 @@ package dev.jovanni0.sanctum.server.error
 enum class ErrorCode
 {
     UNAUTHORIZED,
+    SUSPENDED,            // 403: the account is suspended
     REQUEST_MALFORMED,
     PARAMETER_MALFORMED,
     CREDENTIALS_INVALID,   // 401

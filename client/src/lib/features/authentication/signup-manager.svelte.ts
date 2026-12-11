@@ -105,6 +105,14 @@ export class SignupManager
 
         const account_result = await this.auth_api.account(signup_result.token)
 
+        /**
+         *  Should not be possible
+         */
+        if (account_result.kind === "account-suspended")
+        {
+            throw Error("account was just created but is already suspended")
+        }
+
         if (account_result.kind !== "success")
         {
             this.finish(run, account_result)

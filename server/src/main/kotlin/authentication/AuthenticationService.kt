@@ -3,9 +3,11 @@ package dev.jovanni0.sanctum.server.authentication
 import dev.jovanni0.sanctum.server.account.AccountRepository
 import dev.jovanni0.sanctum.server.account.AccountRole
 import dev.jovanni0.sanctum.server.account.AccountService
+import dev.jovanni0.sanctum.server.account.AccountStatus
 import dev.jovanni0.sanctum.server.account.DisplayName
 import dev.jovanni0.sanctum.server.account.Username
 import dev.jovanni0.sanctum.server.database.sharedTransaction
+import dev.jovanni0.sanctum.server.error.AccountSuspendedException
 import dev.jovanni0.sanctum.server.error.CredentialsInvalidException
 import dev.jovanni0.sanctum.server.error.DisplayNameInvalidException
 import dev.jovanni0.sanctum.server.error.InviteInvalidException
@@ -45,6 +47,7 @@ class AuthenticationService(
 
     /**
      *  Create a token for the user.
+     *  If the account is suspended throws `AccountSuspendedException`.
      */
     suspend fun login(username: String, password: String): String
     {
@@ -78,6 +81,11 @@ class AuthenticationService(
             is PasswordState.Rejected           -> throw CredentialsInvalidException()
         }
 
+        if (account.status == AccountStatus.SUSPENDED)
+        {
+            throw AccountSuspendedException()
+        }
+
         return jwt_service.createToken(account.id, account.token_version)
     }
 
@@ -109,7 +117,7 @@ class AuthenticationService(
 
         val account = try
         {
-            account_service.createAccount(username_p, display_name_p, password, AccountRole.USER)
+            account_service.createAccount(username_p, display_name_p, password, AccountRole.USER, AccountStatus.ACTIVE)
             { account_id ->
 
                 if (!invite_repo.claim(invite_code, account_id, now))

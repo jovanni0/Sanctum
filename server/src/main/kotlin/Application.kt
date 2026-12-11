@@ -3,6 +3,7 @@ package dev.jovanni0.sanctum.server
 import dev.jovanni0.sanctum.server.account.AccountRepository
 import dev.jovanni0.sanctum.server.account.AccountRole
 import dev.jovanni0.sanctum.server.account.AccountService
+import dev.jovanni0.sanctum.server.account.AccountStatus
 import dev.jovanni0.sanctum.server.account.accountRoutes
 import dev.jovanni0.sanctum.server.account.seedAdminAccount
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService
@@ -11,6 +12,7 @@ import dev.jovanni0.sanctum.server.authentication.JwtService
 import dev.jovanni0.sanctum.server.authentication.authenticationRoutes
 import dev.jovanni0.sanctum.server.authentication.configureAuthentication
 import dev.jovanni0.sanctum.server.authorization.requireRole
+import dev.jovanni0.sanctum.server.authorization.requireStatus
 import dev.jovanni0.sanctum.server.database.SchemaOps
 import dev.jovanni0.sanctum.server.database.configureDatabase
 import dev.jovanni0.sanctum.server.database.sharedTransaction
@@ -58,12 +60,15 @@ fun Application.module(config: ServerConfig)
 
         authenticate(JWT_NAME)
         {
-            requireRole(AccountRole.ADMIN)
+            requireStatus(AccountStatus.ACTIVE)
             {
-                inviteRoutes(invite_service)
-            }
+                requireRole(AccountRole.ADMIN)
+                {
+                    inviteRoutes(invite_service)
+                }
 
-            accountRoutes(account_service)
+                accountRoutes(account_service)
+            }
         }
     }
 }

@@ -8,13 +8,14 @@ import      { ServerNotConfiguredError } from "#lib/core/http/server-client.ts"
 
 
 
-export type OnForbidden = () => void
+export type VoidFunction = () => void
 
 
 
 export class SessionServerClient implements ServerClient
 {
-    private readonly onForbidden: OnForbidden = () => { /* empty */ }
+    private readonly onForbidden: VoidFunction = () => { /* empty */ }
+    private readonly onSuspended: VoidFunction = () => { /* empty */ }
     private readonly client:      HttpClient
     private readonly session:     SessionManager
 
@@ -23,11 +24,12 @@ export class SessionServerClient implements ServerClient
     /**
      *  SessionServerClient
      */
-    public constructor(client: HttpClient, session: SessionManager, onForbidden: OnForbidden)
+    public constructor(client: HttpClient, session: SessionManager, onForbidden: VoidFunction, onSuspended: VoidFunction)
     {
         this.client      = client
         this.session     = session
         this.onForbidden = onForbidden
+        this.onSuspended = onSuspended
     }
 
 
@@ -105,6 +107,7 @@ export class SessionServerClient implements ServerClient
             {
                 if (error.code === "UNAUTHORIZED") void this.session.signOut()
                 if (error.code === "FORBIDDEN")    void this.onForbidden()
+                if (error.code === "SUSPENDED")    void this.onSuspended()
             }
 
             throw error

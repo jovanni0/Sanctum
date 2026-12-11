@@ -36,6 +36,7 @@ export const FAKE_ACCOUNT: AccountResponse = {
     role:                "ADMIN",
     password_changed_at: "2026-09-01T00:00:00Z",
     created_at:          "2025-05-10T00:00:00Z",
+    status:              "ACTIVE",
 }
 
 export const DISPLAY_NAME_SCENARIOS: DisplayNameScenario[] = [

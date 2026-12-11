@@ -11,15 +11,25 @@ export const AccountRole =
 }
 
 
+const ACCOUNT_STATUS = ["ACTIVE", "SUSPENDED"] as const
+export type AccountStatus = typeof ACCOUNT_STATUS[number]
+
+
+export const AccountStatus =
+{
+    is: Guard.values(ACCOUNT_STATUS)
+}
+
 
 export interface AccountResponse
 {
-    id:                  string,
-    username:            string,
-    display_name:        string,
-    role:                AccountRole,
-    password_changed_at: string,
+    id:                  string
+    username:            string
+    display_name:        string
+    role:                AccountRole
+    password_changed_at: string
     created_at:          string
+    status:              AccountStatus
 }
 
 export const AccountResponse =
@@ -30,7 +40,8 @@ export const AccountResponse =
         display_name:        Guard.string,
         role:                AccountRole.is,
         password_changed_at: Guard.string,
-        created_at:          Guard.string
+        created_at:          Guard.string,
+        status:              AccountStatus.is,
     })
 }
 

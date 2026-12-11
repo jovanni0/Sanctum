@@ -1,10 +1,12 @@
 <script lang="ts">
 	import type { LayoutProps }     from "./$types"
-    import {account_sync, session_manager} from "#lib/composition-root.ts"
+    import      { account_sync }    from "#lib/composition-root.ts"
+    import      { session_manager } from "#lib/composition-root.ts"
     import      { snackbar_queue }  from "#lib/composition-root.ts"
     import      { afterNavigate }   from "$app/navigation"
     import      { page }            from "$app/state"
     import      { guardRedirect }   from "#lib/core/session/session-guard.ts"
+    import      { SessionGuard }    from "#lib/core/session/session-guard.ts"
     import      { Dev }             from "#lib/dev/dev.ts"
     import      { navigation }      from "#lib/composition-root.ts"
     import      { onMount }         from "svelte"
@@ -18,6 +20,8 @@
 
 
 	let { children }: LayoutProps = $props()
+
+    const access = $derived(SessionGuard.access(session_manager))
 
 
 
@@ -53,7 +57,7 @@
             return
         }
 
-        const target = guardRedirect(page.route.id, session_manager.current.kind, "session-change")
+        const target = guardRedirect(page.route.id, access, "session-change")
 
         if (target !== null)
         {

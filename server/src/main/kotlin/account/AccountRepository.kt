@@ -24,7 +24,7 @@ class AccountRepository
     fun findTokenInfo(id: Uuid): AccountTokenInfo?
     {
         return AccountTable
-            .select(AccountTable.token_version, AccountTable.role)
+            .select(AccountTable.token_version, AccountTable.role, AccountTable.status)
             .where { AccountTable.id eq id }
             .map { row -> row.toAccountTokenInfo() }
             .singleOrNull()
@@ -66,6 +66,7 @@ class AccountRepository
         display_name:  DisplayName,
         password_hash: String,
         role:          AccountRole,
+        status:        AccountStatus,
         now:           Instant,
     ): AccountRow
     {
@@ -78,6 +79,7 @@ class AccountRepository
                 it[AccountTable.password_changed_at] = OffsetDateTime.ofInstant(now, ZoneOffset.UTC)
                 it[AccountTable.role]                = role
                 it[AccountTable.token_version]       = 1
+                it[AccountTable.status]              = status
             }
             .single()
             .toAccountRow()
@@ -91,12 +93,13 @@ class AccountRepository
      */
     fun update(
         id:                  Uuid,
-        username:            FieldUpdate<Username>    = FieldUpdate.Keep,
-        display_name:        FieldUpdate<DisplayName> = FieldUpdate.Keep,
-        password_hash:       FieldUpdate<String>      = FieldUpdate.Keep,
-        password_changed_at: FieldUpdate<Instant>     = FieldUpdate.Keep,
-        role:                FieldUpdate<AccountRole> = FieldUpdate.Keep,
-        token_version:       FieldUpdate<Int>         = FieldUpdate.Keep
+        username:            FieldUpdate<Username>      = FieldUpdate.Keep,
+        display_name:        FieldUpdate<DisplayName>   = FieldUpdate.Keep,
+        password_hash:       FieldUpdate<String>        = FieldUpdate.Keep,
+        password_changed_at: FieldUpdate<Instant>       = FieldUpdate.Keep,
+        role:                FieldUpdate<AccountRole>   = FieldUpdate.Keep,
+        token_version:       FieldUpdate<Int>           = FieldUpdate.Keep,
+        status:              FieldUpdate<AccountStatus> = FieldUpdate.Keep,
     ): AccountRow?
     {
         return AccountTable
@@ -108,6 +111,7 @@ class AccountRepository
                 it.updateIfPresent(AccountTable.password_changed_at, password_changed_at.map { time -> OffsetDateTime.ofInstant(time, ZoneOffset.UTC) })
                 it.updateIfPresent(AccountTable.role, role)
                 it.updateIfPresent(AccountTable.token_version, token_version)
+                it.updateIfPresent(AccountTable.status, status)
             }
             .map { row -> row.toAccountRow() }
             .firstOrNull()

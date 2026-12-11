@@ -90,6 +90,11 @@ export class AccountApi
         }
         catch (error)
         {
+            if (error instanceof ApiError && error.code === "SUSPENDED")
+            {
+                return { kind: "account-suspended" }
+            }
+
             return this.transportOutcome(error, "account fetch failed")
         }
     }

@@ -15,13 +15,15 @@ data class AccountRow(
     val role:                AccountRole,
     val token_version:       Int,
     val created_at:          Instant,
+    val status:              AccountStatus,
 )
 
 
 
 data class AccountTokenInfo(
     val version: Int,
-    val role:    AccountRole
+    val role:    AccountRole,
+    val status:  AccountStatus,
 )
 
 
@@ -37,6 +39,7 @@ fun ResultRow.toAccountRow(): AccountRow
         role                = this[AccountTable.role],
         token_version       = this[AccountTable.token_version],
         created_at          = this[AccountTable.created_at].toInstant(),
+        status              = this[AccountTable.status],
     )
 }
 
@@ -46,6 +49,7 @@ fun ResultRow.toAccountTokenInfo(): AccountTokenInfo
 {
     return AccountTokenInfo(
         version = this[AccountTable.token_version],
-        role    = this[AccountTable.role]
+        role    = this[AccountTable.role],
+        status  = this[AccountTable.status],
     )
 }

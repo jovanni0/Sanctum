@@ -58,6 +58,7 @@
             case "checking":
             case "success":
             case "no-internet":
+            case "account-suspended":
             case "unreachable":
             case "timeout":
             case "error":               return ""
@@ -72,10 +73,11 @@
     {
         switch (status.kind)
         {
-            case "no-internet": return "You're offline. Connect to a network to log in."
-            case "unreachable": return `Can't reach ${server}. Is it running and on your network?`
-            case "timeout":     return `${server} isn't responding. Try again in a moment.`
-            case "error":       return "Something went wrong. Try again."
+            case "account-suspended": return "This account is suspended. Contact the server administrator."
+            case "no-internet":       return "You're offline. Connect to a network to log in."
+            case "unreachable":       return `Can't reach ${server}. Is it running and on your network?`
+            case "timeout":           return `${server} isn't responding. Try again in a moment.`
+            case "error":             return "Something went wrong. Try again."
 
             case "idle":
             case "checking":

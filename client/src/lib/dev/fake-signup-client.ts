@@ -202,6 +202,7 @@ export class FakeSignupClient implements HttpClient
                     role:                "USER",
                     password_changed_at: new Date().toISOString(),
                     created_at:          new Date().toISOString(),
+                    status:              "ACTIVE",
                 }
 
             case "unauthorized": throw new ApiError("UNAUTHORIZED", 401, "Token is invalid")

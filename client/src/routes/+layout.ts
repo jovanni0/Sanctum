@@ -2,6 +2,7 @@ import type { LayoutLoad }      from "./$types"
 import      { session_manager } from "#lib/composition-root.ts"
 import      { navigation }      from "#lib/composition-root.ts"
 import      { guardRedirect }   from "#lib/core/session/session-guard.ts"
+import      { SessionGuard }    from "#lib/core/session/session-guard.ts"
 import      { Dev }             from "#lib/dev/dev.ts"
 
 
@@ -21,7 +22,7 @@ export const load: LayoutLoad = ({ route, url }) =>
         return
     }
 
-    const target = guardRedirect(route.id, session_manager.current.kind, "navigation")
+    const target = guardRedirect(route.id, SessionGuard.access(session_manager), "navigation")
 
     if (target !== null)
     {

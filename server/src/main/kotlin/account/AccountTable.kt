@@ -15,6 +15,7 @@ object AccountTable : Table("account")
     val role                = enumerationByName<AccountRole>("role", 16)
     val token_version       = integer("token_version")
     val created_at          = timestampWithTimeZone("created_at").databaseGenerated()
+    val status              = enumerationByName<AccountStatus>("status", 16)
 
     override val primaryKey = PrimaryKey(id)
 }

@@ -1,6 +1,6 @@
 package dev.jovanni0.sanctum.server.authorization
 
-import dev.jovanni0.sanctum.server.account.AccountRole
+import dev.jovanni0.sanctum.server.account.AccountStatus
 import dev.jovanni0.sanctum.server.authentication.AccountPrincipal
 import dev.jovanni0.sanctum.server.error.ErrorCode
 import dev.jovanni0.sanctum.server.error.ErrorResponse
@@ -20,15 +20,18 @@ import io.ktor.server.routing.RoutingResolveContext
 /**
  *  Holds the configuration data for the plugin.
  */
-class RoleAuthorizationConfig
+class StatusAuthorizationConfig
 {
-    lateinit var required_role: AccountRole
+    lateinit var required_status: AccountStatus
 }
 
 
-val RoleAuthorization = createRouteScopedPlugin("RoleAuthorization", ::RoleAuthorizationConfig)
+/**
+ *  Plugin that checks the principal's status matches the required status.
+ */
+val StatusAuthorization = createRouteScopedPlugin("StatusAuthorization", ::StatusAuthorizationConfig)
 {
-    val required_role = pluginConfig.required_role
+    val required_status = pluginConfig.required_status
 
     on(AuthenticationChecked)
     { call ->
@@ -46,9 +49,9 @@ val RoleAuthorization = createRouteScopedPlugin("RoleAuthorization", ::RoleAutho
             return@on
         }
 
-        if (principal.role != required_role)
+        if (principal.status != required_status)
         {
-            call.respond(HttpStatusCode.Forbidden, ErrorResponse(ErrorCode.FORBIDDEN, "not enough permissions"))
+            call.respond(HttpStatusCode.Forbidden, ErrorResponse(ErrorCode.SUSPENDED, "this account has been suspended"))
         }
     }
 }
@@ -56,9 +59,9 @@ val RoleAuthorization = createRouteScopedPlugin("RoleAuthorization", ::RoleAutho
 
 
 /**
- *  Creates an invisible child route, installs the `RoleAuthorization` plugin on it, and lets you declare routes inside.
+ *  Creates an invisible child route, installs the `StatusAuthorization` plugin on it, and lets you declare routes inside.
  */
-fun Route.requireRole(role: AccountRole, build: Route.() -> Unit): Route
+fun Route.requireStatus(status: AccountStatus, build: Route.() -> Unit): Route
 {
     val route = createChild(object : RouteSelector()
     {
@@ -67,12 +70,12 @@ fun Route.requireRole(role: AccountRole, build: Route.() -> Unit): Route
             return RouteSelectorEvaluation.Transparent
         }
 
-        override fun toString(): String = "(requireRole $role)"
+        override fun toString(): String = "(requireStatus $status)"
     })
 
-    route.install(RoleAuthorization)
+    route.install(StatusAuthorization)
     {
-        required_role = role
+        required_status = status
     }
     route.build()
 

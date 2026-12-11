@@ -58,6 +58,7 @@ class AccountService(
         display_name:       DisplayName,
         password:           String,
         role:               AccountRole,
+        status:             AccountStatus,
         inside_transaction: Transaction.(account_id: Uuid) -> Unit = {},
     ): AccountRow
     {
@@ -70,7 +71,7 @@ class AccountService(
         {
             return sharedTransaction()
             {
-                val account = account_repo.insert(id, username, display_name, pw_hash, role, Instant.now(clock))
+                val account = account_repo.insert(id, username, display_name, pw_hash, role, status, Instant.now(clock))
                 inside_transaction(id)
 
                 account

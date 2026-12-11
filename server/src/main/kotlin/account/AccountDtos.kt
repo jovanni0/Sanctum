@@ -12,7 +12,8 @@ data class AccountResponse(
     val display_name:        String,
     val role:                AccountRole,
     val password_changed_at: String,
-    val created_at:          String
+    val created_at:          String,
+    val status:              AccountStatus,
 )
 
 
@@ -58,6 +59,7 @@ fun AccountRow.toAccountResponse(): AccountResponse
         display_name        = this.display_name,
         role                = this.role,
         password_changed_at = this.password_changed_at.toString(),
-        created_at          = this.created_at.toString()
+        created_at          = this.created_at.toString(),
+        status              = this.status,
     )
 }
