@@ -119,6 +119,7 @@ it("a successful login and account request set \"success\" with the token and ac
 it.each([
     "invalid-credentials",
     "account-suspended",
+    "temporary-password-expired",
 ] as const)("a failed login with \"%s\" doesn't request the account", async (kind) =>
 {
     const { manager, login, account } = Mock.setup()
@@ -133,6 +134,7 @@ it.each([
 it.each([
     "invalid-credentials",
     "account-suspended",
+    "temporary-password-expired",
     "unreachable",
     "timeout",
     "error",

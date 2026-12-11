@@ -16,16 +16,17 @@ import kotlin.uuid.Uuid
 
 
 @Testcontainers
-class AccountStatusMigrationTests
+class AccountMigrationTests
 {
     companion object
     {
+        // the last version before the account columns these tests cover (status in V4, must_change_password in V5)
         private const val VERSION_BEFORE_STATUS = "3"
         private const val CHECK_VIOLATION       = "23514"
 
         private val EXISTING_ACCOUNT = Uuid.parse("00000000-0000-0000-0000-0000000000a1")
 
-        private val data_source = TestPostgres.createDataSource("account_status_migration_tests")
+        private val data_source = TestPostgres.createDataSource("account_migration_tests")
 
 
 
@@ -51,7 +52,7 @@ class AccountStatusMigrationTests
         {
             Database.connect(data_source)
 
-            // an account as it existed before V4: no status column yet
+            // an account as it existed before V4 and V5: no status, no must_change_password
             migrate(VERSION_BEFORE_STATUS)
             transaction {
                 exec(""" INSERT INTO account (id, username, display_name, password_hash) VALUES ('$EXISTING_ACCOUNT', 'existing', 'Existing', 'hash') """)
@@ -95,5 +96,19 @@ class AccountStatusMigrationTests
         }
 
         assertEquals(CHECK_VIOLATION, exception.sqlState)
+    }
+
+
+    @Test
+    fun `accounts that existed before the migration don't have a temporary password`()
+    {
+        val must_change_password = transaction {
+            exec(""" SELECT must_change_password FROM account WHERE id = '$EXISTING_ACCOUNT' """) { result ->
+                result.next()
+                result.getBoolean("must_change_password")
+            }
+        }
+
+        assertEquals(false, must_change_password)
     }
 }

@@ -251,6 +251,16 @@ describe("AuthenticationApi.account", () =>
     })
 
 
+    it("a TEMPORARY_PASSWORD_EXPIRED error returns \"temporary-password-expired\"", async () =>
+    {
+        const http = Mock.failingWith(new ApiError("TEMPORARY_PASSWORD_EXPIRED", 401, ""))
+
+        const outcome = await new AuthenticationApi(http, BASE_URL).login("reader", "k7m2xq9prt4hw8ne")
+
+        expect(outcome).toEqual({ kind: "temporary-password-expired" })
+    })
+
+
     it.each(TRANSPORT_FAILURES)("%s returns \"%s\"", async (_name, kind, error) =>
     {
         const outcome = await new AuthenticationApi(Mock.failingWith(error), BASE_URL).account(TOKEN)

@@ -275,4 +275,23 @@ describe("SessionServerClient", () =>
         expect(onSuspended).not.toHaveBeenCalled()
         expect(onChangePassword).not.toHaveBeenCalled()
     })
+
+
+    it("a PASSWORD_CHANGE_REQUIRED error calls onChangePassword, doesn't sign out, and is still thrown", async () =>
+    {
+        const http                 = Doubles.http()
+        const { session, signOut } = Doubles.session(SERVER, TOKEN)
+        const onForbidden          = vi.fn()
+        const onSuspended          = vi.fn()
+        const onChangePassword     = vi.fn()
+        const error                = new ApiError("PASSWORD_CHANGE_REQUIRED", 403, "temporary password")
+        const session_client       = new SessionServerClient(http.client, session, onForbidden, onSuspended, onChangePassword)
+        http.json.mockRejectedValue(error)
+
+        await expect(session_client.json("/books", isAnything)).rejects.toBe(error)
+        expect(onChangePassword).toHaveBeenCalledOnce()
+        expect(onSuspended).not.toHaveBeenCalled()
+        expect(onForbidden).not.toHaveBeenCalled()
+        expect(signOut).not.toHaveBeenCalled()
+    })
 })

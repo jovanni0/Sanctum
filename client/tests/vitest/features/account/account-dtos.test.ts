@@ -49,8 +49,16 @@ describe("AccountResponse.is", () =>
     })
 
 
-    it.each(["id", "username", "display_name", "role", "password_changed_at", "created_at"])("rejects an account without %s", (field) =>
-    {
+    it.each([
+        "id",
+        "username",
+        "display_name",
+        "role",
+        "password_changed_at",
+        "created_at",
+        "status",
+        "must_change_password"
+    ])("rejects an account without %s", (field) =>    {
         const without_field = Object.fromEntries(Object.entries(ACCOUNT).filter(([key]) => key !== field))
 
         expect(AccountResponse.is(without_field)).toBe(false)
@@ -66,5 +74,15 @@ describe("AccountResponse.is", () =>
     it("rejects an account with a non-string id", () =>
     {
         expect(AccountResponse.is({ ...ACCOUNT, id: 1 })).toBe(false)
+    })
+
+
+    it.each([
+        ["a string",  "false"],
+        ["a number",  0],
+        ["null",      null],
+    ])("rejects an account whose must_change_password is %s", (_name, value) =>
+    {
+        expect(AccountResponse.is({ ...ACCOUNT, must_change_password: value })).toBe(false)
     })
 })

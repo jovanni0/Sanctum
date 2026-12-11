@@ -14,7 +14,7 @@ type Access = Parameters<typeof guardRedirect>[1]
 
 
 const TRIGGERS: GuardTrigger[] = ["navigation", "session-change"]
-const SESSIONS: Access[]       = ["none", "connected", "authenticated", "suspended"]
+const SESSIONS: Access[]       = ["none", "connected", "authenticated", "suspended", "password_change"]
 
 const DEV_ROUTES = ["/dev/components", "/dev/discovery", "/dev/login", "/dev/server-address", "/dev/signup"]
 const ROUTE = {
@@ -26,6 +26,7 @@ const ROUTE = {
     home:           "/(app)",
     devices:        "/devices",
     suspended:      "/account-suspended",
+    new_password:   "/new-password",
 } as const
 
 
@@ -196,6 +197,50 @@ describe("guardRedirect: suspended", () =>
 
 
 
+describe("guardRedirect: temporary password", () =>
+{
+    it.each(
+        TRIGGERS
+    )("/new-password is allowed (%s)", (trigger) =>
+    {
+        expect(guardRedirect(ROUTE.new_password, "password_change", trigger)).toBeNull()
+    })
+
+
+    it.each(
+        rows([ROUTE.welcome, ROUTE.server_address, ROUTE.discovery, ROUTE.login, ROUTE.signup, ROUTE.home, ROUTE.devices, ROUTE.suspended])
+    )("%s goes to /new-password (%s)", (route, trigger) =>
+    {
+        expect(guardRedirect(route, "password_change", trigger)).toBe("/new-password")
+    })
+
+
+    it.each(
+        TRIGGERS
+    )("an unknown route goes to /new-password (%s)", (trigger) =>
+    {
+        expect(guardRedirect(null, "password_change", trigger)).toBe("/new-password")
+    })
+
+
+    it.each(
+        TRIGGERS
+    )("an active user on /new-password goes to / (%s)", (trigger) =>
+    {
+        expect(guardRedirect(ROUTE.new_password, "authenticated", trigger)).toBe("/")
+    })
+
+
+    it.each(
+        TRIGGERS
+    )("a suspended user on /new-password goes to /account-suspended (%s)", (trigger) =>
+    {
+        expect(guardRedirect(ROUTE.new_password, "suspended", trigger)).toBe("/account-suspended")
+    })
+})
+
+
+
 describe("SessionGuard.access", () =>
 {
     const SERVER = { base_url: "http://10.10.10.10:7490", name: "NAS" }
@@ -241,5 +286,21 @@ describe("SessionGuard.access", () =>
     ] as const)("a \"$kind\" session keeps its kind", (current) =>
     {
         expect(SessionGuard.access(sessionAsManager(current))).toBe(current.kind)
+    })
+
+
+    it("an authenticated user with a temporary password is \"password_change\"", () =>
+    {
+        const session = sessionAsManager({ kind: "authenticated", server: SERVER, token: "t", user: { ...USER, must_change_password: true } })
+
+        expect(SessionGuard.access(session)).toBe("password_change")
+    })
+
+
+    it("a suspended user with a temporary password is \"suspended\"", () =>
+    {
+        const session = sessionAsManager({ kind: "authenticated", server: SERVER, token: "t", user: { ...USER, status: "SUSPENDED", must_change_password: true } })
+
+        expect(SessionGuard.access(session)).toBe("suspended")
     })
 })
