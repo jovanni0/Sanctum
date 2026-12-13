@@ -65,6 +65,9 @@ class TemporaryPasswordExpiredException
 class PasswordChangeNotRequiredException
     : RequestException(HttpStatusCode.Conflict, ErrorCode.PASSWORD_CHANGE_NOT_REQUIRED, "the account has no temporary password")
 
+class PasswordRequiredException
+    : RequestException(HttpStatusCode.BadRequest, ErrorCode.PASSWORD_REQUIRED, "this operation requires the caller's password")
+
 
 
 enum class ParameterType(val type: String)

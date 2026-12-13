@@ -7,7 +7,7 @@
     import      { AccountRole } from "#lib/features/account/account-dtos.ts"
     import      AppPage         from "#lib/components/app-page.svelte"
     import      Topbar          from "@sanctum/ui/components/topbar.svelte"
-    import      Avatar          from "@sanctum/ui/components/avatar.svelte"
+    import      AccountSummary  from "@sanctum/ui/components/account-summary.svelte"
     import      ListSection     from "@sanctum/ui/components/list-section.svelte"
     import      ListItem        from "@sanctum/ui/components/list-item-2.svelte"
     import      Dialog          from "@sanctum/ui/components/dialog.svelte"
@@ -77,15 +77,10 @@
         />
     {/snippet}
 
-    <account-summary>
-        <Avatar
-            name  = { display_name }
-            size  = { 64 }
-            class = "account-avatar"
-        />
-        <p class = "display-name">{ display_name }</p>
-        <p class = "username">@{ username }</p>
-    </account-summary>
+    <AccountSummary
+        display_name = { display_name }
+        username     = { username }
+    />
 
     <ListSection label = "Profile">
         <ListItem
@@ -164,34 +159,3 @@
         secondaryAction       = { () => { navigation.closeOverlay() } }
     />
 {/if}
-
-
-
-<style>
-    account-summary
-    {
-        display:               grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        grid-template-areas:   "avatar display-name"
-                               "avatar username";
-        column-gap:             var(--space-03);
-        padding-bottom:         var(--space-08);
-
-        :global(avatar-circle.account-avatar)
-        {
-            grid-area: avatar;
-        }
-
-        p.display-name
-        {
-            grid-area: display-name;
-            font:      var(--typography-heading-lg);
-        }
-
-        p.username
-        {
-            grid-area: username;
-            font:      var(--typography-body-md);
-        }
-    }
-</style>

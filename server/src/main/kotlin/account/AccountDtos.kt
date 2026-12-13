@@ -1,5 +1,6 @@
 package dev.jovanni0.sanctum.server.account
 
+import dev.jovanni0.sanctum.server.serialization.FieldUpdate
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
@@ -77,4 +78,16 @@ fun AccountRow.toAccountResponse(): AccountResponse
 @Serializable
 data class AccountPasswordFinishReset(
     val new_password: String,
+)
+
+@Serializable
+data class AccountRoleRequest(
+    val new_role: AccountRole,
+    val password: String? = null
+)
+
+
+@Serializable
+data class AccountStatusRequest(
+    val new_status: AccountStatus,
 )

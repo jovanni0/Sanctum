@@ -21,7 +21,7 @@ fun Route.accountSessionRoutes(
 
         // The only way a token was resolved to a valid principle but no account was found
         // after that is if the account was deleted in the meantime.
-        val result = self_account_service.findById(account_id) ?: throw UnauthorizedException()
+        val result = self_account_service.findById(account_id)
 
         call.respond(result.toAccountResponse())
     }

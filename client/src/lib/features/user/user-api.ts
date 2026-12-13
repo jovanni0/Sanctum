@@ -1,13 +1,52 @@
 import type {ServerClient} from "#lib/core/http/server-client.ts";
-import { AccountResponse } from "#lib/features/account/account-dtos.ts";
-import { ApiError } from "#lib/core/http/api-error.ts";
+import {AccountResponse, type AccountRole, type AccountStatus} from "#lib/features/account/account-dtos.ts";
+import {ApiError, ErrorCode} from "#lib/core/http/api-error.ts";
 import {Api} from "#lib/core/http/api.ts";
+import type {AccountRoleRequest, AccountStatusRequest} from "#lib/features/user/user-dtos.ts";
 
 
 
-export type GetUsersOutcome =
+export type GetAllOutcome =
     | { kind: "success", users: AccountResponse[] }
     | { kind: "forbidden" }
+    | { kind: "unreachable" }
+    | { kind: "timeout" }
+    | { kind: "error" }
+
+export type GetOneOutcome =
+    | { kind: "success", user: AccountResponse }
+    | { kind: "forbidden" }
+    | { kind: "self-action" }
+    | { kind: "unreachable" }
+    | { kind: "timeout" }
+    | { kind: "error" }
+
+export type RoleChangeOutcome =
+    | { kind: "success", user: AccountResponse }
+    | { kind: "forbidden" }
+    | { kind: "self-action" }
+    | { kind: "password-required" }
+    | { kind: "password-incorrect" }
+    | { kind: "account-not-found" }
+    | { kind: "unreachable" }
+    | { kind: "timeout" }
+    | { kind: "error" }
+
+export type SignOutOutcome =
+    | { kind: "success" }
+    | { kind: "forbidden" }
+    | { kind: "self-action" }
+    | { kind: "account-not-found" }
+    | { kind: "unreachable" }
+    | { kind: "timeout" }
+    | { kind: "error" }
+
+export type StatusChangeOutcome =
+    | { kind: "success", user: AccountResponse }
+    | { kind: "forbidden" }
+    | { kind: "self-action" }
+    | { kind: "account-not-found" }
+    | { kind: "last-admin" }
     | { kind: "unreachable" }
     | { kind: "timeout" }
     | { kind: "error" }
@@ -35,7 +74,7 @@ export class UserApi
     /**
      *  Get a list of all users on the server.
      */
-    public async getAllUsers(): Promise<GetUsersOutcome>
+    public async getAllUsers(): Promise<GetAllOutcome>
     {
         try
         {
@@ -52,10 +91,38 @@ export class UserApi
         }
         catch (error)
         {
-            if (this.isForbidden(error))
+            if (this.isErrorKind(error, "FORBIDDEN"))
             {
                 return { kind: "forbidden" }
             }
+
+            return Api.transportOutcome(error, "accounts fetch failed")
+        }
+    }
+
+
+    /**
+     *  Get details about a user.
+     */
+    public async getUser(id: string): Promise<GetOneOutcome>
+    {
+        try
+        {
+            const user = await this.server_client.json<AccountResponse>(
+                `/accounts/${id}`,
+                AccountResponse.is,
+                {
+                    method:     "GET",
+                    timeout_ms: this.short_timeout_ms,
+                }
+            )
+
+            return { kind: "success", user }
+        }
+        catch (error)
+        {
+            if (this.isErrorKind(error, "FORBIDDEN"))   return { kind: "forbidden" }
+            if (this.isErrorKind(error, "SELF_ACTION")) return { kind: "self-action" }
 
             return Api.transportOutcome(error, "account fetch failed")
         }
@@ -63,10 +130,101 @@ export class UserApi
 
 
     /**
+     *  Changes the role of the target user.
+     */
+    public async changeRole(id: string, new_role: AccountRole, password: string | null): Promise<RoleChangeOutcome>
+    {
+        try
+        {
+            const user = await this.server_client.json<AccountResponse>(
+                `/accounts/${id}/role`,
+                AccountResponse.is,
+                {
+                    method:     "PUT",
+                    timeout_ms: this.long_timeout_ms,
+                    body:       { new_role, password } satisfies AccountRoleRequest
+                }
+            )
+
+            return { kind: "success", user }
+        }
+        catch (error)
+        {
+            if (this.isErrorKind(error, "FORBIDDEN"))          return { kind: "forbidden" }
+            if (this.isErrorKind(error, "SELF_ACTION"))        return { kind: "self-action" }
+            if (this.isErrorKind(error, "PASSWORD_REQUIRED"))  return { kind: "password-required" }
+            if (this.isErrorKind(error, "PASSWORD_INCORRECT")) return { kind: "password-incorrect" }
+            if (this.isErrorKind(error, "ACCOUNT_NOT_FOUND"))  return { kind: "account-not-found" }
+
+            return Api.transportOutcome(error, "role change failed")
+        }
+    }
+
+
+    /**
+     *  Sign out the user across all devices.
+     */
+    public async signOut(id: string): Promise<SignOutOutcome>
+    {
+        try
+        {
+            await this.server_client.none(
+                `/accounts/${id}/sign-out`,
+                {
+                    method:     "POST",
+                    timeout_ms: this.short_timeout_ms,
+                }
+            )
+
+            return { kind: "success" }
+        }
+        catch (error)
+        {
+            if (this.isErrorKind(error, "FORBIDDEN"))         return { kind: "forbidden" }
+            if (this.isErrorKind(error, "SELF_ACTION"))       return { kind: "self-action" }
+            if (this.isErrorKind(error, "ACCOUNT_NOT_FOUND")) return { kind: "account-not-found" }
+
+            return Api.transportOutcome(error, "user sign out failed")
+        }
+    }
+
+
+    /**
+     *  Change the user's status.
+     */
+    public async changeStatus(id: string, new_status: AccountStatus): Promise<StatusChangeOutcome>
+    {
+        try
+        {
+            const user = await this.server_client.json<AccountResponse>(
+                `/accounts/${id}/status`,
+                AccountResponse.is,
+                {
+                    method:     "PUT",
+                    timeout_ms: this.long_timeout_ms,
+                    body:       { new_status } satisfies AccountStatusRequest
+                }
+            )
+
+            return { kind: "success", user }
+        }
+        catch (error)
+        {
+            if (this.isErrorKind(error, "FORBIDDEN"))         return { kind: "forbidden" }
+            if (this.isErrorKind(error, "SELF_ACTION"))       return { kind: "self-action" }
+            if (this.isErrorKind(error, "ACCOUNT_NOT_FOUND")) return { kind: "account-not-found" }
+            if (this.isErrorKind(error, "LAST_ADMIN"))        return { kind: "last-admin" }
+
+            return Api.transportOutcome(error, "user sign out failed")
+        }
+    }
+
+
+    /**
      *  Checks if the error is an ApiError FORBIDDEN.
      */
-    private isForbidden(error: unknown): boolean
+    private isErrorKind(error: unknown, error_code: ErrorCode): boolean
     {
-        return error instanceof ApiError && error.code === "FORBIDDEN"
+        return error instanceof ApiError && error.code === error_code
     }
 }

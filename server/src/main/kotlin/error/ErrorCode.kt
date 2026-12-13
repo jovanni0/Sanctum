@@ -24,5 +24,6 @@ enum class ErrorCode
     ACCOUNT_NOT_FOUND,            // 404
     TEMPORARY_PASSWORD_EXPIRED,   // 401
     PASSWORD_CHANGE_NOT_REQUIRED, // 409
+    PASSWORD_REQUIRED,            // 400: this operation requires the caller's password
     INTERNAL
 }

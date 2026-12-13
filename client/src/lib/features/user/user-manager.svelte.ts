@@ -1,5 +1,6 @@
-import type { AccountResponse } from "#lib/features/account/account-dtos.ts"
-import type { UserApi }         from "#lib/features/user/user-api.ts"
+import type {AccountResponse, AccountRole, AccountStatus} from "#lib/features/account/account-dtos.ts"
+import type {RoleChangeOutcome, SignOutOutcome, StatusChangeOutcome, UserApi} from "#lib/features/user/user-api.ts"
+import {account_api} from "#lib/composition-root.ts";
 
 
 
@@ -28,7 +29,7 @@ export class UserManager
     /**
      *  Refresh the users list.
      */
-    public async refresh(): Promise<"success" | "no-internet" | "forbidden" | "unreachable" | "timeout" | "error">
+    public async refreshAll(): Promise<"success" | "no-internet" | "forbidden" | "unreachable" | "timeout" | "error">
     {
         const run       = ++this.run
         const mutations = this.mutations
@@ -44,12 +45,103 @@ export class UserManager
         {
             if (this.mutations !== mutations)
             {
-                return this.refresh()
+                return this.refreshAll()
             }
 
             this.users = result.users
         }
 
         return result.kind
+    }
+
+
+    /**
+     *  Refresh one record.
+     */
+    public async refreshOne(id: string): Promise<"success" | "no-internet" | "forbidden" | "unreachable" | "timeout" | "error" | "self-action">
+    {
+        if (!this.isOnline())
+        {
+            return "no-internet"
+        }
+
+        const result = await this.user_api.getUser(id)
+
+        if (result.kind === "success")
+        {
+            this.updateRecord(result.user)
+            this.mutations++
+        }
+
+        return result.kind
+    }
+
+
+    /**
+     *  Change the target user's role.
+     */
+    public async changeRole(id: string, new_role: AccountRole, password: string | null): Promise<RoleChangeOutcome["kind"] | "no-internet">
+    {
+        if (!this.isOnline())
+        {
+            return "no-internet"
+        }
+
+        const result = await this.user_api.changeRole(id, new_role, password)
+
+        if (result.kind === "success")
+        {
+            this.updateRecord(result.user)
+            this.mutations++
+        }
+
+        return result.kind
+    }
+
+
+    /**
+     *  Sign out the user across all devices.
+     */
+    public async signOut(id: string): Promise<SignOutOutcome["kind"] | "no-internet">
+    {
+        if (!this.isOnline())
+        {
+            return "no-internet"
+        }
+
+        const result = await this.user_api.signOut(id)
+
+        return result.kind
+    }
+
+
+    /**
+     *  Change the target user's status.
+     */
+    public async changeStatus(id: string, new_status: AccountStatus): Promise<StatusChangeOutcome["kind"] | "no-internet">
+    {
+        if (!this.isOnline())
+        {
+            return "no-internet"
+        }
+
+        const result = await this.user_api.changeStatus(id, new_status)
+
+        if (result.kind === "success")
+        {
+            this.updateRecord(result.user)
+            this.mutations++
+        }
+
+        return result.kind
+    }
+
+
+    /**
+     *  Update the record data.
+     */
+    private updateRecord(user: AccountResponse): void
+    {
+        this.users = [...this.users.filter(user => user.id !== user.id), user]
     }
 }

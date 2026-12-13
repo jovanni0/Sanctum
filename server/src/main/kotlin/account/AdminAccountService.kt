@@ -1,9 +1,17 @@
 package dev.jovanni0.sanctum.server.account
 
+import dev.jovanni0.sanctum.server.authentication.AuthenticationService
+import dev.jovanni0.sanctum.server.authentication.AuthenticationService.Companion.MAX_PASSWORD_LENGTH
 import dev.jovanni0.sanctum.server.authentication.PasswordHasher
+import dev.jovanni0.sanctum.server.authentication.PasswordState
 import dev.jovanni0.sanctum.server.database.sharedTransaction
 import dev.jovanni0.sanctum.server.error.AccountNotFoundException
+import dev.jovanni0.sanctum.server.error.CredentialsInvalidException
+import dev.jovanni0.sanctum.server.error.LastAdminException
+import dev.jovanni0.sanctum.server.error.PasswordIncorrectException
+import dev.jovanni0.sanctum.server.error.PasswordRequiredException
 import dev.jovanni0.sanctum.server.error.SelfActionException
+import dev.jovanni0.sanctum.server.error.UnauthorizedException
 import dev.jovanni0.sanctum.server.serialization.FieldUpdate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -65,6 +73,134 @@ class AdminAccountService(
         return sharedTransaction()
         {
             account_repo.findAll()
+        }
+    }
+
+
+    /**
+     *  Find information about an account.
+     *  If the account is the caller it throws `SelfActionException`.
+     */
+    suspend fun findById(caller_id: Uuid, target_id: Uuid): AccountRow
+    {
+        this.checkSelfAction(caller_id, target_id)
+
+        return sharedTransaction()
+        {
+            account_repo.findById(target_id)
+        }
+            ?: throw AccountNotFoundException()
+    }
+
+
+    /**
+     *  Changes the role of the target user.
+     *  If the account is the caller it throws `SelfActionException`.
+     *  if the password does not match the caller's throws `PasswordIncorrectException`.
+     */
+    suspend fun updateRole(caller_id: Uuid, target_id: Uuid, new_role: AccountRole, password: String?): AccountRow
+    {
+        this.checkSelfAction(caller_id, target_id)
+
+        if (new_role == AccountRole.ADMIN)
+        {
+            if (password == null)
+            {
+                throw PasswordRequiredException()
+            }
+
+            if (password.length > MAX_PASSWORD_LENGTH)
+            {
+                throw CredentialsInvalidException()
+            }
+
+            val caller_account = sharedTransaction()
+            {
+                account_repo.findById(caller_id)
+            }
+                ?: throw UnauthorizedException()
+
+            val password_state = withContext(Dispatchers.Default)
+            {
+                PasswordHasher.checkHash(password, caller_account.password_hash)
+            }
+
+            if (password_state is PasswordState.Rejected)
+            {
+                throw PasswordIncorrectException()
+            }
+        }
+
+        return sharedTransaction()
+        {
+            val admin_ids = account_repo.lockAdminIds()
+
+            if (new_role != AccountRole.ADMIN && admin_ids == listOf(target_id))
+            {
+                throw LastAdminException(target_id)
+            }
+
+            account_repo.update(target_id, role = FieldUpdate.Replace(new_role))
+                ?: throw AccountNotFoundException()
+        }
+    }
+
+
+    /**
+     * Signs out a user across all devices.
+     * If the account is the caller it throws `SelfActionException`.
+     * If the account cannot be found throws `AccountNotFoundException`.
+     */
+    suspend fun signOut(caller_id: Uuid, target_id: Uuid)
+    {
+        this.checkSelfAction(caller_id, target_id)
+
+        sharedTransaction()
+        {
+            val account = account_repo.findById(target_id) ?: throw AccountNotFoundException()
+
+            account_repo.update(
+                target_id,
+                token_version = FieldUpdate.Replace(account.token_version + 1)
+            )
+                ?: throw AccountNotFoundException()
+        }
+    }
+
+
+    /**
+     *  Changes the status of the target user.
+     *  If the account is the caller it throws `SelfActionException`.
+     *  if the password does not match the caller's throws `PasswordIncorrectException`.
+     */
+    suspend fun updateStatus(caller_id: Uuid, target_id: Uuid, new_status: AccountStatus): AccountRow
+    {
+        this.checkSelfAction(caller_id, target_id)
+
+        return sharedTransaction()
+        {
+            val admin_ids = account_repo.lockAdminIds()
+
+            if (new_status != AccountStatus.ACTIVE && admin_ids == listOf(target_id))
+            {
+                throw LastAdminException(target_id)
+            }
+
+            account_repo.update(target_id, status = FieldUpdate.Replace(new_status))
+                ?: throw AccountNotFoundException()
+        }
+    }
+
+
+    /**
+     *  Check if the caller and the target are the same account.
+     *  If the account is the caller it throws `SelfActionException`.
+     */
+    private fun checkSelfAction(caller_id: Uuid, target_id: Uuid): Unit
+    {
+        if (caller_id == target_id)
+        {
+            throw SelfActionException()
         }
     }
 }

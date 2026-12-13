@@ -8,6 +8,7 @@ import dev.jovanni0.sanctum.server.authentication.PasswordState
 import dev.jovanni0.sanctum.server.database.SchemaOps
 import dev.jovanni0.sanctum.server.database.UniqueViolation
 import dev.jovanni0.sanctum.server.database.sharedTransaction
+import dev.jovanni0.sanctum.server.error.AccountNotFoundException
 import dev.jovanni0.sanctum.server.error.DisplayNameInvalidException
 import dev.jovanni0.sanctum.server.error.LastAdminException
 import dev.jovanni0.sanctum.server.error.PasswordChangeNotRequiredException
@@ -316,12 +317,13 @@ class SelfAccountService(
     /**
      *  Find information about an account.
      */
-    suspend fun findById(account_id: Uuid): AccountRow?
+    suspend fun findById(account_id: Uuid): AccountRow
     {
         return sharedTransaction()
         {
             account_repo.findById(account_id)
         }
+            ?: throw AccountNotFoundException()
     }
 
 

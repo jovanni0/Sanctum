@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { PageProps }   from "./$types"
+    import      { onMount }     from "svelte"
     import      { Session }     from "#lib/core/session/session.ts"
     import      { AccountRole } from "#lib/features/account/account-dtos.ts"
     import      AppPage         from "#lib/components/app-page.svelte"
@@ -17,6 +18,12 @@
 
     const active_users    = $derived(user_manager.users.filter(user => user.status === "ACTIVE"))
     const suspended_users = $derived(user_manager.users.filter(user => user.status === "SUSPENDED"))
+
+
+    onMount(() =>
+    {
+        void user_manager.refreshAll()
+    })
 </script>
 
 
@@ -35,7 +42,7 @@
             <ListItem
                 title   = { is_you ? `${ user.display_name } (You)` : user.display_name }
                 caption = "@{ user.username } • { AccountRole.forDisplay(user.role) }"
-                href    = "/settings/users/{ user.id }"
+                href    = { is_you ? "/settings/account/" : `/settings/users/${ user.id }` }
             >
                 {#snippet leadingSlot()}
                     <Avatar name = { user.display_name } />

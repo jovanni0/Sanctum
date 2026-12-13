@@ -30,7 +30,20 @@ export type AccountStatus = typeof ACCOUNT_STATUS[number]
 
 export const AccountStatus =
 {
-    is: Guard.values(ACCOUNT_STATUS)
+    is: Guard.values(ACCOUNT_STATUS),
+
+
+    /**
+     *  Format the role for display.
+     */
+    forDisplay(status: AccountStatus): string
+    {
+        switch(status)
+        {
+            case "ACTIVE":    return "Active"
+            case "SUSPENDED": return "Suspended"
+        }
+    }
 }
 
 
