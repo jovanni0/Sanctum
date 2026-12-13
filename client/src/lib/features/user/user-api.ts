@@ -1,8 +1,13 @@
-import type {ServerClient} from "#lib/core/http/server-client.ts";
-import {AccountResponse, type AccountRole, type AccountStatus} from "#lib/features/account/account-dtos.ts";
-import {ApiError, ErrorCode} from "#lib/core/http/api-error.ts";
-import {Api} from "#lib/core/http/api.ts";
-import type {AccountRoleRequest, AccountStatusRequest} from "#lib/features/user/user-dtos.ts";
+import type { ServerClient }          from "#lib/core/http/server-client.ts"
+import type { AccountRole }           from "#lib/features/account/account-dtos.ts"
+import type { AccountStatus }         from "#lib/features/account/account-dtos.ts"
+import type { AccountRoleRequest }    from "#lib/features/user/user-dtos.ts"
+import type { AccountStatusRequest}   from "#lib/features/user/user-dtos.ts"
+import      { PasswordResetResponse } from "#lib/features/user/user-dtos.ts"
+import      { AccountResponse }       from "#lib/features/account/account-dtos.ts"
+import      { ApiError }              from "#lib/core/http/api-error.ts"
+import      { ErrorCode }             from "#lib/core/http/api-error.ts"
+import      { Api }                   from "#lib/core/http/api.ts"
 
 
 
@@ -47,6 +52,15 @@ export type StatusChangeOutcome =
     | { kind: "self-action" }
     | { kind: "account-not-found" }
     | { kind: "last-admin" }
+    | { kind: "unreachable" }
+    | { kind: "timeout" }
+    | { kind: "error" }
+
+export type PasswordResetOutcome =
+    | { kind: "success", temporary_password: string, expires_at: string }
+    | { kind: "forbidden" }
+    | { kind: "self-action" }
+    | { kind: "account-not-found" }
     | { kind: "unreachable" }
     | { kind: "timeout" }
     | { kind: "error" }
@@ -214,6 +228,35 @@ export class UserApi
             if (this.isErrorKind(error, "SELF_ACTION"))       return { kind: "self-action" }
             if (this.isErrorKind(error, "ACCOUNT_NOT_FOUND")) return { kind: "account-not-found" }
             if (this.isErrorKind(error, "LAST_ADMIN"))        return { kind: "last-admin" }
+
+            return Api.transportOutcome(error, "user sign out failed")
+        }
+    }
+
+
+    /**
+     *  Resets the password of the account.
+     */
+    public async resetPassword(id: string): Promise<PasswordResetOutcome>
+    {
+        try
+        {
+            const response = await this.server_client.json<PasswordResetResponse>(
+                `/accounts/${id}/reset-password`,
+                PasswordResetResponse.is,
+                {
+                    method:     "POST",
+                    timeout_ms: this.short_timeout_ms,
+                }
+            )
+
+            return { kind: "success", temporary_password: response.temporary_password, expires_at: response.expires_at }
+        }
+        catch (error)
+        {
+            if (this.isErrorKind(error, "FORBIDDEN"))         return { kind: "forbidden" }
+            if (this.isErrorKind(error, "SELF_ACTION"))       return { kind: "self-action" }
+            if (this.isErrorKind(error, "ACCOUNT_NOT_FOUND")) return { kind: "account-not-found" }
 
             return Api.transportOutcome(error, "user sign out failed")
         }

@@ -1,5 +1,6 @@
 <script lang="ts">
-    import Button from "./button.svelte"
+    import type { Snippet } from "svelte"
+    import      Button      from "./button.svelte"
 
 
 
@@ -11,6 +12,7 @@
         class: class_name,
         primaryAction,
         secondaryAction,
+        children,
     }: {
         title:                 string
         message:               string
@@ -19,6 +21,7 @@
         class?:                string | undefined
         primaryAction:         () => void
         secondaryAction:       () => void
+        children?:             Snippet | undefined
     } = $props()
 
 
@@ -77,6 +80,8 @@
     <dialog-content>
         <h2 class = "title" id = "{ id }-title">{ title }</h2>
         <p class = "message">{ message }</p>
+
+        {@render children?.()}
 
         <buttons-wrapper>
             <Button

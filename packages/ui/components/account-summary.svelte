@@ -9,7 +9,7 @@
     }: {
         display_name: string
         username:     string
-        is_muted:     boolean
+        is_muted?:     boolean
     } = $props()
 </script>
 

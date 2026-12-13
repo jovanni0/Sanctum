@@ -1,6 +1,18 @@
 
 
 
+const UNITS = [
+    { unit: "year",   seconds: 31_536_000 },
+    { unit: "month",  seconds:  2_592_000 },
+    { unit: "day",    seconds:     86_400 },
+    { unit: "hour",   seconds:      3_600 },
+    { unit: "minute", seconds:         60 },
+] as const
+
+const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "always" })
+
+
+
 export const Dates =
 {
     /**
@@ -19,59 +31,46 @@ export const Dates =
 
 
     /**
-     *  Measures the time interval between two dates and returns the duration
-     *  using the largest unit smaller than the interval itself.
+     *  Splits a duration into a value and a unit. A unit is only used once there are at least two of it,
+     *  so 47 hours stays "47 hours" instead of rounding down to "1 day". Always rounds down, so a countdown
+     *  never promises more time than is left.
      */
-    timeDifference(diff: number): string
+    duration(ms: number): { value: number, unit: Intl.RelativeTimeFormatUnit }
     {
-        const seconds = Math.floor(Math.abs(diff) / 1000)
+        const seconds = Math.floor(Math.abs(ms) / 1000)
+        const match   = UNITS.find(it => seconds >= 2 * it.seconds)
 
-        const intervals = [
-            { limit: 60,       divisor: 1,        unit: "second" },
-            { limit: 3600,     divisor: 60,       unit: "minute" },
-            { limit: 86400,    divisor: 3600,     unit: "hour"   },
-            { limit: 2592000,  divisor: 86400,    unit: "day"    },
-            { limit: 31536000, divisor: 2592000,  unit: "month"  },
-            { limit: Infinity, divisor: 31536000, unit: "year"   }
-        ]
-
-        const interval = intervals.find(interval => seconds < interval.limit)
-
-        if (interval === undefined)
-        {
-            return "right now"
-        }
-
-        const value = Math.floor(seconds / interval.divisor)
-
-        return `${value} ${interval.unit}${value !== 1 ? "s" : ""}`
+        return match !== undefined
+            ? { value: Math.floor(seconds / match.seconds), unit: match.unit }
+            : { value: seconds,                            unit: "second" }
     },
 
 
     /**
-     *  Measures the time interval from a past date to the present.
+     *  How long ago a past date was: "3 hours ago". A future date reads "in 3 hours".
      */
     timeAgo(raw: string, now = new Date()): string
     {
-        const date = new Date(raw)
-        const diff = now.getTime() - date.getTime()
-
-        return diff < 0
-            ? `in ${this.timeDifference(diff)}`
-            : `${this.timeDifference(diff)} ago`
+        return Dates.relative(new Date(raw).getTime() - now.getTime())
     },
 
 
     /**
-     *  Measures the time interval from the present to a future date.
+     *  How long until a future date: "in 47 hours". A past date reads "3 hours ago".
      */
     timeUntil(raw: string, now = new Date()): string
     {
-        const date = new Date(raw)
-        const diff = date.getTime() - now.getTime()
+        return Dates.relative(new Date(raw).getTime() - now.getTime())
+    },
 
-        return diff < 0
-            ? `${this.timeDifference(diff)} ago`
-            : `in ${this.timeDifference(diff)}`
-    }
+
+    /**
+     *  A signed duration in words: negative is the past ("2 days ago"), positive the future ("in 2 days").
+     */
+    relative(ms: number): string
+    {
+        const { value, unit } = Dates.duration(ms)
+
+        return RELATIVE.format(ms < 0 ? -value : value, unit)
+    },
 }

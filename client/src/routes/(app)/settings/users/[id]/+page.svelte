@@ -6,12 +6,16 @@
     import      { Dates }         from "#lib/core/dates.ts"
     import      { Session }       from "#lib/core/session/session.ts"
     import      { page }          from "$app/state"
+    import      { Clipboard }     from "@capacitor/clipboard"
+    import      { Share }         from "@capacitor/share"
     import      AppPage           from "#lib/components/app-page.svelte"
     import      AccountSummary    from "@sanctum/ui/components/account-summary.svelte"
     import      ListSection       from "@sanctum/ui/components/list-section.svelte"
     import      ListItem          from "@sanctum/ui/components/list-item-2.svelte"
     import      Topbar            from "@sanctum/ui/components/topbar.svelte"
     import      Dialog            from "@sanctum/ui/components/dialog.svelte"
+    import      IconButton        from "@sanctum/ui/components/icon-button.svelte"
+    import      Copy              from "@sanctum/ui/icons/copy.svelte"
 
 
     let { data }: PageProps = $props()
@@ -25,9 +29,12 @@
     const user = $derived(user_manager.users.find(user => user.id === user_id))
 
     const is_demote_open   = $derived(page.state.overlay === "demote")
+    const is_reset_pw_open = $derived(page.state.overlay === "reset-password")
     const is_sign_out_open = $derived(page.state.overlay === "sign-out")
     const is_disable_open  = $derived(page.state.overlay === "disable")
     const is_enable_open   = $derived(page.state.overlay === "enable")
+
+    let password_reset_result: { temp_pw: string, expires_at: string } | null = $state(null)
 
 
     /**
@@ -59,6 +66,71 @@
             case "unreachable": snackbar_queue.show(`Can't reach ${ session.server.name }. Is it running and on your network?`); break
             case "timeout":     snackbar_queue.show(`${ session.server.name } isn't responding. Try again in a moment.`); break
             case "error":       snackbar_queue.show("Couldn't demote this account. Try again."); break
+        }
+    }
+
+
+    async function resetPassword()
+    {
+        const result = await user_manager.resetPassword(user_id)
+
+        switch(result.kind)
+        {
+            case "success":
+            {
+                password_reset_result = {
+                    temp_pw:    result.temporary_password,
+                    expires_at: result.expires_at
+                }
+
+                break
+            }
+            case "forbidden":
+            {
+                snackbar_queue.show(`You're no longer an administrator on ${ session.server.name}.`)
+                void navigation.goTo("/settings", true)
+
+                break
+            }
+            case "account-not-found": throw Error(`illegal request response "${ result }"`)
+            case "self-action":       void navigation.goTo("/settings/account", true); break
+            case "no-internet":       snackbar_queue.show("You're offline. Connect to a network to reset the password of this account."); break
+            case "unreachable":       snackbar_queue.show(`Can't reach ${ session.server.name }. Is it running and on your network?`); break
+            case "timeout":           snackbar_queue.show(`${ session.server.name } isn't responding. Try again in a moment.`); break
+            case "error":             snackbar_queue.show("Couldn't reset password for this account. Try again."); break
+        }
+    }
+
+
+    async function copyInviteCode(code: string): Promise<void>
+    {
+        await Clipboard.write({ string: code })
+        snackbar_queue.show("Invite code copied.")
+    }
+
+
+    async function shareInvite(code: string): Promise<void>
+    {
+        const { value: can_share } = await Share.canShare()
+
+        if (!can_share)
+        {
+            await Clipboard.write({ string: code })
+            snackbar_queue.show("Invite code copied.")
+            return
+        }
+
+        try
+        {
+            await Share.share({
+                title:       "Join my Sanctum server",
+                text:        `Use the invite code ${ code } to create an account on ${ session.server.name }.`,
+                dialogTitle: "Share invite",
+            })
+        }
+        catch
+        {
+            // the user closed the share sheet without choosing an app: not an error
         }
     }
 
@@ -186,6 +258,12 @@
             {/if}
 
             <ListItem
+                title   = "Reset password"
+                caption = "Set a temporary password for their next login"
+                onclick = { () => { navigation.openOverlay({ overlay: "reset-password" }) } }
+            />
+
+            <ListItem
                 title   = "Sign out everywhere"
                 onclick = { () => { navigation.openOverlay({ overlay: "sign-out" }) } }
             />
@@ -216,6 +294,37 @@
         primaryAction         = { demote }
         secondaryAction       = { () => { navigation.closeOverlay() } }
     />
+{:else if is_reset_pw_open}
+    {#if password_reset_result === null}
+        <Dialog
+            title                 = "Reset password?"
+            message               = "Sets a temporary password. They'll be asked to change it at next login."
+            primary_action_text   = "Reset"
+            secondary_action_text = "Cancel"
+            primaryAction         = { resetPassword }
+            secondaryAction       = { () => { navigation.closeOverlay() } }
+        />
+    {:else}
+        {@const pw_result = password_reset_result}
+        <Dialog
+            title                 = "Temporary password?"
+            message               = "{ user?.display_name ?? "User" } has been signed out on all devices. Share this password with them so they can log in and choose a new one. It expires { Dates.timeUntil(pw_result.expires_at) } and won't be shown again."
+            primary_action_text   = "Share"
+            secondary_action_text = "Done"
+            primaryAction         = { () => { shareInvite(pw_result.temp_pw) } }
+            secondaryAction       = { () => { password_reset_result = null; navigation.closeOverlay() } }
+        >
+            <password-wrapper>
+                <p class = "password">{ password_reset_result.temp_pw.replace(/(.{4})(?=.)/g, '$1-') }</p>
+                <IconButton
+                    emphasis = "plain"
+                    onclick  = { () => { void copyInviteCode(pw_result.temp_pw) } }
+                >
+                    <Copy />
+                </IconButton>
+            </password-wrapper>
+        </Dialog>
+    {/if}
 {:else if is_sign_out_open}
     <Dialog
         title                 = "Sign out everywhere?"
@@ -244,3 +353,25 @@
         secondaryAction       = { () => { navigation.closeOverlay() } }
     />
 {/if}
+
+
+
+<style>
+    password-wrapper
+    {
+        display:          flex;
+        flex-direction:   row;
+        align-items:      center;
+        justify-content:  space-between;
+        background-color: var(--bg-overlay-subtle);
+        border-radius:    var(--radius-control);
+        padding:          var(--space-01) var(--space-02) var(--space-01) var(--space-04);
+        font-family:      monospace;
+        font-size:        var(--font-size-body-lg);
+
+        :global(svg)
+        {
+            color: var(--text-neutral-subtle);
+        }
+    }
+</style>

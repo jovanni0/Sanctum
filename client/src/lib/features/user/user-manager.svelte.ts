@@ -1,6 +1,11 @@
-import type {AccountResponse, AccountRole, AccountStatus} from "#lib/features/account/account-dtos.ts"
-import type {RoleChangeOutcome, SignOutOutcome, StatusChangeOutcome, UserApi} from "#lib/features/user/user-api.ts"
-import {account_api} from "#lib/composition-root.ts";
+import type { AccountResponse }      from "#lib/features/account/account-dtos.ts"
+import type { AccountRole }          from "#lib/features/account/account-dtos.ts"
+import type { AccountStatus }        from "#lib/features/account/account-dtos.ts"
+import type { PasswordResetOutcome } from "#lib/features/user/user-api.ts"
+import type { RoleChangeOutcome }    from "#lib/features/user/user-api.ts"
+import type { SignOutOutcome }       from "#lib/features/user/user-api.ts"
+import type { StatusChangeOutcome }  from "#lib/features/user/user-api.ts"
+import type { UserApi }              from "#lib/features/user/user-api.ts"
 
 
 
@@ -134,6 +139,20 @@ export class UserManager
         }
 
         return result.kind
+    }
+
+
+    /**
+     *  Reset the password of the account.
+     */
+    public async resetPassword(id: string): Promise<PasswordResetOutcome | { kind: "no-internet" }>
+    {
+        if (!this.isOnline())
+        {
+            return { kind: "no-internet" }
+        }
+
+        return await this.user_api.resetPassword(id)
     }
 
 
