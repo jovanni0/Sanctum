@@ -23,6 +23,7 @@
 	},
 	"devDependencies": {
 		"@capacitor/cli": "^8.6.3",
+		"@playwright/test": "^1.66.0",
 		"@sanctum/ui": "workspace:*",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.2.0",

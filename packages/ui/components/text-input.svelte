@@ -31,6 +31,10 @@
     } = $props()
 
 
+    const id         = $props.id()
+    const label_id   = `${ id }-label`
+    const message_id = `${ id }-message`
+
     let is_revealed = $state(false)
 
     // an error wins over a warning; `is_invalid` marks the field red without a message of its own
@@ -52,14 +56,23 @@
         class:error   = { has_error }
         class:warning = { has_warning }
     >
-        <legend class:mandatory = { is_mandatory }>{ label }</legend>
+        <legend
+            id              = { label_id }
+            class:mandatory = { is_mandatory }
+        >
+            { label }
+        </legend>
+
         <input
             bind:value
-            aria-invalid   = { has_error ? "true" : undefined }
-            type           = { input_type }
-            autocorrect    = { is_password ? "off"   : rest.autocorrect }
-            autocapitalize = { is_password ? "off"   : rest.autocapitalize }
-            spellcheck     = { is_password ? false   : rest.spellcheck }
+            aria-labelledby   = { label_id }
+            aria-describedby  = { message !== "" ? message_id : undefined }
+            aria-errormessage = { has_error ? message_id : undefined }
+            aria-invalid      = { has_error ? "true" : undefined }
+            type              = { input_type }
+            autocorrect       = { is_password ? "off"   : rest.autocorrect }
+            autocapitalize    = { is_password ? "off"   : rest.autocapitalize }
+            spellcheck        = { is_password ? false   : rest.spellcheck }
             { ...rest }
         >
 
@@ -83,6 +96,7 @@
 
     <field-footer>
         <p
+            id            = { message_id }
             class         = "message"
             class:error   = { has_error }
             class:warning = { has_warning }
