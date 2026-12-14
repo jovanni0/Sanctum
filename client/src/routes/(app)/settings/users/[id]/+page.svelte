@@ -21,12 +21,13 @@
     let { data }: PageProps = $props()
 
     const user_id        = $derived(data.user_id)
+    const initial_user   = $derived(data.initial_user)
     const user_manager   = $derived(data.user_manager)
     const navigation     = $derived(data.navigation)
     const snackbar_queue = $derived(data.snackbar_queue)
     const session        = $derived(Session.requireAuthenticated(data.session_manager.current))
 
-    const user = $derived(user_manager.users.find(user => user.id === user_id))
+    const user = $derived(user_manager.users.find(user => user.id === user_id) ?? initial_user)
 
     const is_demote_open   = $derived(page.state.overlay === "demote")
     const is_reset_pw_open = $derived(page.state.overlay === "reset-password")
@@ -197,9 +198,20 @@
     {
         const result = await user_manager.refreshOne(user_id)
 
-        if (result === "self-action")
+        switch (result.kind)
         {
-            void navigation.goTo("/settings/account", true)
+            case "not-found":
+            {
+                snackbar_queue.show("That account does not exist anymore.")
+                await navigation.goBack("/settings/users")
+                break
+            }
+            case "self-action":
+            {
+                void navigation.goTo("/settings/account", true)
+                break
+            }
+            default: break
         }
     })
 </script>
@@ -213,76 +225,75 @@
         />
     {/snippet}
 
-    {#if user !== undefined}
-        <AccountSummary
-            display_name = { user.display_name }
-            username     = { user.username }
-            is_muted     = { user.status === "SUSPENDED" }
+    <AccountSummary
+        display_name = { user.display_name }
+        username     = { user.username }
+        is_muted     = { user.status === "SUSPENDED" }
+    />
+
+    <ListSection label = "Details">
+        <ListItem
+            title   = "Display name"
+            caption = { user.display_name }
+        />
+        <ListItem
+            title   = "Username"
+            caption = { user.username }
+        />
+        <ListItem
+            title   = "Role"
+            caption = { AccountRole.forDisplay(user.role) }
+        />
+        <ListItem
+            title   = "Joined"
+            caption = { Dates.timeAgo(user.created_at) }
+        />
+        <ListItem
+            title   = "Status"
+            caption = { AccountStatus.forDisplay(user.status) }
+        />
+    </ListSection>
+
+    <ListSection label = "Actions">
+        {#if user.role === "USER"}
+            <ListItem
+                title   = "Promote"
+                caption = "Grant full access to server settings and users"
+                href    = "/settings/users/{ user_id }/promote"
+            />
+        {:else}
+            <ListItem
+                title   = "Demote"
+                caption = "Remove admin access"
+                onclick = { () => { navigation.openOverlay({ overlay: "demote" }) }}
+            />
+        {/if}
+
+        <ListItem
+            title   = "Reset password"
+            caption = "Set a temporary password for their next login"
+            onclick = { () => { navigation.openOverlay({ overlay: "reset-password" }) } }
         />
 
-        <ListSection label = "Details">
-            <ListItem
-                title   = "Display name"
-                caption = { user.display_name }
-            />
-            <ListItem
-                title   = "Username"
-                caption = { user.username }
-            />
-            <ListItem
-                title   = "Role"
-                caption = { AccountRole.forDisplay(user.role) }
-            />
-            <ListItem
-                title   = "Joined"
-                caption = { Dates.timeAgo(user.created_at) }
-            />
-            <ListItem
-                title   = "Status"
-                caption = { AccountStatus.forDisplay(user.status) }
-            />
-        </ListSection>
+        <ListItem
+            title   = "Sign out everywhere"
+            onclick = { () => { navigation.openOverlay({ overlay: "sign-out" }) } }
+        />
 
-        <ListSection label = "Actions">
-            {#if user.role === "USER"}
-                <ListItem
-                    title   = "Promote"
-                    caption = "Grant full access to server settings and users"
-                />
-            {:else}
-                <ListItem
-                    title   = "Demote"
-                    caption = "Remove admin access"
-                    onclick = { () => { navigation.openOverlay({ overlay: "demote" }) }}
-                />
-            {/if}
-
+        {#if user.status === "ACTIVE"}
             <ListItem
-                title   = "Reset password"
-                caption = "Set a temporary password for their next login"
-                onclick = { () => { navigation.openOverlay({ overlay: "reset-password" }) } }
+                title   = "Disable account"
+                caption = "Block login and syncing until re-enabled"
+                onclick = { () => { navigation.openOverlay({ overlay: "disable" }) }}
             />
-
+        {:else}
             <ListItem
-                title   = "Sign out everywhere"
-                onclick = { () => { navigation.openOverlay({ overlay: "sign-out" }) } }
+                title   = "Enable account"
+                caption = "Restore access to their account and data"
+                onclick = { () => { navigation.openOverlay({ overlay: "enable" }) }}
             />
-
-            {#if user.status === "ACTIVE"}
-                <ListItem
-                    title   = "Disable account"
-                    caption = "Block login and syncing until re-enabled"
-                    onclick = { () => { navigation.openOverlay({ overlay: "disable" }) }}
-                />
-            {:else}
-                <ListItem
-                    title   = "Enable account"
-                    caption = "Restore access to their account and data"
-                    onclick = { () => { navigation.openOverlay({ overlay: "enable" }) }}
-                />
-            {/if}
-        </ListSection>
-    {/if}
+        {/if}
+    </ListSection>
 </AppPage>
 
 {#if is_demote_open}

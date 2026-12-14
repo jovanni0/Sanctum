@@ -20,6 +20,7 @@ export type GetAllOutcome =
 
 export type GetOneOutcome =
     | { kind: "success", user: AccountResponse }
+    | { kind: "not-found" }
     | { kind: "forbidden" }
     | { kind: "self-action" }
     | { kind: "unreachable" }
@@ -135,8 +136,9 @@ export class UserApi
         }
         catch (error)
         {
-            if (this.isErrorKind(error, "FORBIDDEN"))   return { kind: "forbidden" }
-            if (this.isErrorKind(error, "SELF_ACTION")) return { kind: "self-action" }
+            if (this.isErrorKind(error, "FORBIDDEN"))         return { kind: "forbidden" }
+            if (this.isErrorKind(error, "SELF_ACTION"))       return { kind: "self-action" }
+            if (this.isErrorKind(error, "ACCOUNT_NOT_FOUND")) return { kind: "not-found" }
 
             return Api.transportOutcome(error, "account fetch failed")
         }

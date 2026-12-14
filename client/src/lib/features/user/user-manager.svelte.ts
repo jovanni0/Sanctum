@@ -1,12 +1,15 @@
 import type { AccountResponse }      from "#lib/features/account/account-dtos.ts"
 import type { AccountRole }          from "#lib/features/account/account-dtos.ts"
 import type { AccountStatus }        from "#lib/features/account/account-dtos.ts"
-import type { PasswordResetOutcome } from "#lib/features/user/user-api.ts"
+import type {GetOneOutcome, PasswordResetOutcome} from "#lib/features/user/user-api.ts"
 import type { RoleChangeOutcome }    from "#lib/features/user/user-api.ts"
 import type { SignOutOutcome }       from "#lib/features/user/user-api.ts"
 import type { StatusChangeOutcome }  from "#lib/features/user/user-api.ts"
 import type { UserApi }              from "#lib/features/user/user-api.ts"
 
+
+
+export type RefreshOneResult = GetOneOutcome | { kind: "no-internet" }
 
 
 export class UserManager
@@ -63,11 +66,11 @@ export class UserManager
     /**
      *  Refresh one record.
      */
-    public async refreshOne(id: string): Promise<"success" | "no-internet" | "forbidden" | "unreachable" | "timeout" | "error" | "self-action">
+    public async refreshOne(id: string): Promise<RefreshOneResult>
     {
         if (!this.isOnline())
         {
-            return "no-internet"
+            return { kind: "no-internet" }
         }
 
         const result = await this.user_api.getUser(id)
@@ -78,7 +81,7 @@ export class UserManager
             this.mutations++
         }
 
-        return result.kind
+        return result
     }
 
 
