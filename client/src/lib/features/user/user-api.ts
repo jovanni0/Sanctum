@@ -1,4 +1,5 @@
 import type { ServerClient }          from "#lib/core/http/server-client.ts"
+import type { AccountDeleteRequest }  from "#lib/features/account/account-dtos.ts"
 import type { AccountRole }           from "#lib/features/account/account-dtos.ts"
 import type { AccountStatus }         from "#lib/features/account/account-dtos.ts"
 import type { AccountRoleRequest }    from "#lib/features/user/user-dtos.ts"
@@ -65,6 +66,16 @@ export type PasswordResetOutcome =
     | { kind: "unreachable" }
     | { kind: "timeout" }
     | { kind: "error" }
+
+export type DeleteAccountOutcome =
+    | "success"
+    | "forbidden"
+    | "self-action"
+    | "password-invalid"
+    | "account-not-found"
+    | "unreachable"
+    | "timeout"
+    | "error"
 
 
 
@@ -261,6 +272,36 @@ export class UserApi
             if (this.isErrorKind(error, "ACCOUNT_NOT_FOUND")) return { kind: "account-not-found" }
 
             return Api.transportOutcome(error, "user sign out failed")
+        }
+    }
+
+
+    /**
+     *  Delete an account.
+     */
+    public async deleteAccount(id: string, password: string): Promise<DeleteAccountOutcome>
+    {
+        try
+        {
+            await this.server_client.none(
+                `/accounts/${id}`,
+                {
+                    method:     "DELETE",
+                    timeout_ms: this.short_timeout_ms,
+                    body:       { current_password: password } satisfies AccountDeleteRequest
+                }
+            )
+
+            return "success"
+        }
+        catch (error)
+        {
+            if (this.isErrorKind(error, "FORBIDDEN"))          return "forbidden"
+            if (this.isErrorKind(error, "SELF_ACTION"))        return "self-action"
+            if (this.isErrorKind(error, "ACCOUNT_NOT_FOUND"))  return "account-not-found"
+            if (this.isErrorKind(error, "PASSWORD_INCORRECT")) return "password-invalid"
+
+            return Api.transportOutcome(error, "user deletion out failed").kind
         }
     }
 

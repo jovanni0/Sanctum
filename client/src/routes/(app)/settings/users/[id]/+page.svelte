@@ -293,6 +293,13 @@
                 onclick = { () => { navigation.openOverlay({ overlay: "enable" }) }}
             />
         {/if}
+
+        <ListItem
+            title    = "Delete account"
+            caption  = "Permanently remove this account and all stored data"
+            href     = "/settings/users/{ user_id }/delete"
+            emphasis = "danger"
+        />
     </ListSection>
 </AppPage>
 

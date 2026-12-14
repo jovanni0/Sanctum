@@ -1,7 +1,7 @@
 import type { AccountResponse }      from "#lib/features/account/account-dtos.ts"
 import type { AccountRole }          from "#lib/features/account/account-dtos.ts"
 import type { AccountStatus }        from "#lib/features/account/account-dtos.ts"
-import type {GetOneOutcome, PasswordResetOutcome} from "#lib/features/user/user-api.ts"
+import type {DeleteAccountOutcome, GetOneOutcome, PasswordResetOutcome} from "#lib/features/user/user-api.ts"
 import type { RoleChangeOutcome }    from "#lib/features/user/user-api.ts"
 import type { SignOutOutcome }       from "#lib/features/user/user-api.ts"
 import type { StatusChangeOutcome }  from "#lib/features/user/user-api.ts"
@@ -160,10 +160,36 @@ export class UserManager
 
 
     /**
+     *  Delete all user data on the server.
+     */
+    public async deleteUser(id: string, password: string): Promise<DeleteAccountOutcome | "no-internet">
+    {
+        if (!this.isOnline())
+        {
+            return "no-internet"
+        }
+
+        const result = await this.user_api.deleteAccount(id, password)
+
+        if (result === "success")
+        {
+            this.removeRecord(id)
+        }
+
+        return result
+    }
+
+
+    /**
      *  Update the record data.
      */
     private updateRecord(user: AccountResponse): void
     {
         this.users = [...this.users.filter(user => user.id !== user.id), user]
+    }
+
+    private removeRecord(id: string)
+    {
+        this.users = this.users.filter(user => user.id !== user.id)
     }
 }

@@ -177,9 +177,12 @@ class AdminAccountService(
 
     /**
      *  Deletes the target account and schema.
+     *  If the account is the caller it throws `SelfActionException`.
      *  If the password is too long throws `CredentialsInvalidException`.
      *  If the account is not found throws `UnauthorizedException`.
      *  If the password does not match throws `PasswordIncorrectException`.
+     *  If the caller is not an admin throws `ForbiddenException`.
+     *  If the target is not found throws `AccountNotFoundException`.
      */
     suspend fun deleteAccount(caller_id: Uuid, target_id: Uuid, password: String)
     {
