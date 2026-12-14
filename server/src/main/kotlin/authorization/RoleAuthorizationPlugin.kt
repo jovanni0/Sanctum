@@ -4,6 +4,7 @@ import dev.jovanni0.sanctum.server.account.AccountRole
 import dev.jovanni0.sanctum.server.authentication.AccountPrincipal
 import dev.jovanni0.sanctum.server.error.ErrorCode
 import dev.jovanni0.sanctum.server.error.ErrorResponse
+import dev.jovanni0.sanctum.server.error.ForbiddenException
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.createRouteScopedPlugin
 import io.ktor.server.application.isHandled
@@ -51,7 +52,7 @@ val RoleAuthorization = createRouteScopedPlugin("RoleAuthorization", ::RoleAutho
 
         if (principal.role != required_role)
         {
-            call.respond(HttpStatusCode.Forbidden, ErrorResponse(ErrorCode.FORBIDDEN, "not enough permissions"))
+            throw ForbiddenException()
         }
     }
 }

@@ -8,6 +8,7 @@ import io.ktor.server.auth.roles
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
@@ -80,5 +81,16 @@ fun Route.adminAccountRoutes(
         val result = admin_account_service.updateStatus(caller_id, target_id, request.new_status)
 
         call.respond(result.toAccountResponse())
+    }
+
+    delete("/accounts/{id}")
+    {
+        val caller_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
+        val target_id = call.parameters.getUuidOrThrow("id")
+        val request   = call.receive<AccountDeleteRequest>()
+
+        admin_account_service.deleteAccount(caller_id, target_id, request.current_password)
+
+        call.respond(HttpStatusCode.NoContent)
     }
 }

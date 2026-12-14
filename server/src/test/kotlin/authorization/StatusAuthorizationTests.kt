@@ -11,6 +11,7 @@ import dev.jovanni0.sanctum.server.authentication.JWT_NAME
 import dev.jovanni0.sanctum.server.authentication.configureAuthentication
 import dev.jovanni0.sanctum.server.error.ErrorCode
 import dev.jovanni0.sanctum.server.error.ErrorResponse
+import dev.jovanni0.sanctum.server.error.configureStatusPages
 import dev.jovanni0.sanctum.server.serialization.configureSerialization
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -70,6 +71,7 @@ class StatusAuthorizationTests
         application {
             configureAuthentication(REALM, jwt_service) { AccountTokenInfo(TOKEN_VERSION, role, status, false) }
             configureSerialization()
+            configureStatusPages()
         }
         routing { testRoutes() }
 

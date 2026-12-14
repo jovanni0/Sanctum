@@ -136,11 +136,11 @@ class AccountRepository
 
 
     /**
-     *  Delete the account.
+     *  Delete the account. Returns `false` if no account had that id, else `true`.
      */
-    fun delete(id: Uuid)
+    fun delete(id: Uuid): Boolean
     {
-        AccountTable.deleteWhere { AccountTable.id eq id }
+        return AccountTable.deleteWhere { AccountTable.id eq id } > 0
     }
 
 

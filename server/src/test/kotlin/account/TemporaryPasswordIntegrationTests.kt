@@ -48,7 +48,7 @@ class TemporaryPasswordIntegrationTests
         private val account_repo          = AccountRepository()
         private val schema_ops            = SchemaOps(data_source, "classpath:db/migration/tenant")
         private val self_account_service  = SelfAccountService(account_repo, schema_ops, clock, jwt_service)
-        private val admin_account_service = AdminAccountService(account_repo, clock)
+        private val admin_account_service = AdminAccountService(account_repo, schema_ops, clock)
         private val auth_service          = AuthenticationService(account_repo, InviteRepository(), jwt_service, self_account_service, clock)
 
 

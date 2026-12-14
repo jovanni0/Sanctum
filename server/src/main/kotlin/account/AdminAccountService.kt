@@ -4,9 +4,11 @@ import dev.jovanni0.sanctum.server.authentication.AuthenticationService
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService.Companion.MAX_PASSWORD_LENGTH
 import dev.jovanni0.sanctum.server.authentication.PasswordHasher
 import dev.jovanni0.sanctum.server.authentication.PasswordState
+import dev.jovanni0.sanctum.server.database.SchemaOps
 import dev.jovanni0.sanctum.server.database.sharedTransaction
 import dev.jovanni0.sanctum.server.error.AccountNotFoundException
 import dev.jovanni0.sanctum.server.error.CredentialsInvalidException
+import dev.jovanni0.sanctum.server.error.ForbiddenException
 import dev.jovanni0.sanctum.server.error.LastAdminException
 import dev.jovanni0.sanctum.server.error.PasswordIncorrectException
 import dev.jovanni0.sanctum.server.error.PasswordRequiredException
@@ -22,7 +24,8 @@ import kotlin.uuid.Uuid
 
 class AdminAccountService(
     private val account_repo: AccountRepository,
-    private val clock:        Clock
+    private val schema_ops:   SchemaOps,
+    private val clock:        Clock,
 )
 {
     /**
@@ -109,26 +112,7 @@ class AdminAccountService(
                 throw PasswordRequiredException()
             }
 
-            if (password.length > MAX_PASSWORD_LENGTH)
-            {
-                throw CredentialsInvalidException()
-            }
-
-            val caller_account = sharedTransaction()
-            {
-                account_repo.findById(caller_id)
-            }
-                ?: throw UnauthorizedException()
-
-            val password_state = withContext(Dispatchers.Default)
-            {
-                PasswordHasher.checkHash(password, caller_account.password_hash)
-            }
-
-            if (password_state is PasswordState.Rejected)
-            {
-                throw PasswordIncorrectException()
-            }
+            checkPasswordMatches(caller_id, password)
         }
 
         return sharedTransaction()
@@ -191,6 +175,36 @@ class AdminAccountService(
         }
     }
 
+    /**
+     *  Deletes the target account and schema.
+     *  If the password is too long throws `CredentialsInvalidException`.
+     *  If the account is not found throws `UnauthorizedException`.
+     *  If the password does not match throws `PasswordIncorrectException`.
+     */
+    suspend fun deleteAccount(caller_id: Uuid, target_id: Uuid, password: String)
+    {
+        this.checkSelfAction(caller_id, target_id)
+        this.checkPasswordMatches(caller_id, password)
+
+        return sharedTransaction()
+        {
+            val admin_ids = account_repo.lockAdminIds()
+
+            // the caller has been demoted in the meantime
+            if (!admin_ids.contains(caller_id))
+            {
+                throw ForbiddenException()
+            }
+
+            if (!account_repo.delete(target_id))
+            {
+                throw AccountNotFoundException()
+            }
+
+            schema_ops.dropTenantSchema(this, target_id)
+        }
+    }
+
 
     /**
      *  Check if the caller and the target are the same account.
@@ -201,6 +215,36 @@ class AdminAccountService(
         if (caller_id == target_id)
         {
             throw SelfActionException()
+        }
+    }
+
+    /**
+     *  Checks if the password given matches the user's password.
+     *  If the password is too long throws `CredentialsInvalidException`.
+     *  If the account is not found throws `UnauthorizedException`.
+     *  If the password does not match throws `PasswordIncorrectException`.
+     */
+    private suspend fun checkPasswordMatches(id: Uuid, password: String): Unit
+    {
+        if (password.length > MAX_PASSWORD_LENGTH)
+        {
+            throw CredentialsInvalidException()
+        }
+
+        val caller_account = sharedTransaction()
+        {
+            account_repo.findById(id)
+        }
+            ?: throw UnauthorizedException()
+
+        val password_state = withContext(Dispatchers.Default)
+        {
+            PasswordHasher.checkHash(password, caller_account.password_hash)
+        }
+
+        if (password_state is PasswordState.Rejected)
+        {
+            throw PasswordIncorrectException()
         }
     }
 }

@@ -68,6 +68,8 @@ class PasswordChangeNotRequiredException
 class PasswordRequiredException
     : RequestException(HttpStatusCode.BadRequest, ErrorCode.PASSWORD_REQUIRED, "this operation requires the caller's password")
 
+class ForbiddenException
+    : RequestException(HttpStatusCode.Forbidden, ErrorCode.FORBIDDEN, "not enough permissions")
 
 
 enum class ParameterType(val type: String)
