@@ -18,6 +18,13 @@
     import      Copy              from "@sanctum/ui/icons/copy.svelte"
 
 
+    interface TemporaryPassword
+    {
+        password:   string
+        expires_at: string
+    }
+
+
     let { data }: PageProps = $props()
 
     const user_id        = $derived(data.user_id)
@@ -35,7 +42,7 @@
     const is_disable_open  = $derived(page.state.overlay === "disable")
     const is_enable_open   = $derived(page.state.overlay === "enable")
 
-    let password_reset_result: { temp_pw: string, expires_at: string } | null = $state(null)
+    let password_reset_result: TemporaryPassword | null = $state(null)
 
 
     /**
@@ -80,7 +87,7 @@
             case "success":
             {
                 password_reset_result = {
-                    temp_pw:    result.temporary_password,
+                    password:   result.temporary_password,
                     expires_at: result.expires_at
                 }
 
@@ -103,30 +110,30 @@
     }
 
 
-    async function copyInviteCode(code: string): Promise<void>
+    async function copyTemporaryPassword(password: string): Promise<void>
     {
-        await Clipboard.write({ string: code })
-        snackbar_queue.show("Invite code copied.")
+        await Clipboard.write({ string: password })
+        snackbar_queue.show("Temporary password copied.")
     }
 
 
-    async function shareInvite(code: string): Promise<void>
+    async function shareTemporaryPassword(temp: TemporaryPassword): Promise<void>
     {
         const { value: can_share } = await Share.canShare()
 
         if (!can_share)
         {
-            await Clipboard.write({ string: code })
-            snackbar_queue.show("Invite code copied.")
+            await Clipboard.write({ string: temp.password })
+            snackbar_queue.show("Temporary password copied.")
             return
         }
 
         try
         {
             await Share.share({
-                title:       "Join my Sanctum server",
-                text:        `Use the invite code ${ code } to create an account on ${ session.server.name }.`,
-                dialogTitle: "Share invite",
+                title:       "Account password reset",
+                text:        `Your account password has been reset. Use this temporary password to log in on ${ session.server.name } until ${ Dates.toDmyFormat(temp.expires_at) }: ${ temp.password }.`,
+                dialogTitle: "Share password",
             })
         }
         catch
@@ -329,14 +336,14 @@
             message               = "{ user?.display_name ?? "User" } has been signed out on all devices. Share this password with them so they can log in and choose a new one. It expires { Dates.timeUntil(pw_result.expires_at) } and won't be shown again."
             primary_action_text   = "Share"
             secondary_action_text = "Done"
-            primaryAction         = { () => { shareInvite(pw_result.temp_pw) } }
+            primaryAction         = { () => { shareTemporaryPassword(pw_result) } }
             secondaryAction       = { () => { password_reset_result = null; navigation.closeOverlay() } }
         >
             <password-wrapper>
-                <p class = "password">{ password_reset_result.temp_pw.replace(/(.{4})(?=.)/g, '$1-') }</p>
+                <p class = "password">{ password_reset_result.password.replace(/(.{4})(?=.)/g, '$1-') }</p>
                 <IconButton
                     emphasis = "plain"
-                    onclick  = { () => { void copyInviteCode(pw_result.temp_pw) } }
+                    onclick  = { () => { void copyTemporaryPassword(pw_result.password) } }
                 >
                     <Copy />
                 </IconButton>
