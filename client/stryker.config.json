@@ -1,0 +1,7 @@
+{
+    "testRunner": "vitest",
+    "plugins":    ["@stryker-mutator/vitest-runner"],
+    "inPlace":    true,
+    "mutate":     ["src/lib/**/*.ts", "!src/lib/dev/**", "!src/lib/composition-root.ts", "!src/lib/index.ts"],
+    "reporters":  ["html", "json", "progress"]
+}
