@@ -1,6 +1,9 @@
-package dev.jovanni0.sanctum.server.account
+package dev.jovanni0.sanctum.server.account.admin
 
-import dev.jovanni0.sanctum.server.authentication.AuthenticationService
+import dev.jovanni0.sanctum.server.account.AccountRepository
+import dev.jovanni0.sanctum.server.account.AccountRole
+import dev.jovanni0.sanctum.server.account.AccountRow
+import dev.jovanni0.sanctum.server.account.AccountStatus
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService.Companion.MAX_PASSWORD_LENGTH
 import dev.jovanni0.sanctum.server.authentication.PasswordHasher
 import dev.jovanni0.sanctum.server.authentication.PasswordState
@@ -33,7 +36,7 @@ class AdminAccountService(
      *  If the caller and the target are the same, throws `SelfActionException`.
      *  If the target account is not found throws `AccountNotFoundException`.
      */
-    suspend fun resetPassword(caller_id: Uuid, target_id: Uuid): PasswordResetInfo
+    suspend fun resetPassword(caller_id: Uuid, target_id: Uuid): PasswordResetResult
     {
         if (caller_id == target_id)
         {
@@ -61,9 +64,10 @@ class AdminAccountService(
                 ?: throw AccountNotFoundException()
         }
 
-        return PasswordResetInfo(
+        return PasswordResetResult(
             temporary_password = new_password,
-            expires_at         = updated.temporaryPasswordExpiresAt() ?: error("a reset account must have a temporary password"),
+            expires_at = updated.temporaryPasswordExpiresAt()
+                ?: error("a reset account must have a temporary password"),
         )
     }
 

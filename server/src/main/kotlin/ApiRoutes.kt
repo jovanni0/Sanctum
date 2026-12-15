@@ -2,11 +2,11 @@ package dev.jovanni0.sanctum.server
 
 import dev.jovanni0.sanctum.server.account.AccountRole
 import dev.jovanni0.sanctum.server.account.AccountStatus
-import dev.jovanni0.sanctum.server.account.AdminAccountService
-import dev.jovanni0.sanctum.server.account.SelfAccountService
-import dev.jovanni0.sanctum.server.account.accountSessionRoutes
-import dev.jovanni0.sanctum.server.account.adminAccountRoutes
-import dev.jovanni0.sanctum.server.account.selfAccountRoutes
+import dev.jovanni0.sanctum.server.account.admin.AdminAccountService
+import dev.jovanni0.sanctum.server.account.self.SelfAccountService
+import dev.jovanni0.sanctum.server.account.admin.adminAccountRoutes
+import dev.jovanni0.sanctum.server.account.self.selfAccountRoutes
+import dev.jovanni0.sanctum.server.account.self.selfSessionRoutes
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService
 import dev.jovanni0.sanctum.server.authentication.JWT_NAME
 import dev.jovanni0.sanctum.server.authentication.authenticationRoutes
@@ -41,7 +41,7 @@ fun Route.apiRoutes(
         requireStatus(AccountStatus.ACTIVE)
         {
             // the only routes an account with a temporary password can use
-            accountSessionRoutes(self_account_service)
+            selfSessionRoutes(self_account_service)
 
             requirePermanentPassword()
             {

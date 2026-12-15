@@ -2,6 +2,8 @@ package dev.jovanni0.sanctum.server.account
 
 import dev.jovanni0.sanctum.server.MutableClock
 import dev.jovanni0.sanctum.server.TestPostgres
+import dev.jovanni0.sanctum.server.account.admin.AdminAccountService
+import dev.jovanni0.sanctum.server.account.self.SelfAccountService
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService
 import dev.jovanni0.sanctum.server.authentication.AuthenticationTestFixtures.jwt_service
 import dev.jovanni0.sanctum.server.database.SchemaOps
@@ -47,9 +49,10 @@ class TemporaryPasswordIntegrationTests
 
         private val account_repo          = AccountRepository()
         private val schema_ops            = SchemaOps(data_source, "classpath:db/migration/tenant")
+        private val account_creator       = AccountCreator(account_repo, schema_ops, clock)
         private val self_account_service  = SelfAccountService(account_repo, schema_ops, clock, jwt_service)
         private val admin_account_service = AdminAccountService(account_repo, schema_ops, clock)
-        private val auth_service          = AuthenticationService(account_repo, InviteRepository(), jwt_service, self_account_service, clock)
+        private val auth_service          = AuthenticationService(account_repo, InviteRepository(), jwt_service, account_creator, clock)
 
 
 
@@ -81,7 +84,7 @@ class TemporaryPasswordIntegrationTests
          */
         private suspend fun createAccount(username: String): AccountRow
         {
-            return self_account_service.createAccount(
+            return account_creator.createAccount(
                 username     = Username.parseOrNull(username)!!,
                 display_name = DisplayName.parseOrNull(username)!!,
                 password     = PASSWORD,

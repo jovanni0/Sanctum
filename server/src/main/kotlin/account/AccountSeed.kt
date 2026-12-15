@@ -10,7 +10,7 @@ import kotlinx.coroutines.runBlocking
 fun Application.seedAdminAccount(
     password:        String,
     account_repo:    AccountRepository,
-    account_service: SelfAccountService,
+    account_creator: AccountCreator,
 )
 {
     val admin_username     = Username.parseOrNull("admin")            ?: error("seed username is invalid")
@@ -29,7 +29,7 @@ fun Application.seedAdminAccount(
 
         check(!is_name_taken) { "cannot seed admin: username '${admin_username.value}' is taken by a non-admin account" }
 
-        account_service.createAccount(admin_username, admin_display_name, password, AccountRole.ADMIN, AccountStatus.ACTIVE)
+        account_creator.createAccount(admin_username, admin_display_name, password, AccountRole.ADMIN, AccountStatus.ACTIVE)
 
         log.warn("no admin account found, created 'admin' from SEED_ADMIN_PASSWORD")
     }

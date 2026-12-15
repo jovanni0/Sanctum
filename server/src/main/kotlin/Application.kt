@@ -1,8 +1,9 @@
 package dev.jovanni0.sanctum.server
 
+import dev.jovanni0.sanctum.server.account.AccountCreator
 import dev.jovanni0.sanctum.server.account.AccountRepository
-import dev.jovanni0.sanctum.server.account.SelfAccountService
-import dev.jovanni0.sanctum.server.account.AdminAccountService
+import dev.jovanni0.sanctum.server.account.self.SelfAccountService
+import dev.jovanni0.sanctum.server.account.admin.AdminAccountService
 import dev.jovanni0.sanctum.server.account.seedAdminAccount
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService
 import dev.jovanni0.sanctum.server.authentication.JwtService
@@ -38,12 +39,13 @@ fun Application.module(config: ServerConfig)
 
     val jwt_service           = JwtService(config.auth)
     val schema_ops            = SchemaOps(data_source, migration_location)
+    val account_creator       = AccountCreator(account_repo, schema_ops, clock)
     val self_account_service  = SelfAccountService(account_repo, schema_ops, clock, jwt_service)
     val admin_account_service = AdminAccountService(account_repo, schema_ops, clock)
-    val auth_service          = AuthenticationService(account_repo, invite_repo, jwt_service, self_account_service, clock)
+    val auth_service          = AuthenticationService(account_repo, invite_repo, jwt_service, account_creator, clock)
     val invite_service        = InviteService(clock, invite_repo)
 
-    seedAdminAccount(config.seed_admin_password, account_repo, self_account_service)
+    seedAdminAccount(config.seed_admin_password, account_repo, account_creator)
     configureAuthentication(config.auth.realm, jwt_service) { id -> sharedTransaction { account_repo.findTokenInfo(id) } }
 
     routing {

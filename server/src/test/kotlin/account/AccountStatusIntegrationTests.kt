@@ -1,6 +1,7 @@
 package dev.jovanni0.sanctum.server.account
 
 import dev.jovanni0.sanctum.server.TestPostgres
+import dev.jovanni0.sanctum.server.account.self.SelfAccountService
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService
 import dev.jovanni0.sanctum.server.authentication.AuthenticationTestFixtures.REALM
 import dev.jovanni0.sanctum.server.authentication.AuthenticationTestFixtures.jwt_service
@@ -54,8 +55,8 @@ class AccountStatusIntegrationTests
         private val account_repo    = AccountRepository()
         private val invite_repo     = InviteRepository()
         private val schema_ops      = SchemaOps(data_source, "classpath:db/migration/tenant")
-        private val account_service = SelfAccountService(account_repo, schema_ops, clock, jwt_service)
-        private val auth_service    = AuthenticationService(account_repo, invite_repo, jwt_service, account_service, clock)
+        private val account_creator = AccountCreator(account_repo, schema_ops, clock)
+        private val auth_service    = AuthenticationService(account_repo, invite_repo, jwt_service, account_creator, clock)
 
 
 
@@ -88,7 +89,7 @@ class AccountStatusIntegrationTests
          */
         private suspend fun createAccount(username: String, status: AccountStatus, role: AccountRole = AccountRole.USER): AccountRow
         {
-            return account_service.createAccount(
+            return account_creator.createAccount(
                 username     = Username.parseOrNull(username)!!,
                 display_name = DisplayName.parseOrNull(username)!!,
                 password     = PASSWORD,

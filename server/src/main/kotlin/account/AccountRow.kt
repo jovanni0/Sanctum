@@ -81,18 +81,3 @@ fun ResultRow.toAccountTokenInfo(): AccountTokenInfo
         must_change_password = this[AccountTable.must_change_password],
     )
 }
-
-
-data class PasswordResetInfo(
-    val temporary_password: String,
-    val expires_at:         Instant,
-)
-{
-    fun toPasswordResetResponse(): PasswordResetResponse
-    {
-        return PasswordResetResponse(
-            temporary_password = this.temporary_password,
-            expires_at         = this.expires_at.toString(),
-        )
-    }
-}

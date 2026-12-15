@@ -1,5 +1,8 @@
-package dev.jovanni0.sanctum.server.account
+package dev.jovanni0.sanctum.server.account.self
 
+import dev.jovanni0.sanctum.server.account.AccountDeleteRequest
+import dev.jovanni0.sanctum.server.account.AccountRole
+import dev.jovanni0.sanctum.server.account.toAccountResponse
 import dev.jovanni0.sanctum.server.authentication.AccountPrincipal
 import dev.jovanni0.sanctum.server.authorization.requireRole
 import io.ktor.http.HttpStatusCode
@@ -8,6 +11,7 @@ import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
+import io.ktor.server.routing.get
 import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
@@ -73,5 +77,34 @@ fun Route.selfAccountRoutes(
 
             call.respond(result.toAccountResponse())
         }
+    }
+}
+
+
+
+fun Route.selfSessionRoutes(
+    self_account_service: SelfAccountService
+)
+{
+    get("/accounts/me")
+    {
+        val account_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
+
+        // The only way a token was resolved to a valid principle but no account was found
+        // after that is if the account was deleted in the meantime.
+        val result = self_account_service.findById(account_id)
+
+        call.respond(result.toAccountResponse())
+    }
+
+
+    post("/accounts/me/password/complete-reset")
+    {
+        val account_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
+        val request = call.receive<AccountPasswordFinishReset>()
+
+        val result = self_account_service.completePasswordReset(account_id, request.new_password)
+
+        call.respond(result.toPasswordUpdateResponse())
     }
 }

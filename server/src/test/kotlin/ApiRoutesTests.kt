@@ -1,12 +1,13 @@
 package dev.jovanni0.sanctum.server
 
+import dev.jovanni0.sanctum.server.account.AccountCreator
 import dev.jovanni0.sanctum.server.account.AccountRepository
 import dev.jovanni0.sanctum.server.account.AccountRole
 import dev.jovanni0.sanctum.server.account.AccountRow
 import dev.jovanni0.sanctum.server.account.AccountStatus
-import dev.jovanni0.sanctum.server.account.AdminAccountService
+import dev.jovanni0.sanctum.server.account.admin.AdminAccountService
 import dev.jovanni0.sanctum.server.account.DisplayName
-import dev.jovanni0.sanctum.server.account.SelfAccountService
+import dev.jovanni0.sanctum.server.account.self.SelfAccountService
 import dev.jovanni0.sanctum.server.account.Username
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService
 import dev.jovanni0.sanctum.server.authentication.AuthenticationTestFixtures.REALM
@@ -68,9 +69,10 @@ class ApiRoutesTests
         private val account_repo          = AccountRepository()
         private val invite_repo           = InviteRepository()
         private val schema_ops            = SchemaOps(data_source, "classpath:db/migration/tenant")
+        private val account_creator       = AccountCreator(account_repo, schema_ops, clock)
         private val self_account_service  = SelfAccountService(account_repo, schema_ops, clock, jwt_service)
         private val admin_account_service = AdminAccountService(account_repo, schema_ops, clock)
-        private val auth_service          = AuthenticationService(account_repo, invite_repo, jwt_service, self_account_service, clock)
+        private val auth_service          = AuthenticationService(account_repo, invite_repo, jwt_service, account_creator, clock)
         private val invite_service        = InviteService(clock, invite_repo)
 
 
@@ -109,7 +111,7 @@ class ApiRoutesTests
             temporary_password: Boolean       = false,
         ): String
         {
-            val created = self_account_service.createAccount(Username.parseOrNull(username)!!, DisplayName.parseOrNull(username)!!, PASSWORD, role, status)
+            val created = account_creator.createAccount(Username.parseOrNull(username)!!, DisplayName.parseOrNull(username)!!, PASSWORD, role, status)
 
             if (temporary_password)
             {

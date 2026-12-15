@@ -1,16 +1,17 @@
-package dev.jovanni0.sanctum.server.account
+package dev.jovanni0.sanctum.server.account.admin
 
+import dev.jovanni0.sanctum.server.account.AccountDeleteRequest
+import dev.jovanni0.sanctum.server.account.AccountRoleRequest
+import dev.jovanni0.sanctum.server.account.toAccountResponse
 import dev.jovanni0.sanctum.server.authentication.AccountPrincipal
 import dev.jovanni0.sanctum.server.http.getUuidOrThrow
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.principal
-import io.ktor.server.auth.roles
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
-import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 

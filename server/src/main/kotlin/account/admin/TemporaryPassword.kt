@@ -1,4 +1,4 @@
-package dev.jovanni0.sanctum.server.account
+package dev.jovanni0.sanctum.server.account.admin
 
 import java.security.SecureRandom
 import kotlin.random.asKotlinRandom

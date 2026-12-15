@@ -1,5 +1,6 @@
 package dev.jovanni0.sanctum.server.account
 
+import dev.jovanni0.sanctum.server.account.admin.TemporaryPassword
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService.Companion.MAX_PASSWORD_LENGTH
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService.Companion.MIN_PASSWORD_LENGTH
 import kotlin.test.Test

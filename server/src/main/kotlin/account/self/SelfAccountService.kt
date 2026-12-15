@@ -1,5 +1,10 @@
-package dev.jovanni0.sanctum.server.account
+package dev.jovanni0.sanctum.server.account.self
 
+import dev.jovanni0.sanctum.server.account.AccountRepository
+import dev.jovanni0.sanctum.server.account.AccountRole
+import dev.jovanni0.sanctum.server.account.AccountRow
+import dev.jovanni0.sanctum.server.account.DisplayName
+import dev.jovanni0.sanctum.server.account.Username
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService.Companion.MAX_PASSWORD_LENGTH
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService.Companion.MIN_PASSWORD_LENGTH
 import dev.jovanni0.sanctum.server.authentication.JwtService
@@ -29,22 +34,6 @@ import kotlin.uuid.Uuid
 
 
 
-data class PasswordChangedResult(
-    val token:   String,
-    val account: AccountRow
-)
-{
-    fun toPasswordUpdateResponse(): PasswordUpdatedResponse
-    {
-        return PasswordUpdatedResponse(
-            token   = this.token,
-            account = this.account.toAccountResponse()
-        )
-    }
-}
-
-
-
 class SelfAccountService(
     private val account_repo: AccountRepository,
     private val schema_ops:   SchemaOps,
@@ -52,55 +41,6 @@ class SelfAccountService(
     private val jwt_service:  JwtService,
 )
 {
-    /**
-     *  Create user account and it's associated schema.
-     */
-    suspend fun createAccount(
-        username:           Username,
-        display_name:       DisplayName,
-        password:           String,
-        role:               AccountRole,
-        status:             AccountStatus,
-        inside_transaction: Transaction.(account_id: Uuid) -> Unit = {},
-    ): AccountRow
-    {
-        val id         = Uuid.random()
-        val pw_hash    = withContext(Dispatchers.Default) { PasswordHasher.hash(password) }
-
-        schema_ops.createTenantSchema(id)
-
-        try
-        {
-            return sharedTransaction()
-            {
-                val account = account_repo.insert(
-                    id,
-                    username,
-                    display_name,
-                    pw_hash,
-                    role,
-                    status,
-                    false,
-                    Instant.now(clock)
-                )
-
-                inside_transaction(id)
-
-                account
-            }
-        }
-        catch (exception: Exception)
-        {
-            withContext(NonCancellable)
-            {
-                schema_ops.dropTenantSchema(id)
-
-                throw exception
-            }
-        }
-    }
-
-
     /**
      *  Changes the account's display name and returns the updated account.
      *  If the account is not found, throws `UnauthorizedException`.

@@ -1,8 +1,9 @@
 package dev.jovanni0.sanctum.server.authentication
 
+import dev.jovanni0.sanctum.server.account.AccountCreator
 import dev.jovanni0.sanctum.server.account.AccountRepository
 import dev.jovanni0.sanctum.server.account.AccountRole
-import dev.jovanni0.sanctum.server.account.SelfAccountService
+import dev.jovanni0.sanctum.server.account.self.SelfAccountService
 import dev.jovanni0.sanctum.server.account.AccountStatus
 import dev.jovanni0.sanctum.server.account.DisplayName
 import dev.jovanni0.sanctum.server.account.Username
@@ -31,7 +32,7 @@ class AuthenticationService(
     private val account_repo:    AccountRepository,
     private val invite_repo:     InviteRepository,
     private val jwt_service:     JwtService,
-    private val account_service: SelfAccountService,
+    private val account_creator: AccountCreator,
     private val clock:           Clock,
 )
 {
@@ -123,7 +124,7 @@ class AuthenticationService(
 
         val account = try
         {
-            account_service.createAccount(username_p, display_name_p, password, AccountRole.USER, AccountStatus.ACTIVE)
+            account_creator.createAccount(username_p, display_name_p, password, AccountRole.USER, AccountStatus.ACTIVE)
             { account_id ->
 
                 if (!invite_repo.claim(invite_code, account_id, now))
