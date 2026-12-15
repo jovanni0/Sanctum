@@ -5,6 +5,7 @@ import dev.jovanni0.sanctum.server.account.AccountRole
 import dev.jovanni0.sanctum.server.account.AccountRow
 import dev.jovanni0.sanctum.server.account.DisplayName
 import dev.jovanni0.sanctum.server.account.Username
+import dev.jovanni0.sanctum.server.account.confirmPassword
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService.Companion.MAX_PASSWORD_LENGTH
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService.Companion.MIN_PASSWORD_LENGTH
 import dev.jovanni0.sanctum.server.authentication.JwtService
@@ -69,17 +70,13 @@ class SelfAccountService(
     {
         val new_username = Username.parseOrNull(new_name) ?: throw UsernameInvalidException()
 
-        val account = sharedTransaction { account_repo.findById(account_id) } ?: throw UnauthorizedException()
-
-        val password_state = withContext(Dispatchers.Default)
+        val account = sharedTransaction()
         {
-            PasswordHasher.checkHash(current_password, account.password_hash)
+            account_repo.findById(account_id)
         }
+            ?: throw UnauthorizedException()
 
-        if (password_state is PasswordState.Rejected)
-        {
-            throw PasswordIncorrectException()
-        }
+        val new_hash = account.confirmPassword(current_password)
 
         if (new_username.value == account.username)
         {
@@ -91,8 +88,6 @@ class SelfAccountService(
             throw UsernameTakenException(new_username.value)
         }
 
-        val rehashed = (password_state as? PasswordState.AcceptedAndUpdated)?.new_hash
-
         return try
         {
             sharedTransaction()
@@ -100,7 +95,7 @@ class SelfAccountService(
                 account_repo.update(
                     account_id,
                     username      = FieldUpdate.Replace(new_username),
-                    password_hash = if (rehashed != null) FieldUpdate.Replace(rehashed) else FieldUpdate.Keep,
+                    password_hash = if (new_hash != null) FieldUpdate.Replace(new_hash) else FieldUpdate.Keep,
                 )
             }
                 ?: throw UnauthorizedException()
@@ -126,28 +121,13 @@ class SelfAccountService(
      */
     suspend fun updatePassword(account_id: Uuid, current_password: String, new_password: String): PasswordChangedResult
     {
-        // too long to be a real password: refuse before spending time hashing it
-        if (current_password.length > MAX_PASSWORD_LENGTH)
-        {
-            throw PasswordIncorrectException()
-        }
-
         if (new_password.length !in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH)
         {
             throw PasswordInvalidException()
         }
 
         val account = sharedTransaction { account_repo.findById(account_id) } ?: throw UnauthorizedException()
-
-        val password_state = withContext(Dispatchers.Default)
-        {
-            PasswordHasher.checkHash(current_password, account.password_hash)
-        }
-
-        if (password_state is PasswordState.Rejected)
-        {
-            throw PasswordIncorrectException()
-        }
+        account.confirmPassword(current_password)
 
         if (new_password == current_password)
         {
@@ -166,22 +146,8 @@ class SelfAccountService(
      */
     suspend fun deleteAccount(account_id: Uuid, current_password: String)
     {
-        if (current_password.length > MAX_PASSWORD_LENGTH)
-        {
-            throw PasswordIncorrectException()
-        }
-
         val account = sharedTransaction { account_repo.findById(account_id) } ?: throw UnauthorizedException()
-
-        val password_state = withContext(Dispatchers.Default)
-        {
-            PasswordHasher.checkHash(current_password, account.password_hash)
-        }
-
-        if (password_state is PasswordState.Rejected)
-        {
-            throw PasswordIncorrectException()
-        }
+        account.confirmPassword(current_password)
 
         sharedTransaction()
         {

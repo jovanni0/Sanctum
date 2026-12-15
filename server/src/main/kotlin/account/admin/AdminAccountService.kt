@@ -4,6 +4,7 @@ import dev.jovanni0.sanctum.server.account.AccountRepository
 import dev.jovanni0.sanctum.server.account.AccountRole
 import dev.jovanni0.sanctum.server.account.AccountRow
 import dev.jovanni0.sanctum.server.account.AccountStatus
+import dev.jovanni0.sanctum.server.account.confirmPassword
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService.Companion.MAX_PASSWORD_LENGTH
 import dev.jovanni0.sanctum.server.authentication.PasswordHasher
 import dev.jovanni0.sanctum.server.authentication.PasswordState
@@ -233,25 +234,12 @@ class AdminAccountService(
      */
     private suspend fun checkPasswordMatches(id: Uuid, password: String): Unit
     {
-        if (password.length > MAX_PASSWORD_LENGTH)
-        {
-            throw CredentialsInvalidException()
-        }
-
         val caller_account = sharedTransaction()
         {
             account_repo.findById(id)
         }
             ?: throw UnauthorizedException()
 
-        val password_state = withContext(Dispatchers.Default)
-        {
-            PasswordHasher.checkHash(password, caller_account.password_hash)
-        }
-
-        if (password_state is PasswordState.Rejected)
-        {
-            throw PasswordIncorrectException()
-        }
+        caller_account.confirmPassword(password)
     }
 }
