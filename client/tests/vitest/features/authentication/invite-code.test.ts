@@ -1,7 +1,6 @@
-import { expect   }    from "vitest"
-import { it       }    from "vitest"
-import { NewPassword } from "#lib/features/authentication/new-password.ts"
-import { InviteCode }  from "#lib/features/authentication/invite-code.ts"
+import { expect }     from "vitest"
+import { it }         from "vitest"
+import { InviteCode } from "#lib/features/authentication/invite-code.ts"
 
 
 
@@ -28,9 +27,9 @@ it.each([
     { description: "a symbol",               input: "0000@000" },
 ])("a code with $description fails with \"illegal-character\"", ({ input }) =>
 {
-    const result = NewPassword.parse(input)
+    const result = InviteCode.parse(input)
 
-    expect(result.kind).toBe("valid")
+    expect(result.kind).toBe("invalid")
 })
 
 
