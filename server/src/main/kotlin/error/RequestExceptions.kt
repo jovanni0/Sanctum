@@ -1,6 +1,5 @@
 package dev.jovanni0.sanctum.server.error
 
-import dev.jovanni0.sanctum.server.invite.InviteCode
 import io.ktor.http.HttpStatusCode
 import kotlin.uuid.Uuid
 
@@ -31,8 +30,8 @@ class ParameterMalformedException(val parameter_name: String, val expected_type:
 class CredentialsInvalidException
     : RequestException(HttpStatusCode.Unauthorized, ErrorCode.CREDENTIALS_INVALID, "credentials invalid")
 
-class UnauthorizedException
-    : RequestException(HttpStatusCode.Unauthorized, ErrorCode.UNAUTHORIZED, "account no longer exists")
+class UnauthorizedException(detail: String = "account no longer exists")
+    : RequestException(HttpStatusCode.Unauthorized, ErrorCode.UNAUTHORIZED, detail)
 
 class InviteInvalidException
     : RequestException(HttpStatusCode.BadRequest, ErrorCode.INVITE_INVALID, "invite code is invalid, expired or used")
@@ -63,6 +62,9 @@ class LastAdminException(id: Uuid)
 
 class AccountSuspendedException
     : RequestException(HttpStatusCode.Forbidden, ErrorCode.SUSPENDED, "account is suspended.")
+
+class PasswordChangeRequiredException
+    : RequestException(HttpStatusCode.Forbidden, ErrorCode.PASSWORD_CHANGE_REQUIRED, "password must be changed first")
 
 class SelfActionException
     : RequestException(HttpStatusCode.Conflict, ErrorCode.SELF_ACTION, "self action on generic endpoint.")

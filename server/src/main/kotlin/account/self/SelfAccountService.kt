@@ -14,20 +14,16 @@ import dev.jovanni0.sanctum.server.authentication.PasswordState
 import dev.jovanni0.sanctum.server.database.SchemaOps
 import dev.jovanni0.sanctum.server.database.UniqueViolation
 import dev.jovanni0.sanctum.server.database.sharedTransaction
-import dev.jovanni0.sanctum.server.error.AccountNotFoundException
 import dev.jovanni0.sanctum.server.error.DisplayNameInvalidException
 import dev.jovanni0.sanctum.server.error.LastAdminException
 import dev.jovanni0.sanctum.server.error.PasswordChangeNotRequiredException
-import dev.jovanni0.sanctum.server.error.PasswordIncorrectException
 import dev.jovanni0.sanctum.server.error.PasswordInvalidException
 import dev.jovanni0.sanctum.server.error.UnauthorizedException
 import dev.jovanni0.sanctum.server.error.UsernameInvalidException
 import dev.jovanni0.sanctum.server.error.UsernameTakenException
 import dev.jovanni0.sanctum.server.serialization.FieldUpdate
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
-import org.jetbrains.exposed.v1.core.Transaction
 import org.jetbrains.exposed.v1.exceptions.ExposedSQLException
 import java.time.Clock
 import java.time.Instant
@@ -217,7 +213,7 @@ class SelfAccountService(
         {
             account_repo.findById(account_id)
         }
-            ?: throw AccountNotFoundException()
+            ?: throw UnauthorizedException()
     }
 
 

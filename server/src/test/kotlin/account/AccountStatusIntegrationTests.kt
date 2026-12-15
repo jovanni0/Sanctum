@@ -1,7 +1,6 @@
 package dev.jovanni0.sanctum.server.account
 
 import dev.jovanni0.sanctum.server.TestPostgres
-import dev.jovanni0.sanctum.server.account.self.SelfAccountService
 import dev.jovanni0.sanctum.server.authentication.AuthenticationService
 import dev.jovanni0.sanctum.server.authentication.AuthenticationTestFixtures.REALM
 import dev.jovanni0.sanctum.server.authentication.AuthenticationTestFixtures.jwt_service
@@ -12,6 +11,7 @@ import dev.jovanni0.sanctum.server.database.SchemaOps
 import dev.jovanni0.sanctum.server.database.sharedTransaction
 import dev.jovanni0.sanctum.server.error.AccountSuspendedException
 import dev.jovanni0.sanctum.server.error.CredentialsInvalidException
+import dev.jovanni0.sanctum.server.error.configureStatusPages
 import dev.jovanni0.sanctum.server.invite.InviteCode
 import dev.jovanni0.sanctum.server.invite.InviteRepository
 import dev.jovanni0.sanctum.server.serialization.FieldUpdate
@@ -186,6 +186,7 @@ class AccountStatusIntegrationTests
             application {
                 configureAuthentication(REALM, jwt_service) { id -> sharedTransaction { account_repo.findTokenInfo(id) } }
                 configureSerialization()
+                configureStatusPages()
             }
 
             routing {

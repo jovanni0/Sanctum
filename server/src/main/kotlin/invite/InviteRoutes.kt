@@ -1,7 +1,6 @@
 package dev.jovanni0.sanctum.server.invite
 
 import dev.jovanni0.sanctum.server.authentication.AccountPrincipal
-import dev.jovanni0.sanctum.server.error.ParameterMissingException
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.principal
 import io.ktor.server.response.respond

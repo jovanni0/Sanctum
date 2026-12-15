@@ -5,16 +5,12 @@ import dev.jovanni0.sanctum.server.account.AccountRole
 import dev.jovanni0.sanctum.server.account.AccountRow
 import dev.jovanni0.sanctum.server.account.AccountStatus
 import dev.jovanni0.sanctum.server.account.confirmPassword
-import dev.jovanni0.sanctum.server.authentication.AuthenticationService.Companion.MAX_PASSWORD_LENGTH
 import dev.jovanni0.sanctum.server.authentication.PasswordHasher
-import dev.jovanni0.sanctum.server.authentication.PasswordState
 import dev.jovanni0.sanctum.server.database.SchemaOps
 import dev.jovanni0.sanctum.server.database.sharedTransaction
 import dev.jovanni0.sanctum.server.error.AccountNotFoundException
-import dev.jovanni0.sanctum.server.error.CredentialsInvalidException
 import dev.jovanni0.sanctum.server.error.ForbiddenException
 import dev.jovanni0.sanctum.server.error.LastAdminException
-import dev.jovanni0.sanctum.server.error.PasswordIncorrectException
 import dev.jovanni0.sanctum.server.error.PasswordRequiredException
 import dev.jovanni0.sanctum.server.error.SelfActionException
 import dev.jovanni0.sanctum.server.error.UnauthorizedException
@@ -42,10 +38,7 @@ class AdminAccountService(
      */
     suspend fun resetPassword(caller_id: Uuid, target_id: Uuid): PasswordResetResult
     {
-        if (caller_id == target_id)
-        {
-            throw SelfActionException()
-        }
+        this.checkSelfAction(caller_id, target_id)
 
         val instant      = clock.instant()
         val new_password = TemporaryPassword.generate()

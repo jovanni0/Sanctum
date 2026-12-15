@@ -3,10 +3,10 @@ package dev.jovanni0.sanctum.server.authentication
 import dev.jovanni0.sanctum.server.account.AccountCreator
 import dev.jovanni0.sanctum.server.account.AccountRepository
 import dev.jovanni0.sanctum.server.account.AccountRole
-import dev.jovanni0.sanctum.server.account.self.SelfAccountService
 import dev.jovanni0.sanctum.server.account.AccountStatus
 import dev.jovanni0.sanctum.server.account.DisplayName
 import dev.jovanni0.sanctum.server.account.Username
+import dev.jovanni0.sanctum.server.database.UniqueViolation
 import dev.jovanni0.sanctum.server.database.sharedTransaction
 import dev.jovanni0.sanctum.server.error.AccountSuspendedException
 import dev.jovanni0.sanctum.server.error.CredentialsInvalidException
@@ -22,7 +22,6 @@ import dev.jovanni0.sanctum.server.serialization.FieldUpdate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.exceptions.ExposedSQLException
-import org.postgresql.util.PSQLException
 import java.time.Clock
 import java.time.Instant
 
@@ -41,7 +40,6 @@ class AuthenticationService(
         const val MIN_PASSWORD_LENGTH = 8
         const val MAX_PASSWORD_LENGTH = 128
 
-        private const val UNIQUE_VIOLATION           = "23505"
         private const val USERNAME_UNIQUE_CONSTRAINT = "account_username_unique"
     }
 
@@ -137,9 +135,7 @@ class AuthenticationService(
         }
         catch (exception: ExposedSQLException)
         {
-            val constraint = (exception.cause as? PSQLException)?.serverErrorMessage?.constraint
-
-            if (exception.sqlState == UNIQUE_VIOLATION && constraint == USERNAME_UNIQUE_CONSTRAINT)
+            if (UniqueViolation.isOn(exception, USERNAME_UNIQUE_CONSTRAINT))
             {
                 throw UsernameTakenException(username_p.value)
             }
