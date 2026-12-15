@@ -110,7 +110,7 @@ class SelfAccountService(
     /**
      *  Changes the password after confirming the current one. The new password has to be different.
      */
-    suspend fun updatePassword(account_id: Uuid, current_password: String, new_password: String): PasswordChangedResult
+    suspend fun updatePassword(account_id: Uuid, current_password: String, new_password: String): PasswordUpdateResult
     {
         if (new_password.length !in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH)
         {
@@ -176,7 +176,7 @@ class SelfAccountService(
      *  Replaces the temporary password from an admin reset with the user's own, which can't be the temporary one.
      *  The token is enough to prove who the caller is: the temporary password was already checked at login.
      */
-    suspend fun completePasswordReset(account_id: Uuid, new_password: String): PasswordChangedResult
+    suspend fun completePasswordReset(account_id: Uuid, new_password: String): PasswordUpdateResult
     {
         if (new_password.length !in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH)
         {
@@ -221,7 +221,7 @@ class SelfAccountService(
      *  Stores the new password and clears the temporary-password flag. Bumping the token version signs out every
      *  device, so the result carries a new token for the caller.
      */
-    private suspend fun replacePassword(account: AccountRow, new_password: String): PasswordChangedResult
+    private suspend fun replacePassword(account: AccountRow, new_password: String): PasswordUpdateResult
     {
         val new_hash = withContext(Dispatchers.Default)
         {
@@ -240,7 +240,7 @@ class SelfAccountService(
         }
             ?: throw UnauthorizedException()
 
-        return PasswordChangedResult(
+        return PasswordUpdateResult(
             account = updated,
             token   = jwt_service.createToken(updated.id, updated.token_version)
         )

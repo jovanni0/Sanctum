@@ -19,16 +19,6 @@ data class AccountResponse(
 
 
 /**
- *  `password` is the caller's, and only required when promoting to ADMIN.
- */
-@Serializable
-data class AccountRoleRequest(
-    val new_role: AccountRole,
-    val password: String? = null
-)
-
-
-/**
  *  `current_password` is always the caller's: the account itself for `DELETE /accounts/me`, the admin for
  *  `DELETE /accounts/{id}`.
  */

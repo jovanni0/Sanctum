@@ -1,7 +1,6 @@
 package dev.jovanni0.sanctum.server.account.admin
 
 import dev.jovanni0.sanctum.server.account.AccountDeleteRequest
-import dev.jovanni0.sanctum.server.account.AccountRoleRequest
 import dev.jovanni0.sanctum.server.account.toAccountResponse
 import dev.jovanni0.sanctum.server.authentication.AccountPrincipal
 import dev.jovanni0.sanctum.server.http.getUuidOrThrow
@@ -55,7 +54,7 @@ fun Route.adminAccountRoutes(
     {
         val caller_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
         val target_id = call.parameters.getUuidOrThrow("id")
-        val request   = call.receive<AccountRoleRequest>()
+        val request   = call.receive<RoleUpdateRequest>()
 
         val result = admin_account_service.updateRole(caller_id, target_id, request.new_role, request.password)
 
@@ -77,7 +76,7 @@ fun Route.adminAccountRoutes(
     {
         val caller_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
         val target_id = call.parameters.getUuidOrThrow("id")
-        val request   = call.receive<AccountStatusRequest>()
+        val request   = call.receive<StatusUpdateRequest>()
 
         val result = admin_account_service.updateStatus(caller_id, target_id, request.new_status)
 

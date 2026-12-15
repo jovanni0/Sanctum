@@ -105,7 +105,7 @@ fun Route.selfSessionRoutes(
     post("/accounts/me/password/complete-reset")
     {
         val account_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
-        val request = call.receive<AccountPasswordFinishReset>()
+        val request = call.receive<PasswordResetCompleteRequest>()
 
         val result = self_account_service.completePasswordReset(account_id, request.new_password)
 

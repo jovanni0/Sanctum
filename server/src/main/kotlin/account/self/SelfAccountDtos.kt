@@ -26,13 +26,13 @@ data class PasswordUpdateRequest(
 
 
 @Serializable
-data class PasswordUpdatedResponse(
+data class PasswordUpdateResponse(
     val token:   String,
     val account: AccountResponse
 )
 
 
 @Serializable
-data class AccountPasswordFinishReset(
+data class PasswordResetCompleteRequest(
     val new_password: String,
 )

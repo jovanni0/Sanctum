@@ -8,14 +8,14 @@ import dev.jovanni0.sanctum.server.account.toAccountResponse
 /**
  *  A password change signs out every device, so the caller gets a new token to stay signed in.
  */
-data class PasswordChangedResult(
+data class PasswordUpdateResult(
     val token:   String,
     val account: AccountRow
 )
 {
-    fun toPasswordUpdateResponse(): PasswordUpdatedResponse
+    fun toPasswordUpdateResponse(): PasswordUpdateResponse
     {
-        return PasswordUpdatedResponse(
+        return PasswordUpdateResponse(
             token = this.token,
             account = this.account.toAccountResponse()
         )
