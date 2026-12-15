@@ -34,7 +34,7 @@ data class AccountRoleRequest(
  */
 @Serializable
 data class AccountDeleteRequest(
-    val current_password: String,
+    val password: String,
 )
 
 

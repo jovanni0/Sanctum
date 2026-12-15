@@ -13,8 +13,8 @@ data class DisplayNameUpdateRequest(
 
 @Serializable
 data class UsernameUpdateRequest(
-    val new_username:     String,
-    val current_password: String,
+    val new_username: String,
+    val password:     String,
 )
 
 

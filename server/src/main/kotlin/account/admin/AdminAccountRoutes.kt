@@ -90,7 +90,7 @@ fun Route.adminAccountRoutes(
         val target_id = call.parameters.getUuidOrThrow("id")
         val request   = call.receive<AccountDeleteRequest>()
 
-        admin_account_service.deleteAccount(caller_id, target_id, request.current_password)
+        admin_account_service.deleteAccount(caller_id, target_id, request.password)
 
         call.respond(HttpStatusCode.NoContent)
     }

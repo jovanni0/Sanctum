@@ -120,7 +120,7 @@ PasswordUpdateResponse =
 - errors:   none
 
 (S) DELETE /accounts/me
-- request:  `{ current_password: string }`
+- request:  `{ password: string }`
 - response: 204 none
 - errors:
     - 403 `PASSWORD_INCORRECT`
@@ -133,7 +133,7 @@ PasswordUpdateResponse =
     - 400 `DISPLAY_NAME_INVALID`
 
 (S) PUT /accounts/me/username
-- request:  `{ new_username: string, current_password: string }`
+- request:  `{ new_username: string, password: string }`
 - response: AccountResponse
 - errors:
     - 400 `USERNAME_INVALID`
@@ -175,7 +175,7 @@ PasswordUpdateResponse =
     - 404 `ACCOUNT_NOT_FOUND`
 
 (AS) PUT /accounts/{id}/role
-- request:  `{ new_role: USER | ADMIN, password?: string }` // `password` is the caller's
+- request:  `{ new_role: USER | ADMIN, password?: string }` // the caller's password, required only for promotion
 - response: AccountResponse
 - errors:
     - 409 `SELF_ACTION`
@@ -208,7 +208,7 @@ PasswordUpdateResponse =
     - 409 `LAST_ADMIN`
 
 (AS) DELETE /accounts/{id}
-- request:  `{ current_password: string }` // the caller's password
+- request:  `{ password: string }` // the caller's password
 - response: 204 none
 - errors:
     - 409 `SELF_ACTION`

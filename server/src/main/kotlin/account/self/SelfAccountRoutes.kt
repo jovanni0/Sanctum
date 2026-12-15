@@ -30,7 +30,7 @@ fun Route.selfAccountRoutes(
         val account_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
         val request = call.receive<AccountDeleteRequest>()
 
-        self_account_service.deleteAccount(account_id, request.current_password)
+        self_account_service.deleteAccount(account_id, request.password)
 
         call.respond(HttpStatusCode.NoContent)
     }
@@ -52,7 +52,7 @@ fun Route.selfAccountRoutes(
         val account_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
         val request = call.receive<UsernameUpdateRequest>()
 
-        val result = self_account_service.updateUsername(account_id, request.new_username, request.current_password)
+        val result = self_account_service.updateUsername(account_id, request.new_username, request.password)
 
         call.respond(result.toAccountResponse())
     }
