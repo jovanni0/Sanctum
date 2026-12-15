@@ -6,6 +6,17 @@ import kotlin.uuid.Uuid
 
 
 
+enum class ParameterType(val type: String)
+{
+    UUID("UUID"),
+    INVITE_CODE("InviteCode")
+}
+
+
+
+/**
+ *  An error the client caused or has to handle. StatusPages turns it into `status` and an `ErrorResponse`.
+ */
 sealed class RequestException(
     val status: HttpStatusCode,
     val code:   ErrorCode,
@@ -70,15 +81,3 @@ class PasswordRequiredException
 
 class ForbiddenException
     : RequestException(HttpStatusCode.Forbidden, ErrorCode.FORBIDDEN, "not enough permissions")
-
-
-enum class ParameterType(val type: String)
-{
-    UUID("UUID"),
-    INVITE_CODE("InviteCode")
-}
-
-
-
-class ParameterMissingException(val parameter_name: String)
-    : Exception("$parameter_name is required but no value was provided")

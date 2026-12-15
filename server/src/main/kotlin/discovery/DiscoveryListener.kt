@@ -9,7 +9,7 @@ import kotlin.concurrent.thread
 
 
 /**
- *  Opens a UDP socket on a separate thread and listens for discovery messaged.
+ *  Opens a UDP socket on a separate thread and listens for discovery messages.
  *  When a message is received responds with `response`.
  */
 class DiscoveryListener(port: Int, response: DiscoveryResponse) : AutoCloseable

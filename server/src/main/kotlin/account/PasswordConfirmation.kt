@@ -10,9 +10,8 @@ import kotlinx.coroutines.withContext
 
 
 /**
- *  Checks a password the account's owner typed to confirm a sensitive action.
- *  If the password is too long or does not match throws `PasswordIncorrectException`.
- *  Returns the upgraded hash when the stored one should be replaced, else `null`.
+ *  Checks a password the account's owner typed to confirm a sensitive action, throwing `PasswordIncorrectException`
+ *  when it doesn't match. Returns the upgraded hash when the stored one should be replaced, else `null`.
  */
 suspend fun AccountRow.confirmPassword(password: String): String?
 {

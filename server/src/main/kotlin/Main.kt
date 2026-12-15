@@ -22,6 +22,7 @@ fun main()
 
     embeddedServer(Netty, port = config.api_port, host = "0.0.0.0")
     {
+        // answer discovery only once the API is up, so a client never finds a server that isn't answering yet
         monitor.subscribe(ApplicationStarted)  { discovery.start() }
         monitor.subscribe(ApplicationStopping) { discovery.close() }
 

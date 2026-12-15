@@ -7,6 +7,7 @@ import kotlin.random.asKotlinRandom
 
 object TemporaryPassword
 {
+    // no 0/o, 1/l/i: the admin passes it on by hand, so it must be easy to read and type
     private const val ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz"
     private const val LENGTH   = 16
 

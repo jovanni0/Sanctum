@@ -27,6 +27,7 @@ fun Application.configureDatabase(config: ServerConfig): HikariDataSource
 
     public_schema_ops.migrateSchema("public")
 
+    // the tenant migration lists the accounts through Exposed, so the connection has to exist first
     Database.connect(data_source)
 
     runBlocking { tenant_schema_ops.migrateAllSchemas() }

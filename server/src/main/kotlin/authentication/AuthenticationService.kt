@@ -48,11 +48,11 @@ class AuthenticationService(
 
 
     /**
-     *  Create a token for the user.
-     *  If the account is suspended throws `AccountSuspendedException`.
+     *  Checks the credentials and returns a new token.
      */
     suspend fun login(username: String, password: String): String
     {
+        // too long to be a real password: refuse before spending time hashing it
         if (password.length > MAX_PASSWORD_LENGTH)
         {
             throw CredentialsInvalidException()
@@ -60,13 +60,13 @@ class AuthenticationService(
 
         // usernames are stored lowercase; login accepts any case
         val username_p = Username.parseOrNull(username.lowercase())
-        // Don't reveal information about possible valid usernames by returning early.
         val account = username_p?.let {
             sharedTransaction { account_repo.findByUsername(username_p) }
         }
 
         if (account == null)
         {
+            // take as long as a real check, so the response time doesn't reveal which usernames exist
             withContext(Dispatchers.Default) { PasswordHasher.checkDummy(password) }
             throw CredentialsInvalidException()
         }
@@ -83,6 +83,7 @@ class AuthenticationService(
             is PasswordState.Rejected           -> throw CredentialsInvalidException()
         }
 
+        // checked after the password, so a wrong password never reveals the account's state
         if (account.status == AccountStatus.SUSPENDED)
         {
             throw AccountSuspendedException()
@@ -98,7 +99,8 @@ class AuthenticationService(
 
 
     /**
-     *  Create the user and return a token.
+     *  Creates an account from an invite and returns a token for it. The checks before creating give clear errors;
+     *  the invite claim and the unique username are enforced again inside the transaction, for signups that race.
      */
     suspend fun signup(invite: String, username: String, display_name: String, password: String): String
     {

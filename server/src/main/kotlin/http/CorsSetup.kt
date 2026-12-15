@@ -9,7 +9,8 @@ import io.ktor.server.plugins.cors.routing.CORS
 
 
 /**
- *  Configure CORS to allow any host to communicate with the server.
+ *  Configure CORS to allow any host to communicate with the server. The app runs in a webview with its own origin,
+ *  and the server can be reached under any address on the local network, so there is no single origin to allow.
  */
 fun Application.configureCors()
 {

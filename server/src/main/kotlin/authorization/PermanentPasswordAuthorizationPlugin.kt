@@ -31,6 +31,7 @@ val PermanentPasswordAuthorization = createRouteScopedPlugin("PermanentPasswordA
 
         val principal = call.principal<AccountPrincipal>()
 
+        // only possible when installed outside `authenticate`: a bad token was already answered by its challenge
         if (principal == null)
         {
             call.respond(HttpStatusCode.Unauthorized, ErrorResponse(ErrorCode.UNAUTHORIZED, "token missing or invalid"))

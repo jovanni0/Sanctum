@@ -17,10 +17,13 @@ import kotlin.uuid.Uuid
 
 
 
+/**
+ *  Queries on the `account` table. Every method must run inside a transaction.
+ */
 class AccountRepository
 {
     /**
-     *  Finds information about a specific token.
+     *  Only the columns checked on every authenticated request, so token validation doesn't load the whole row.
      */
     fun findTokenInfo(id: Uuid): AccountTokenInfo?
     {
@@ -33,7 +36,7 @@ class AccountRepository
 
 
     /**
-     *  Find account information by username.
+     *  Finds an account by username, ignoring case.
      */
     fun findByUsername(username: Username): AccountRow?
     {
@@ -46,7 +49,7 @@ class AccountRepository
 
 
     /**
-     *  Find account information by ID.
+     *  Finds an account by id.
      */
     fun findById(id: Uuid): AccountRow?
     {
@@ -59,7 +62,7 @@ class AccountRepository
 
 
     /**
-     *  Finds all accounts in the table.
+     *  All accounts, sorted by display name.
      */
     fun findAll(): List<AccountRow>
     {
@@ -71,7 +74,7 @@ class AccountRepository
 
 
     /**
-     *  Creates a new account.
+     *  Inserts a new account with token version 1. `created_at` is set by the database.
      */
     fun insert(
         id:                   Uuid,
@@ -102,7 +105,7 @@ class AccountRepository
 
 
     /**
-     *  Update account data.
+     *  Changes only the fields given as `FieldUpdate.Replace`. Returns `null` if no account has that id.
      *  `password_changed_at` is separate from `password_hash` on purpose: re-hashing on login (a new hashing
      *  algorithm or cost) replaces the hash without the user changing their password.
      */
@@ -136,7 +139,7 @@ class AccountRepository
 
 
     /**
-     *  Delete the account. Returns `false` if no account had that id, else `true`.
+     *  Deletes the account. Returns `false` if no account had that id.
      */
     fun delete(id: Uuid): Boolean
     {
@@ -145,8 +148,7 @@ class AccountRepository
 
 
     /**
-     *  Checks if there are any ADMIN accounts in the database.
-     *  Returns `true` if there is at least one, else `false`.
+     *  Whether at least one admin account exists.
      */
     fun hasAdmin(): Boolean
     {
@@ -173,8 +175,7 @@ class AccountRepository
 
 
     /**
-     *  Checks if there are any accounts with the specified username.
-     *  Returns `true` if there are any, else `false`.
+     *  Whether the username is taken, ignoring case.
      */
     fun hasAccountWithUsername(username: Username): Boolean
     {

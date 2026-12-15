@@ -8,6 +8,9 @@ import io.ktor.server.routing.post
 
 
 
+/**
+ *  Login and signup: the routes that hand out tokens.
+ */
 fun Route.authenticationRoutes(
     authentication_service: AuthenticationService,
 )

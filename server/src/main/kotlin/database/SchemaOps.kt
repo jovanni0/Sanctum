@@ -12,13 +12,17 @@ import kotlin.uuid.Uuid
 
 
 
+/**
+ *  Creates, migrates and drops schemas with Flyway. Each instance runs one set of migrations: `shared` for `public`,
+ *  `tenant` for the schema of each account.
+ */
 class SchemaOps(
     private val data_source:        DataSource,
     private val migration_location: String,
 )
 {
     /**
-     *  Migrates the specified tenant's schema to the latest version.
+     *  Migrates the named schema to the latest version of this instance's migrations.
      */
     fun migrateSchema(schema_name: String)
     {
@@ -33,7 +37,7 @@ class SchemaOps(
 
 
     /**
-     *  Migrates all tenant schemas to the laters version.
+     *  Migrates the schema of every account. Runs at startup, so a new server version updates every account.
      */
     suspend fun migrateAllSchemas()
     {
@@ -52,7 +56,7 @@ class SchemaOps(
 
 
     /**
-     *  Creates a new tenant schema.
+     *  Creates and migrates the account's schema, outside of any transaction the caller has open.
      */
     suspend fun createTenantSchema(account_id: Uuid)
     {
@@ -68,7 +72,7 @@ class SchemaOps(
 
 
     /**
-     *  Deletes the tenant schema if exists.
+     *  Drops the account's schema, if it exists, in its own transaction.
      */
     suspend fun dropTenantSchema(account_id: Uuid)
     {

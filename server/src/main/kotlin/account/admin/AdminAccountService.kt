@@ -26,6 +26,10 @@ import kotlin.uuid.Uuid
 
 
 
+/**
+ *  What an admin can do to other accounts. Every method refuses the caller's own account with `SelfActionException`:
+ *  those actions go through `/accounts/me`, which has its own rules (like confirming the password).
+ */
 class AdminAccountService(
     private val account_repo: AccountRepository,
     private val schema_ops:   SchemaOps,
@@ -33,9 +37,8 @@ class AdminAccountService(
 )
 {
     /**
-     *  Resets the target account's password.
-     *  If the caller and the target are the same, throws `SelfActionException`.
-     *  If the target account is not found throws `AccountNotFoundException`.
+     *  Gives the target a temporary password and signs it out everywhere. The target has to sign in with it and
+     *  replace it within `TEMPORARY_PASSWORD_LIFETIME`.
      */
     suspend fun resetPassword(caller_id: Uuid, target_id: Uuid): PasswordResetResult
     {
@@ -74,7 +77,7 @@ class AdminAccountService(
 
 
     /**
-     *  Retrieves all accounts on the server.
+     *  All accounts, the caller's included.
      */
     suspend fun getAllAccounts(): List<AccountRow>
     {
@@ -86,8 +89,7 @@ class AdminAccountService(
 
 
     /**
-     *  Find information about an account.
-     *  If the account is the caller it throws `SelfActionException`.
+     *  Finds another account by id.
      */
     suspend fun findById(caller_id: Uuid, target_id: Uuid): AccountRow
     {
@@ -102,9 +104,8 @@ class AdminAccountService(
 
 
     /**
-     *  Changes the role of the target user.
-     *  If the account is the caller it throws `SelfActionException`.
-     *  if the password does not match the caller's throws `PasswordIncorrectException`.
+     *  Changes the target's role. Promoting needs the caller's password, since it hands out full control of the
+     *  server; demoting refuses the last admin.
      */
     suspend fun updateRole(caller_id: Uuid, target_id: Uuid, new_role: AccountRole, password: String?): AccountRow
     {
@@ -136,9 +137,7 @@ class AdminAccountService(
 
 
     /**
-     * Signs out a user across all devices.
-     * If the account is the caller it throws `SelfActionException`.
-     * If the account cannot be found throws `AccountNotFoundException`.
+     *  Signs the target out on every device by invalidating its tokens.
      */
     suspend fun signOut(caller_id: Uuid, target_id: Uuid)
     {
@@ -158,9 +157,7 @@ class AdminAccountService(
 
 
     /**
-     *  Changes the status of the target user.
-     *  If the account is the caller it throws `SelfActionException`.
-     *  if the password does not match the caller's throws `PasswordIncorrectException`.
+     *  Suspends or reactivates the target. The last admin can't be suspended.
      */
     suspend fun updateStatus(caller_id: Uuid, target_id: Uuid, new_status: AccountStatus): AccountRow
     {
@@ -180,14 +177,9 @@ class AdminAccountService(
         }
     }
 
+
     /**
-     *  Deletes the target account and schema.
-     *  If the account is the caller it throws `SelfActionException`.
-     *  If the password is too long throws `CredentialsInvalidException`.
-     *  If the account is not found throws `UnauthorizedException`.
-     *  If the password does not match throws `PasswordIncorrectException`.
-     *  If the caller is not an admin throws `ForbiddenException`.
-     *  If the target is not found throws `AccountNotFoundException`.
+     *  Deletes the target account and its schema, after confirming the caller's password.
      */
     suspend fun deleteAccount(caller_id: Uuid, target_id: Uuid, password: String)
     {
@@ -198,7 +190,7 @@ class AdminAccountService(
         {
             val admin_ids = account_repo.lockAdminIds()
 
-            // the caller has been demoted in the meantime
+            // the role plugin checked the caller's token, but the caller may have been demoted since
             if (!admin_ids.contains(caller_id))
             {
                 throw ForbiddenException()
@@ -215,8 +207,7 @@ class AdminAccountService(
 
 
     /**
-     *  Check if the caller and the target are the same account.
-     *  If the account is the caller it throws `SelfActionException`.
+     *  Refuses actions where the caller targets its own account.
      */
     private fun checkSelfAction(caller_id: Uuid, target_id: Uuid): Unit
     {
@@ -226,11 +217,9 @@ class AdminAccountService(
         }
     }
 
+
     /**
-     *  Checks if the password given matches the user's password.
-     *  If the password is too long throws `CredentialsInvalidException`.
-     *  If the account is not found throws `UnauthorizedException`.
-     *  If the password does not match throws `PasswordIncorrectException`.
+     *  Confirms the caller's password. A caller that can't be found was deleted after its token was checked.
      */
     private suspend fun checkPasswordMatches(id: Uuid, password: String): Unit
     {

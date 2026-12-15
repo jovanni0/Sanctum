@@ -22,7 +22,7 @@ class InviteService(
 
 
     /**
-     *  Create a new invite code.
+     *  Creates an invite that expires after `INVITE_LIFETIME`.
      */
     suspend fun createInvite(account_id: Uuid): InviteRow
     {
@@ -47,7 +47,7 @@ class InviteService(
 
 
     /**
-     *  Revoke invite.
+     *  Revokes a pending invite. Revoking it again succeeds; a used or expired one is a conflict.
      */
     suspend fun revokeInvite(code: String): InviteDetailsRow
     {
@@ -70,7 +70,7 @@ class InviteService(
 
 
     /**
-     *  Restores a revoked invite.
+     *  Restores a revoked invite. Restoring a pending one succeeds; a used or expired one is a conflict.
      */
     suspend fun restoreInvite(code: String): InviteDetailsRow
     {

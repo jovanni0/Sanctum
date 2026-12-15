@@ -19,8 +19,14 @@ import kotlin.uuid.Uuid
 
 
 
+/**
+ *  Queries on the `invite` table. Every method must run inside a transaction.
+ */
 class InviteRepository
 {
+    /**
+     *  The invite with its status as of `now` and who used it, or `null` if no invite has that code.
+     */
     fun findDetailsByCode(code: InviteCode, now: Instant): InviteDetailsRow?
     {
         return detailsQuery()
@@ -30,6 +36,9 @@ class InviteRepository
     }
 
 
+    /**
+     *  All invites with their status as of `now`, latest expiry first.
+     */
     fun findAllDetails(now: Instant): List<InviteDetailsRow>
     {
         return detailsQuery()
@@ -81,8 +90,7 @@ class InviteRepository
 
 
     /**
-     *  Revokes the given code.
-     *  If the code is used, expired or revoked it does nothing.
+     *  Revokes the code if it is pending, else does nothing. The caller reads the invite back to know which happened.
      */
     fun revoke(code: InviteCode, now: Instant): Unit
     {
@@ -103,8 +111,7 @@ class InviteRepository
 
 
     /**
-     *  Restores the given.
-     *  If the code is not revoked or expired it does nothing.
+     *  Restores the code if it is revoked and not expired, else does nothing. Like `revoke`, the caller reads it back.
      */
     fun restore(code: InviteCode, now: Instant): Unit
     {
@@ -124,8 +131,7 @@ class InviteRepository
 
 
     /**
-     *  Checks if the invite code is claimable.
-     *  If the code does not exist, is expired of claimed returns `false`, else `true`.
+     *  Whether the code exists and is pending. `claim` checks the same conditions again, atomically, when it is used.
      */
     fun isClaimable(code: InviteCode, now: Instant): Boolean
     {

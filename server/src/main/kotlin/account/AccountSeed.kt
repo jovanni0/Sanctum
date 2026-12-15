@@ -7,6 +7,10 @@ import kotlinx.coroutines.runBlocking
 
 
 
+/**
+ *  Creates the `admin` account when the server has no admin, so a fresh server can be set up.
+ *  Once any admin exists it does nothing: `SEED_ADMIN_PASSWORD` only matters on the first start.
+ */
 fun Application.seedAdminAccount(
     password:        String,
     account_repo:    AccountRepository,

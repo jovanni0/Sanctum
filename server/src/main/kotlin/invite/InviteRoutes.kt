@@ -14,6 +14,9 @@ import kotlin.collections.map
 
 
 
+/**
+ *  Admin routes to list, create, revoke and restore invites.
+ */
 fun Route.inviteRoutes(
     invite_service: InviteService,
 )
@@ -46,6 +49,7 @@ fun Route.inviteRoutes(
     }
 
 
+    // undoes a revoke
     delete("/invites/{code}/revoke")
     {
         val code = call.parameters.getOrFail<String>("code")

@@ -13,13 +13,17 @@ import kotlin.uuid.Uuid
 
 
 
+/**
+ *  Creates accounts together with their schema. Used by signup and the admin seed, never by a signed-in account.
+ */
 class AccountCreator(
     private val account_repo: AccountRepository,
     private val schema_ops:   SchemaOps,
     private val clock:        Clock,
 ) {
     /**
-     *  Create user account and it's associated schema.
+     *  Creates the account and its schema. `inside_transaction` runs in the same transaction as the insert, so work
+     *  that must happen together with the account (like claiming an invite) is undone if either one fails.
      */
     suspend fun createAccount(
         username: Username,
@@ -36,6 +40,7 @@ class AccountCreator(
             PasswordHasher.hash(password)
         }
 
+        // the schema is created and migrated outside the transaction below, so a failure there has to drop it by hand
         schema_ops.createTenantSchema(id)
 
         try
@@ -60,6 +65,7 @@ class AccountCreator(
         }
         catch (exception: Exception)
         {
+            // the cleanup must run even when the failure is the request being cancelled
             withContext(NonCancellable)
             {
                 schema_ops.dropTenantSchema(id)

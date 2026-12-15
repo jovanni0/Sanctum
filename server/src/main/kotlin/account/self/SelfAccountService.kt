@@ -35,6 +35,10 @@ import kotlin.uuid.Uuid
 
 
 
+/**
+ *  What an account can do to itself. `account_id` always comes from the caller's token, so an account that can't be
+ *  found was deleted after the token was checked: the session is over and the methods throw `UnauthorizedException`.
+ */
 class SelfAccountService(
     private val account_repo: AccountRepository,
     private val schema_ops:   SchemaOps,
@@ -43,8 +47,7 @@ class SelfAccountService(
 )
 {
     /**
-     *  Changes the account's display name and returns the updated account.
-     *  If the account is not found, throws `UnauthorizedException`.
+     *  Changes the display name. It doesn't identify the account, so no password is needed.
      */
     suspend fun updateDisplayName(account_id: Uuid, new_name: String): AccountRow
     {
@@ -54,17 +57,12 @@ class SelfAccountService(
         {
             account_repo.update(account_id, display_name = FieldUpdate.Replace(display_name))
         }
-            // the token was valid, but the account was deleted since: the session is over
             ?: throw UnauthorizedException()
     }
 
 
     /**
-     *  Updates the username.
-     *  If the new username is invalid throws `UsernameInvalidException`.
-     *  If the account is not found throws `UnauthorizedException`.
-     *  If the password does not match throws `PasswordIncorrectException`.
-     *  If the username is taken throws `UsernameTakenException`.
+     *  Changes the username after confirming the password. Changing it to the current one is not an error.
      */
     suspend fun updateUsername(account_id: Uuid, new_name: String, current_password: String): AccountRow
     {
@@ -114,10 +112,7 @@ class SelfAccountService(
 
 
     /**
-     *  Update the account's password.
-     *  If the new password length is not between `MIN_PASSWORD_LENGTH` and `MAX_PASSWORD_LENGTH` throws `PasswordInvalidException`
-     *  If the account is not found throws `UnauthorizedException`.
-     *  If the current password does not match throws `PasswordIncorrectException`.
+     *  Changes the password after confirming the current one. The new password has to be different.
      */
     suspend fun updatePassword(account_id: Uuid, current_password: String, new_password: String): PasswordChangedResult
     {
@@ -137,12 +132,9 @@ class SelfAccountService(
         return replacePassword(account, new_password)
     }
 
+
     /**
-     *  Delete the account.
-     *  If the new password length is not between `MIN_PASSWORD_LENGTH` and `MAX_PASSWORD_LENGTH` throws `PasswordInvalidException`
-     *  If the account is not found throws `UnauthorizedException`.
-     *  If the current password does not match throws `PasswordIncorrectException`.
-     *  If the account is the last admin throws `LastAdminException`.
+     *  Deletes the account and its schema after confirming the password. The last admin can't delete itself.
      */
     suspend fun deleteAccount(account_id: Uuid, current_password: String)
     {
@@ -165,8 +157,7 @@ class SelfAccountService(
 
 
     /**
-     *  Demote the account to USER.
-     *  If the account is the last admin throws `LastAdminException`.
+     *  Demotes the account to USER, unless it is the last admin.
      */
     suspend fun demoteAccount(account_id: Uuid): AccountRow
     {
@@ -186,10 +177,8 @@ class SelfAccountService(
 
 
     /**
-     *  Replaces a temporary password, set by an admin reset, with the user's own.
-     *  If the account has no temporary password throws `PasswordChangeNotRequiredException`.
-     *  If the new password is invalid or the same as the temporary one throws `PasswordInvalidException`.
-     *  If the account is not found throws `UnauthorizedException`.
+     *  Replaces the temporary password from an admin reset with the user's own, which can't be the temporary one.
+     *  The token is enough to prove who the caller is: the temporary password was already checked at login.
      */
     suspend fun completePasswordReset(account_id: Uuid, new_password: String): PasswordChangedResult
     {
@@ -205,7 +194,6 @@ class SelfAccountService(
             throw PasswordChangeNotRequiredException()
         }
 
-        // the temporary password must not survive as the "new" one
         val reuses_temporary = withContext(Dispatchers.Default)
         {
             PasswordHasher.checkHash(new_password, account.password_hash) !is PasswordState.Rejected
@@ -221,7 +209,7 @@ class SelfAccountService(
 
 
     /**
-     *  Find information about an account.
+     *  The caller's own account.
      */
     suspend fun findById(account_id: Uuid): AccountRow
     {
@@ -234,7 +222,8 @@ class SelfAccountService(
 
 
     /**
-     *  Completes the password reset.
+     *  Stores the new password and clears the temporary-password flag. Bumping the token version signs out every
+     *  device, so the result carries a new token for the caller.
      */
     private suspend fun replacePassword(account: AccountRow, new_password: String): PasswordChangedResult
     {

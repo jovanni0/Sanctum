@@ -17,6 +17,10 @@ const val JWT_NAME = "auth_jwt"
 
 
 
+/**
+ *  Installs JWT authentication. A token is accepted only while its account exists and its version matches the
+ *  account's `token_version`, so bumping the version signs the account out everywhere.
+ */
 fun Application.configureAuthentication(realm: String, jwt_service: JwtService, findTokenInfo: suspend (Uuid) -> AccountTokenInfo?)
 {
     install(Authentication)

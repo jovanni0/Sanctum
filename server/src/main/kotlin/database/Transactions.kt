@@ -27,8 +27,8 @@ suspend fun <type_T> sharedTransaction(block: JdbcTransaction.() -> type_T): typ
 
 
 /**
- *  Transaction that operates on a user's schema. Sets DB's `search_path` to the provided `schema_name`
- *  for the current transaction.
+ *  Transaction that operates on an account's schema. Sets DB's `search_path` to that schema for the current
+ *  transaction.
  */
 suspend fun <type_T> tenantTransaction(account_id: Uuid, block: JdbcTransaction.() -> type_T): type_T
 {

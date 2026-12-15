@@ -40,7 +40,7 @@ class JwtService(
 
 
     /**
-     *  Creates a token for the specified user ID.
+     *  Creates a token for the account, valid for `TOKEN_LIFETIME_DAYS` or until the account's token version changes.
      */
     fun createToken(account_id: Uuid, token_version: Int): String
     {

@@ -10,6 +10,7 @@ value class InviteCode private constructor(val value: String)
 {
     companion object
     {
+        // Crockford's base32: no I, L, O or U, so a code passed on by hand is hard to misread
         private const val ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
         private const val LENGTH   = 8
 
@@ -18,7 +19,7 @@ value class InviteCode private constructor(val value: String)
 
 
         /**
-         *  Checks the code has a valid format.
+         *  Checks the format, ignoring case: codes are stored uppercase.
          */
         fun parseOrNull(raw: String): InviteCode?
         {

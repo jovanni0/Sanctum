@@ -22,6 +22,9 @@ data class AccountRow(
 {
     companion object
     {
+        /**
+         *  How long a password set by an admin reset works. After that the user can't sign in until it is reset again.
+         */
         val TEMPORARY_PASSWORD_LIFETIME: Duration = Duration.ofHours(48)
     }
 
@@ -64,6 +67,9 @@ fun ResultRow.toAccountRow(): AccountRow
 
 
 
+/**
+ *  The part of an account checked on every authenticated request.
+ */
 data class AccountTokenInfo(
     val version:              Int,
     val role:                 AccountRole,

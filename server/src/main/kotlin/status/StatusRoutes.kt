@@ -6,6 +6,9 @@ import io.ktor.server.routing.get
 
 
 
+/**
+ *  `/ping`: lets the client check that an address is a Sanctum server, and which one, before signing in.
+ */
 fun Route.statusRoutes(server_name: String)
 {
     get("/ping")

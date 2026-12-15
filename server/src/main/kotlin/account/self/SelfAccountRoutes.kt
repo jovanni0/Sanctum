@@ -18,6 +18,9 @@ import io.ktor.server.routing.put
 
 
 
+/**
+ *  What a signed-in account can do to itself, under `/accounts/me`. Not reachable with a temporary password.
+ */
 fun Route.selfAccountRoutes(
     self_account_service: SelfAccountService
 )
@@ -31,7 +34,6 @@ fun Route.selfAccountRoutes(
 
         call.respond(HttpStatusCode.NoContent)
     }
-
 
 
     patch("/accounts/me/display-name")
@@ -82,6 +84,10 @@ fun Route.selfAccountRoutes(
 
 
 
+/**
+ *  The `/accounts/me` routes an account with a temporary password can still use: reading itself and replacing the
+ *  temporary password.
+ */
 fun Route.selfSessionRoutes(
     self_account_service: SelfAccountService
 )
@@ -90,8 +96,6 @@ fun Route.selfSessionRoutes(
     {
         val account_id = call.principal<AccountPrincipal>()?.account_id ?: error("authenticated route has no principal")
 
-        // The only way a token was resolved to a valid principle but no account was found
-        // after that is if the account was deleted in the meantime.
         val result = self_account_service.findById(account_id)
 
         call.respond(result.toAccountResponse())
