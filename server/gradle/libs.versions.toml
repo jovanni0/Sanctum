@@ -5,12 +5,16 @@ exposed        = "1.6.1"
 flyway         = "13.12.1"
 testcontainers = "2.0.5"
 imageio        = "3.15.3"
+pitest         = "1.19.0"
+kover          = "0.9.11"
 
 
 [plugins]
 kotlin-jvm           = { id = "org.jetbrains.kotlin.jvm",                  version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ktor                 = { id = "io.ktor.plugin",                            version.ref = "ktor" }
+pitest               = { id = "info.solidsoft.pitest",                     version.ref = "pitest" }
+kover                = { id = "org.jetbrains.kotlinx.kover",               version.ref = "kover" }
 
 
 [libraries]

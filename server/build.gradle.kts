@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ktor)
+    alias(libs.plugins.pitest)
+    alias(libs.plugins.kover)
 }
 
 group = "dev.jovanni0.sanctum.server"
@@ -63,4 +65,45 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
     jvmArgs("-XX:+EnableDynamicAgentLoading")
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                classes(
+                    "dev.jovanni0.sanctum.server.MainKt",
+                    "dev.jovanni0.sanctum.server.ServerConfig*",
+                    "*Dtos*",
+                    "*Request",
+                    "*Response",
+                )
+            }
+        }
+    }
+}
+
+pitest {
+    pitestVersion.set("1.30.2")
+    junit5PluginVersion.set("1.2.3")
+
+    targetClasses.set(listOf(
+        "dev.jovanni0.sanctum.server.account.*",
+        "dev.jovanni0.sanctum.server.authentication.*",
+        "dev.jovanni0.sanctum.server.authorization.*",
+        "dev.jovanni0.sanctum.server.invite.*",
+        "dev.jovanni0.sanctum.server.database.UniqueViolation*",
+    ))
+    excludedClasses.set(listOf("*Dtos*", "*Response", "*Request", "*Table", "*\$\$serializer"))
+    targetTests.set(listOf("dev.jovanni0.sanctum.server.*"))
+
+    // compiler-generated code: mutants here say nothing about your tests
+    excludedMethods.set(listOf("equals", "hashCode", "toString", "copy", "component*"))
+    avoidCallsTo.set(listOf("kotlin.jvm.internal", "kotlinx.coroutines"))
+
+    timeoutConstInMillis.set(10_000)
+    threads.set(2)
+    outputFormats.set(listOf("HTML", "XML"))
+    timestampedReports.set(false)
+    jvmArgs.set(listOf("-XX:+EnableDynamicAgentLoading"))
 }
