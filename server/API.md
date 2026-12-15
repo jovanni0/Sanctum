@@ -182,7 +182,7 @@ PasswordUpdateResponse =
     - 400 `PASSWORD_REQUIRED`   // when promoting
     - 403 `PASSWORD_INCORRECT`  // when promoting
     - 404 `ACCOUNT_NOT_FOUND`
-    - 409 `LAST_ADMIN`          // when demoting
+    - 409 `LAST_ADMIN`          // when demoting; defensive: only if the caller loses its own admin role during the request
 
 (AS) POST /accounts/{id}/reset-password
 - request:  none
@@ -205,7 +205,7 @@ PasswordUpdateResponse =
 - errors:
     - 409 `SELF_ACTION`
     - 404 `ACCOUNT_NOT_FOUND`
-    - 409 `LAST_ADMIN`
+    - 409 `LAST_ADMIN`          // defensive: only if the caller loses its own admin role during the request
 
 (AS) DELETE /accounts/{id}
 - request:  `{ password: string }` // the caller's password
